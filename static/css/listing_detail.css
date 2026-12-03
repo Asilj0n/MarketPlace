@@ -1,0 +1,112 @@
+/* Listing detail page */
+
+.detail-photo-wrap {
+    position: relative;
+    border-radius: .75rem;
+    overflow: hidden;
+    background-color: #e9ecef;
+}
+.detail-photo-wrap .listing-detail-photo {
+    display: block;
+    max-height: 520px;
+}
+.detail-photo-wrap .listing-photo-placeholder {
+    font-size: 5rem;
+}
+
+/* Big "Reserved" / "Sold" tag over the photo */
+.detail-status-ribbon {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: .35rem .9rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+}
+/* The sold photo is greyed out, but the tag should stay readable */
+.is-sold .listing-detail-photo {
+    filter: grayscale(1);
+    opacity: .6;
+}
+
+.detail-info,
+.manage-box,
+.detail-description {
+    border: 0;
+    border-radius: .75rem;
+    box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .06);
+}
+
+.detail-price {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+/* WhatsApp button: the main action on the page */
+.btn-whatsapp {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #25d366;
+    --bs-btn-border-color: #25d366;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #1ebe5a;
+    --bs-btn-hover-border-color: #1ebe5a;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #128c4a;
+    --bs-btn-active-border-color: #128c4a;
+    --bs-btn-focus-shadow-rgb: 37, 211, 102;
+    font-weight: 600;
+    padding-top: .85rem;
+    padding-bottom: .85rem;
+    box-shadow: 0 .5rem 1rem rgba(37, 211, 102, .3);
+}
+.btn-whatsapp .bi {
+    font-size: 1.35em;
+    vertical-align: -.15em;
+}
+
+/* Condition / campus / posted / category as a 2x2 grid */
+.detail-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--bs-border-color);
+}
+.detail-facts dt {
+    font-weight: 400;
+    font-size: .8rem;
+    color: var(--bs-secondary-color);
+}
+.detail-facts dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+.detail-seller {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--bs-border-color);
+}
+.seller-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.seller-avatar.avatar-initial {
+    font-size: 1.1rem;
+}
+
+.manage-box .card-header {
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.description-text {
+    white-space: pre-line;
+}
