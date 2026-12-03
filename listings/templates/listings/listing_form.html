@@ -2,16 +2,24 @@
 {% block title %}{% if object %}Edit listing{% else %}Sell an item{% endif %} · MarketPlace{% endblock %}
 {% block body %}
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <div class="card">
+    <div class="col-md-9 col-lg-7 col-xl-6">
+        <div class="card form-card">
             <div class="card-body p-4">
-                <h1 class="h4 mb-3">{% if object %}Edit listing{% else %}Sell or give away an item{% endif %}</h1>
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="form-card-icon"><i class="bi {% if object %}bi-pencil{% else %}bi-tag{% endif %}"></i></span>
+                    <div>
+                        <h1 class="h4 mb-0">{% if object %}Edit listing{% else %}Sell or give away an item{% endif %}</h1>
+                        <div class="small text-muted">
+                            {% if object %}Update the details buyers see.{% else %}Buyers will message you on WhatsApp. Set the price to 0 to give it away.{% endif %}
+                        </div>
+                    </div>
+                </div>
                 <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
                     {% include 'includes/form_fields.html' %}
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-warning">{% if object %}Save changes{% else %}Post listing{% endif %}</button>
-                        <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'listings:index' %}{% endif %}" class="btn btn-link">Cancel</a>
+                    <div class="d-flex gap-2 pt-2">
+                        <button type="submit" class="btn btn-warning px-4">{% if object %}Save changes{% else %}Post listing{% endif %}</button>
+                        <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'listings:index' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
                     </div>
                 </form>
             </div>

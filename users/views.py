@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -40,7 +41,10 @@ def register(request):
             return redirect('login')
     else:
         form = RegisterForm()
-    return render(request, 'users/register.html', {'form': form})
+    return render(request, 'users/register.html', {
+        'form': form,
+        'email_domain': settings.ALLOWED_EMAIL_DOMAIN,
+    })
 
 
 def activate(request, uidb64, token):

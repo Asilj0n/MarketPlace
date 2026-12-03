@@ -2,17 +2,30 @@
 {% block title %}Sign up · MarketPlace{% endblock %}
 {% block body %}
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-5">
-        <div class="card">
+    <div class="col-md-8 col-lg-6 col-xl-5">
+        <div class="card form-card">
             <div class="card-body p-4">
-                <h1 class="h4">Create your account</h1>
-                <p class="text-muted small">MarketPlace is only for University of Central Asia students.</p>
+                <div class="text-center mb-3">
+                    <span class="form-card-icon mb-2"><i class="bi bi-person-plus"></i></span>
+                    <h1 class="h4 mb-1">Create your account</h1>
+                    <div class="small text-muted">MarketPlace is only for University of Central Asia students.</div>
+                </div>
+
+                <div class="alert alert-info small">
+                    <ul class="signup-steps">
+                        <li><i class="bi bi-envelope-at"></i><span>Only <strong>@{{ email_domain }}</strong> email addresses can sign up.</span></li>
+                        <li><i class="bi bi-link-45deg"></i><span>We'll email you an <strong>activation link</strong>. Open it to activate your account, then log in.</span></li>
+                    </ul>
+                </div>
+
                 <form method="post" novalidate>
                     {% csrf_token %}
                     {% include 'includes/form_fields.html' %}
                     <button type="submit" class="btn btn-warning w-100">Sign up</button>
                 </form>
-                <p class="small text-center mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+            </div>
+            <div class="card-footer bg-transparent text-center small py-3">
+                Already have an account? <a href="{% url 'login' %}">Log in</a>
             </div>
         </div>
     </div>
