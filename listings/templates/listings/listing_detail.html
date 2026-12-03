@@ -1,68 +1,123 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ listing.title }} · MarketPlace{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/listing_detail.css' %}">
+{% endblock %}
 {% block body %}
-<a href="{% url 'listings:index' %}" class="small text-decoration-none">&larr; Back to listings</a>
+<a href="{% url 'listings:index' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Back to listings</a>
 
 <div class="row g-4 mt-1">
     <div class="col-lg-7">
-        <div class="{% if listing.status == 'sold' %}is-sold{% endif %}">
+        <div class="detail-photo-wrap {% if listing.status == 'sold' %}is-sold{% endif %}">
             {% if listing.image %}
-                <img src="{{ listing.image.url }}" class="rounded listing-detail-photo" alt="{{ listing.title }}">
+                <img src="{{ listing.image.url }}" class="listing-detail-photo" alt="{{ listing.title }}">
             {% else %}
-                <div class="rounded listing-photo-placeholder" aria-hidden="true">&#128230;</div>
+                <div class="listing-photo-placeholder" aria-hidden="true">&#128230;</div>
+            {% endif %}
+            {% if listing.status != 'available' %}
+                <span class="detail-status-ribbon text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
             {% endif %}
         </div>
+
+        <section class="card detail-description mt-4 d-none d-lg-block">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted mb-2">Description</h2>
+                <p class="mb-0 description-text">{{ listing.description }}</p>
+            </div>
+        </section>
     </div>
 
     <div class="col-lg-5">
-        <span class="badge text-bg-{{ listing.status_badge }} mb-2">{{ listing.get_status_display }}</span>
-        <h1 class="h3">{{ listing.title }}</h1>
-        <p class="fs-3 fw-bold {% if listing.is_free %}text-success{% endif %}">
-            {% if listing.is_free %}Free{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
-        </p>
+        <div class="card detail-info">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="badge rounded-pill text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
+                </div>
+                <h1 class="h3 mb-1">{{ listing.title }}</h1>
+                <p class="detail-price {% if listing.is_free %}text-success{% endif %}">
+                    {% if listing.is_free %}Free{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
+                </p>
 
-        <dl class="row small mb-3">
-            <dt class="col-4 text-muted fw-normal">Category</dt><dd class="col-8">{{ listing.get_category_display }}</dd>
-            <dt class="col-4 text-muted fw-normal">Condition</dt><dd class="col-8">{{ listing.get_condition_display }}</dd>
-            <dt class="col-4 text-muted fw-normal">Campus</dt><dd class="col-8">{{ listing.get_campus_display }}</dd>
-            <dt class="col-4 text-muted fw-normal">Posted</dt><dd class="col-8">{{ listing.created_at|timesince }} ago</dd>
-            <dt class="col-4 text-muted fw-normal">Seller</dt><dd class="col-8">{{ listing.seller.username }}</dd>
-        </dl>
+                {# Buyer actions come first so the WhatsApp button is the first thing people see. #}
+                {% if is_owner %}
+                    {# The owner's box is further down. #}
+                {% elif listing.status == 'sold' %}
+                    <div class="alert alert-secondary d-flex gap-2 align-items-center mb-3">
+                        <i class="bi bi-bag-check fs-5"></i>
+                        <div>This item has been sold.</div>
+                    </div>
+                {% elif whatsapp_url %}
+                    {% if listing.status == 'reserved' %}
+                        <div class="alert alert-warning d-flex gap-2 small mb-3">
+                            <i class="bi bi-hourglass-split fs-5"></i>
+                            <div>Someone has reserved this item. You can still message the seller in case the deal falls through.</div>
+                        </div>
+                    {% endif %}
+                    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg w-100">
+                        <i class="bi bi-whatsapp me-2"></i>Message seller on WhatsApp
+                    </a>
+                    <p class="small text-muted mt-2 mb-3">
+                        {{ listing.seller.profile.whatsapp_number }}. Agree on a time, meet on campus and pay in person.
+                    </p>
+                {% else %}
+                    <div class="alert alert-light border small mb-3">The seller hasn't added a WhatsApp number yet.</div>
+                {% endif %}
 
-        <p style="white-space: pre-line">{{ listing.description }}</p>
+                <dl class="detail-facts mb-0">
+                    <div><dt><i class="bi bi-stars"></i> Condition</dt><dd>{{ listing.get_condition_display }}</dd></div>
+                    <div><dt><i class="bi bi-geo-alt"></i> Campus</dt><dd>{{ listing.get_campus_display }}</dd></div>
+                    <div><dt><i class="bi bi-clock"></i> Posted</dt><dd>{{ listing.created_at|timesince }} ago</dd></div>
+                    <div><dt><i class="bi bi-tag"></i> Category</dt><dd>{{ listing.get_category_display }}</dd></div>
+                </dl>
 
-        {% if is_owner %}
-            <div class="card card-body bg-light">
-                <h2 class="h6">Manage your listing</h2>
-                <form method="post" action="{% url 'listings:update_status' listing.pk %}" class="d-flex gap-2 mb-3">
-                    {% csrf_token %}
-                    <select name="status" class="form-select form-select-sm" aria-label="Status">
-                        {% for value, label in statuses %}
-                            <option value="{{ value }}" {% if listing.status == value %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                    <button type="submit" class="btn btn-sm btn-dark text-nowrap">Update status</button>
-                </form>
-                <div class="d-flex gap-2">
-                    <a href="{% url 'listings:update' listing.pk %}" class="btn btn-sm btn-outline-dark">Edit</a>
-                    <a href="{% url 'listings:delete' listing.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                <div class="detail-seller">
+                    {% if listing.seller.profile.image %}
+                        <img src="{{ listing.seller.profile.image.url }}" class="seller-avatar" alt="">
+                    {% else %}
+                        <span class="seller-avatar avatar-initial">{{ listing.seller.username|first }}</span>
+                    {% endif %}
+                    <div>
+                        <div class="small text-muted">Seller</div>
+                        <div class="fw-semibold">{{ listing.seller.username }}{% if is_owner %} <span class="text-muted fw-normal">(you)</span>{% endif %}</div>
+                    </div>
                 </div>
             </div>
-        {% elif listing.status == 'sold' %}
-            <div class="alert alert-secondary">This item has been sold.</div>
-        {% elif whatsapp_url %}
-            {% if listing.status == 'reserved' %}
-                <div class="alert alert-warning small">Someone has reserved this item. You can still message the seller in case the deal falls through.</div>
-            {% endif %}
-            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-success btn-lg w-100">
-                Message seller on WhatsApp
-            </a>
-            <p class="small text-muted mt-2 mb-0">
-                {{ listing.seller.profile.whatsapp_number }}. Agree on a time, meet on campus and pay in person.
-            </p>
-        {% else %}
-            <div class="alert alert-light border small">The seller hasn't added a WhatsApp number yet.</div>
+        </div>
+
+        {% if is_owner %}
+            <div class="card manage-box mt-3">
+                <div class="card-header bg-transparent fw-semibold">
+                    <i class="bi bi-sliders me-1"></i> Manage your listing
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'listings:update_status' listing.pk %}" class="mb-3">
+                        {% csrf_token %}
+                        <label for="status" class="form-label small text-muted mb-1">Status</label>
+                        <div class="input-group">
+                            <select id="status" name="status" class="form-select">
+                                {% for value, label in statuses %}
+                                    <option value="{{ value }}" {% if listing.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-dark">Update status</button>
+                        </div>
+                    </form>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'listings:update' listing.pk %}" class="btn btn-outline-dark flex-fill"><i class="bi bi-pencil me-1"></i> Edit</a>
+                        <a href="{% url 'listings:delete' listing.pk %}" class="btn btn-outline-danger flex-fill"><i class="bi bi-trash me-1"></i> Delete</a>
+                    </div>
+                </div>
+            </div>
         {% endif %}
+
+        <section class="card detail-description mt-3 d-lg-none">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted mb-2">Description</h2>
+                <p class="mb-0 description-text">{{ listing.description }}</p>
+            </div>
+        </section>
     </div>
 </div>
 {% endblock %}
