@@ -1,19 +1,49 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}My profile · MarketPlace{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
 {% block body %}
 <div class="row g-4">
     <div class="col-lg-4">
-        <div class="card">
-            <div class="card-body p-4">
-                <div class="text-center mb-3">
-                    {% if user.profile.image %}
-                        <img src="{{ user.profile.image.url }}" class="avatar" alt="">
+        <div class="card profile-card">
+            <div class="profile-cover"></div>
+            <div class="card-body text-center pt-0">
+                {% if user.profile.image %}
+                    <img src="{{ user.profile.image.url }}" class="profile-avatar" alt="">
+                {% else %}
+                    <span class="profile-avatar avatar-initial">{{ user.username|first }}</span>
+                {% endif %}
+                <h1 class="h4 mt-2 mb-0">{{ user.username }}</h1>
+                <div class="small text-muted text-break">{{ user.email }}</div>
+            </div>
+            <ul class="list-group list-group-flush profile-facts">
+                <li class="list-group-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <span class="text-muted">Campus</span>
+                    <span class="ms-auto fw-medium">{{ user.profile.get_campus_display|default:"Not set" }}</span>
+                </li>
+                <li class="list-group-item">
+                    <i class="bi bi-whatsapp"></i>
+                    <span class="text-muted">WhatsApp</span>
+                    {% if user.profile.whatsapp_number %}
+                        <span class="ms-auto fw-medium">{{ user.profile.whatsapp_number }}</span>
                     {% else %}
-                        <span class="avatar avatar-initial">{{ user.username|first }}</span>
+                        <span class="ms-auto text-danger small">Not added yet</span>
                     {% endif %}
-                    <h1 class="h5 mt-2 mb-0">{{ user.username }}</h1>
-                    <div class="small text-muted">{{ user.email }}</div>
-                </div>
+                </li>
+                <li class="list-group-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="text-muted">Member since</span>
+                    <span class="ms-auto fw-medium">{{ user.date_joined|date:"M Y" }}</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card profile-card mt-3" id="edit-profile">
+            <div class="card-body p-4">
+                <h2 class="h6 mb-3"><i class="bi bi-pencil-square me-1"></i> Edit profile</h2>
                 <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
                     {% include 'includes/form_fields.html' %}
@@ -24,17 +54,41 @@
     </div>
 
     <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 mb-0">My listings</h2>
-            <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm">+ Sell an item</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="h4 mb-0">My listings</h2>
+                <span class="badge rounded-pill text-bg-dark">{{ my_listings|length }} listing{{ my_listings|length|pluralize }}</span>
+            </div>
+            <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm"><i class="bi bi-plus-lg"></i> Sell an item</a>
         </div>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
-            {% for listing in my_listings %}
-                <div class="col">{% include 'listings/_listing_card.html' %}</div>
-            {% empty %}
-                <div class="col-12 text-muted">You haven't posted anything yet.</div>
-            {% endfor %}
-        </div>
+
+        {% if my_listings %}
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+                {% for listing in my_listings %}
+                    <div class="col">
+                        <div class="my-listing status-{{ listing.status }}">
+                            <span class="my-listing-status badge text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
+                            {% include 'listings/_listing_card.html' %}
+                            <div class="my-listing-actions">
+                                <a href="{% url 'listings:update' listing.pk %}"><i class="bi bi-pencil"></i> Edit</a>
+                                <span class="text-muted small">{{ listing.created_at|timesince }} ago</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card profile-card empty-listings text-center">
+                <div class="card-body py-5">
+                    <div class="empty-icon mb-3"><i class="bi bi-box-seam"></i></div>
+                    <h3 class="h5">You haven't posted anything yet</h3>
+                    <p class="text-muted mb-4">
+                        Old textbooks, a lamp, a jacket you never wear? Someone on campus probably needs it.
+                    </p>
+                    <a href="{% url 'listings:create' %}" class="btn btn-warning"><i class="bi bi-plus-lg"></i> Sell your first item</a>
+                </div>
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}
