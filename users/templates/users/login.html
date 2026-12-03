@@ -2,18 +2,22 @@
 {% block title %}Log in · MarketPlace{% endblock %}
 {% block body %}
 <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-4">
-        <div class="card">
+    <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="card form-card">
             <div class="card-body p-4">
-                <h1 class="h4 mb-3">Log in</h1>
+                <div class="text-center mb-4">
+                    <span class="form-card-icon mb-2"><i class="bi bi-person"></i></span>
+                    <h1 class="h4 mb-1">Welcome back</h1>
+                    <div class="small text-muted">Log in to buy and sell on campus.</div>
+                </div>
                 <form method="post">
                     {% csrf_token %}
                     {% include 'includes/form_fields.html' %}
                     <button type="submit" class="btn btn-dark w-100">Log in</button>
                 </form>
-                <p class="small text-center mt-3 mb-0">
-                    New here? <a href="{% url 'register' %}">Create an account</a> with your university email.
-                </p>
+            </div>
+            <div class="card-footer bg-transparent text-center small py-3">
+                New here? <a href="{% url 'register' %}">Create an account</a> with your university email.
             </div>
         </div>
     </div>
