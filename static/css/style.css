@@ -50,6 +50,98 @@ body {
     background-color: var(--mp-bg);
 }
 
+/* ==========================================================
+   Buttons
+   ========================================================== */
+/* Main green button ("List an item", "Sign up", "Search").
+   Bootstrap buttons read --bs-btn-* variables, so we only
+   set those and Bootstrap handles hover, focus and disabled. */
+.btn-mp-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--mp-green-700);
+    --bs-btn-border-color: var(--mp-green-700);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--mp-green-900);
+    --bs-btn-hover-border-color: var(--mp-green-900);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--mp-green-900);
+    --bs-btn-active-border-color: var(--mp-green-900);
+    --bs-btn-focus-shadow-rgb: 47, 110, 82;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-border-radius: var(--mp-radius-sm);
+}
+
+/* ==========================================================
+   Navbar
+   ========================================================== */
+.mp-navbar {
+    background-color: var(--mp-bg);
+    border-bottom: 1px solid var(--mp-border);
+    padding-block: .85rem;
+}
+
+/* Logo: "M" in a green rounded square + the site name */
+.mp-brand {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-weight: 700;
+    color: var(--mp-green-900);
+}
+.mp-brand:hover {
+    color: var(--mp-green-900);
+}
+.mp-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--mp-radius-sm);
+    background-color: var(--mp-green-700);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+/* Page links: grey, green when hovered or on that page */
+.mp-navbar .nav-link {
+    color: var(--mp-text-muted);
+    font-weight: 500;
+}
+.mp-navbar .nav-link:hover,
+.mp-navbar .nav-link:focus-visible,
+.mp-navbar .nav-link.active {
+    color: var(--mp-green-700);
+}
+.mp-navbar .nav-link.active {
+    font-weight: 600;
+}
+
+/* "Log in" / "Log out": dark and bold, like in Figma.
+   Log out is a <button> (it sends a form), so remove the
+   default button look to make it match the links. */
+.mp-navbar .mp-nav-action {
+    color: var(--mp-text);
+    font-weight: 600;
+    background: none;
+    border: 0;
+}
+
+/* ==========================================================
+   Footer
+   ========================================================== */
+.mp-footer {
+    border-top: 1px solid var(--mp-border);
+    padding-block: 1.25rem;
+    font-size: .85rem;
+    color: var(--mp-text-muted);
+}
+.mp-footer strong {
+    color: var(--mp-green-900);
+}
+
 .listing-card {
     transition: transform .15s ease, box-shadow .15s ease;
 }
