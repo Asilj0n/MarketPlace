@@ -1,30 +1,531 @@
-body {
-    background-color: #f5f6f8;
+/* ==========================================================
+   Design tokens
+   Every colour, font and size from the Figma design lives here,
+   once. The rest of the CSS uses var(--mp-...) instead of
+   typing a raw value, so changing a token here restyles the
+   whole site. "mp" = Marketplace, so our names never clash
+   with Bootstrap's own --bs-... variables.
+   ========================================================== */
+:root {
+    /* Colours: greens from darkest to lightest */
+    --mp-green-900: #173c2b;   /* hero background, headings */
+    --mp-green-700: #2f6e52;   /* buttons, prices, active pill */
+    --mp-green-100: #e6efe8;   /* category pills, photo placeholder */
+
+    /* Colours: page and text */
+    --mp-bg: #f7f8f3;          /* off-white page background */
+    --mp-surface: #ffffff;     /* cards, search bar */
+    --mp-text: #1c2420;        /* main text, almost black */
+    --mp-text-muted: #6b7570;  /* small grey text ("Listed by ...") */
+    --mp-border: #e3e7e1;      /* thin lines around cards */
+
+    /* Typography */
+    --mp-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Rounded corners */
+    --mp-radius-sm: .5rem;     /* inputs, small buttons */
+    --mp-radius-md: .75rem;    /* cards */
+    --mp-radius-lg: 1.25rem;   /* big hero block */
+    --mp-radius-pill: 999px;   /* fully round: pills, buttons */
+
+    /* Shadow for cards */
+    --mp-shadow: 0 .25rem 1rem rgba(23, 60, 43, .06);
+
+    /* Hand our tokens to Bootstrap, so its components
+       (text, links, forms) pick up the new look too. */
+    --bs-body-bg: var(--mp-bg);
+    --bs-body-color: var(--mp-text);
+    --bs-body-font-family: var(--mp-font);
+    /* Bootstrap paints links with the "-rgb" versions (three
+       numbers, no #), so it can add transparency to them. */
+    --bs-link-color: var(--mp-green-700);
+    --bs-link-color-rgb: 47, 110, 82;        /* = #2f6e52 */
+    --bs-link-hover-color: var(--mp-green-900);
+    --bs-link-hover-color-rgb: 23, 60, 43;   /* = #173c2b */
+    --bs-secondary-color: var(--mp-text-muted);
+    --bs-border-color: var(--mp-border);
 }
 
+body {
+    background-color: var(--mp-bg);
+}
+
+/* ==========================================================
+   Buttons
+   ========================================================== */
+/* Main green button ("List an item", "Sign up", "Search").
+   Bootstrap buttons read --bs-btn-* variables, so we only
+   set those and Bootstrap handles hover, focus and disabled. */
+.btn-mp-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--mp-green-700);
+    --bs-btn-border-color: var(--mp-green-700);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--mp-green-900);
+    --bs-btn-hover-border-color: var(--mp-green-900);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--mp-green-900);
+    --bs-btn-active-border-color: var(--mp-green-900);
+    --bs-btn-focus-shadow-rgb: 47, 110, 82;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-border-radius: var(--mp-radius-sm);
+}
+
+/* Pale green button, for use on the dark hero */
+.btn-mp-light {
+    --bs-btn-color: var(--mp-green-900);
+    --bs-btn-bg: var(--mp-green-100);
+    --bs-btn-border-color: var(--mp-green-100);
+    --bs-btn-hover-color: var(--mp-green-900);
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-border-color: #fff;
+    --bs-btn-active-color: var(--mp-green-900);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-border-color: #fff;
+    --bs-btn-focus-shadow-rgb: 230, 239, 232;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-border-radius: var(--mp-radius-sm);
+}
+
+/* ==========================================================
+   Navbar
+   ========================================================== */
+.mp-navbar {
+    background-color: var(--mp-bg);
+    border-bottom: 1px solid var(--mp-border);
+    padding-block: .85rem;
+}
+
+/* Logo: "M" in a green rounded square + the site name */
+.mp-brand {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-weight: 700;
+    color: var(--mp-green-900);
+}
+.mp-brand:hover {
+    color: var(--mp-green-900);
+}
+.mp-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--mp-radius-sm);
+    background-color: var(--mp-green-700);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+/* Page links: grey, green when hovered or on that page */
+.mp-navbar .nav-link {
+    color: var(--mp-text-muted);
+    font-weight: 500;
+}
+.mp-navbar .nav-link:hover,
+.mp-navbar .nav-link:focus-visible,
+.mp-navbar .nav-link.active {
+    color: var(--mp-green-700);
+}
+.mp-navbar .nav-link.active {
+    font-weight: 600;
+}
+
+/* "Log in" / "Log out": dark and bold, like in Figma.
+   Log out is a <button> (it sends a form), so remove the
+   default button look to make it match the links. */
+.mp-navbar .mp-nav-action {
+    color: var(--mp-text);
+    font-weight: 600;
+    background: none;
+    border: 0;
+}
+
+/* ==========================================================
+   Homepage hero (big dark-green block)
+   ========================================================== */
+.mp-hero {
+    background-color: var(--mp-green-900);
+    color: #fff;
+    border-radius: var(--mp-radius-lg);
+    /* clamp(min, preferred, max): padding grows with the screen
+       width (5vw = 5% of it) but never below 2rem or above 3.5rem */
+    padding: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 1.5rem;
+}
+
+/* Small capital label above a heading ("THE CAMPUS. SHARED.") */
+.mp-eyebrow {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: .75rem;
+}
+
+.mp-hero-title {
+    font-weight: 800;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;   /* big text looks better slightly tighter */
+    margin-bottom: 1rem;
+}
+.mp-hero-lead {
+    color: rgba(255, 255, 255, .75);
+    font-size: 1.05rem;
+    margin-bottom: 1.75rem;
+}
+.mp-hero-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mp-hero-link:hover {
+    color: var(--mp-green-100);
+    text-decoration: underline;
+}
+
+/* The card on the right side of the hero */
+.mp-hero-card {
+    background-color: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: var(--mp-radius-md);
+    padding: 1.5rem;
+}
+.mp-hero-card-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: .75rem;
+}
+.mp-hero-card-text {
+    color: rgba(255, 255, 255, .75);
+    font-size: .9rem;
+}
+
+/* ==========================================================
+   Search bar
+   ========================================================== */
+.mp-search {
+    max-width: 720px;
+    margin: 0 auto 2.5rem;   /* auto left/right = centred */
+}
+.mp-search-box {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    background-color: var(--mp-surface);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    padding: .6rem .6rem .6rem 1.1rem;
+    box-shadow: var(--mp-shadow);
+}
+/* :focus-within = "something inside me has focus". When you click
+   into the input, the whole box gets a green ring, instead of the
+   tiny input alone. Keeps it clear where you are typing. */
+.mp-search-box:focus-within {
+    border-color: var(--mp-green-700);
+    box-shadow: 0 0 0 .25rem rgba(47, 110, 82, .15);
+}
+.mp-search-icon {
+    color: var(--mp-text-muted);
+    font-size: 1.1rem;
+}
+.mp-search-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    margin: 0;
+}
+/* The input itself has no border; the box around it looks like the field */
+.mp-search-input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    padding: 0;
+    background: transparent;
+    color: var(--mp-text);
+    font-size: .9rem;
+}
+.mp-search-input::placeholder {
+    color: var(--mp-text-muted);
+}
+
+/* Row of small filters under the search box */
+.mp-filters {
+    display: flex;
+    flex-wrap: wrap;           /* go to the next line on small screens */
+    align-items: center;
+    justify-content: center;
+    gap: .5rem 1rem;           /* .5rem between rows, 1rem between items */
+    margin-top: .85rem;
+    font-size: .875rem;
+}
+.mp-filters .form-select {
+    width: auto;
+}
+.mp-filters .form-check-input:checked {
+    background-color: var(--mp-green-700);
+    border-color: var(--mp-green-700);
+}
+
+/* ==========================================================
+   Category pills
+   ========================================================== */
+.mp-categories {
+    margin-bottom: 2rem;
+}
+/* Heading used above homepage sections ("Browse by category") */
+.mp-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--mp-green-900);
+    margin-bottom: .85rem;
+}
+.mp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.mp-pill {
+    display: inline-block;
+    padding: .4rem 1rem;
+    border-radius: var(--mp-radius-pill);
+    background-color: var(--mp-green-100);
+    color: var(--mp-green-900);
+    font-size: .875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;           /* never break "Dorm & furniture" in two */
+    transition: background-color .15s ease, color .15s ease;
+}
+.mp-pill:hover {
+    background-color: #d4e4d9;     /* a bit darker than green-100 */
+    color: var(--mp-green-900);
+}
+/* The chosen category: solid green, like in Figma */
+.mp-pill.active {
+    background-color: var(--mp-green-700);
+    color: #fff;
+}
+.mp-pill:focus-visible {
+    outline: 2px solid var(--mp-green-700);
+    outline-offset: 2px;
+}
+
+/* On phones: one scrollable row instead of many wrapped lines */
+@media (max-width: 575.98px) {
+    .mp-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: .25rem;
+        scrollbar-width: none;     /* hide the scrollbar (Firefox) */
+    }
+    .mp-pills::-webkit-scrollbar {
+        display: none;             /* hide the scrollbar (Chrome, Edge) */
+    }
+}
+
+/* ==========================================================
+   Listings section: heading, empty state, pagination
+   ========================================================== */
+.mp-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    scroll-margin-top: 1rem;   /* small gap when "Explore listings" jumps here */
+}
+.mp-section-sub {
+    font-size: .875rem;
+    color: var(--mp-text-muted);
+    margin: 0;
+}
+
+.mp-empty {
+    max-width: 420px;
+    margin: 1rem auto 0;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--mp-text-muted);
+}
+.mp-empty h3 {
+    color: var(--mp-text);
+    font-weight: 700;
+}
+.mp-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background-color: var(--mp-green-100);
+    color: var(--mp-green-700);
+    font-size: 1.5rem;
+}
+
+.mp-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+.mp-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem 1rem;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-pill);
+    background-color: var(--mp-surface);
+    color: var(--mp-green-900);
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mp-page-btn:hover {
+    border-color: var(--mp-green-700);
+    color: var(--mp-green-700);
+}
+.mp-page-btn.disabled {
+    opacity: .45;
+    pointer-events: none;      /* not clickable */
+}
+.mp-page-info {
+    font-size: .875rem;
+    color: var(--mp-text-muted);
+}
+
+/* ==========================================================
+   Footer
+   ========================================================== */
+.mp-footer {
+    border-top: 1px solid var(--mp-border);
+    padding-block: 1.25rem;
+    font-size: .85rem;
+    color: var(--mp-text-muted);
+}
+.mp-footer strong {
+    color: var(--mp-green-900);
+}
+
+/* ==========================================================
+   Listing card (browse page + profile page)
+   ========================================================== */
 .listing-card {
+    background-color: var(--mp-surface);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    overflow: hidden;              /* clip the photo to the rounded corners */
     transition: transform .15s ease, box-shadow .15s ease;
 }
 .listing-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1);
+    box-shadow: 0 .75rem 1.5rem rgba(23, 60, 43, .10);
 }
 
-/* Same-size photos on every card, cropped to fit */
+/* Same-size photos on every card, cropped to fit.
+   aspect-ratio keeps 4:3 whatever the photo's real size;
+   object-fit: cover crops instead of stretching. */
 .listing-photo {
+    display: block;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     width: 100%;
-    background-color: #e9ecef;
+    background-color: var(--mp-green-100);
 }
+/* No photo: a pale green box of the same size, so cards still line up */
 .listing-photo-placeholder {
     aspect-ratio: 4 / 3;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #e9ecef;
-    color: #6c757d;
+    background-color: var(--mp-green-100);
+    color: var(--mp-green-700);
     font-size: 2.5rem;
+    opacity: .8;
+}
+
+/* position: relative lets the "Free" flag sit on top of the photo */
+.mp-card-photo {
+    position: relative;
+    display: block;
+}
+.mp-card-flag {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    padding: .25rem .7rem;
+    border-radius: var(--mp-radius-pill);
+    background-color: var(--mp-green-700);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.listing-card .card-body {
+    padding: 1rem 1.1rem 1.1rem;
+}
+/* "ELECTRONICS · LIKE NEW" */
+.mp-card-meta {
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--mp-text-muted);
+    margin-bottom: .3rem;
+}
+.mp-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: .4rem;
+}
+.mp-card-title a {
+    color: var(--mp-text);
+    text-decoration: none;
+}
+.mp-card-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--mp-green-700);
+    margin: 0;
+}
+.mp-card-seller {
+    font-size: .8rem;
+    color: var(--mp-text-muted);
+    margin: auto 0 0;          /* auto top margin pushes it to the card's bottom */
+    padding-top: .6rem;
+}
+
+/* Reserved / Sold badges: soft colours, easy to tell apart */
+.mp-status {
+    font-size: .7rem;
+    font-weight: 600;
+    border-radius: var(--mp-radius-pill);
+    padding: .35em .75em;
+}
+.mp-status-reserved {
+    background-color: #fdf0d5;
+    color: #8a5a00;
+}
+.mp-status-sold {
+    background-color: #e4e6e5;
+    color: #4a524e;
+}
+/* Sold: fade the whole card (the photo also turns grey, see .is-sold below) */
+.listing-card.is-sold .card-body {
+    opacity: .65;
 }
 
 .listing-detail-photo {

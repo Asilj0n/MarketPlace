@@ -1,73 +1,156 @@
 {% extends 'base.html' %}
 {% block title %}Browse listings · MarketPlace{% endblock %}
 {% block body %}
-<form method="get" class="card card-body mb-4">
-    <div class="row g-2 align-items-end">
-        <div class="col-12 col-lg-4">
-            <label for="q" class="form-label small text-muted mb-1">Search</label>
-            <input type="search" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Textbook, lamp, jacket…">
-        </div>
-        <div class="col-6 col-lg-3">
-            <label for="category" class="form-label small text-muted mb-1">Category</label>
-            <select id="category" name="category" class="form-select">
-                <option value="">All categories</option>
-                {% for value, label in categories %}
-                    <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-6 col-lg-2">
-            <label for="campus" class="form-label small text-muted mb-1">Campus</label>
-            <select id="campus" name="campus" class="form-select">
-                <option value="">All campuses</option>
-                {% for value, label in campuses %}
-                    <option value="{{ value }}" {% if filters.campus == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-12 col-lg-3 d-flex flex-wrap gap-3 align-items-center">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="free" name="free" value="1" {% if filters.free %}checked{% endif %}>
-                <label class="form-check-label" for="free">Free only</label>
+
+{% comment %}
+    ---------- Hero ----------
+    Only on the plain homepage. Once someone searches or filters,
+    the URL has ?q=... etc., "filters" is no longer empty, and we
+    hide the hero so the results move up where people can see them.
+{% endcomment %}
+{% if not filters %}
+<section class="mp-hero">
+    <div class="row align-items-center g-4">
+        {# Left: 8 of 12 columns on large screens, full width on small #}
+        <div class="col-lg-8">
+            <p class="mp-eyebrow">The campus. Shared.</p>
+            <h1 class="mp-hero-title">Find what you need.<br>Pass on what you don't.</h1>
+            <p class="mp-hero-lead">Buy, sell and give away things with students in your university community.</p>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a href="#listings" class="btn btn-mp-light">Explore listings <i class="bi bi-arrow-right"></i></a>
+                <a href="{% url 'listings:create' %}" class="mp-hero-link"><i class="bi bi-plus-lg"></i> List an item</a>
             </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="show_sold" name="show_sold" value="1" {% if filters.show_sold %}checked{% endif %}>
-                <label class="form-check-label" for="show_sold">Show sold</label>
-            </div>
-            <button type="submit" class="btn btn-dark ms-auto">Search</button>
         </div>
+        {# Right: small card, hidden on phones and tablets (d-none d-lg-block) #}
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="mp-hero-card">
+                <p class="mp-eyebrow">Made for students</p>
+                <p class="mp-hero-card-title">Good things<br>get shared.</p>
+                <p class="mp-hero-card-text">A more affordable, sustainable way to get what you need.</p>
+                <span class="mp-hero-card-text"><i class="bi bi-arrow-up-right"></i> Your campus community</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% comment %}
+    ---------- Search ----------
+    method="get" puts the answers in the URL: /?q=lamp&campus=naryn
+    The view (ListingListView.get_queryset) reads them from there.
+{% endcomment %}
+<form method="get" class="mp-search" role="search">
+    <div class="mp-search-box">
+        <i class="bi bi-search mp-search-icon" aria-hidden="true"></i>
+        <div class="flex-grow-1">
+            <label for="q" class="mp-search-label">What are you looking for?</label>
+            <input type="search" id="q" name="q" value="{{ filters.q }}" class="mp-search-input" placeholder="Try “textbook”, “lamp” or “jacket”">
+        </div>
+        <button type="submit" class="btn btn-mp-primary">Search</button>
+    </div>
+
+    {# The category is now picked with the pills below, not in this form. This hidden field remembers the chosen pill, so searching inside "Electronics" stays inside "Electronics". #}
+    {% if filters.category %}
+        <input type="hidden" name="category" value="{{ filters.category }}">
+    {% endif %}
+
+    {# Extra filters, small and centred under the search box #}
+    <div class="mp-filters">
+        <select name="campus" class="form-select form-select-sm" aria-label="Campus">
+            <option value="">All campuses</option>
+            {% for value, label in campuses %}
+                <option value="{{ value }}" {% if filters.campus == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="free" name="free" value="1" {% if filters.free %}checked{% endif %}>
+            <label class="form-check-label" for="free">Free only</label>
+        </div>
+        <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="show_sold" name="show_sold" value="1" {% if filters.show_sold %}checked{% endif %}>
+            <label class="form-check-label" for="show_sold">Show sold</label>
+        </div>
+        {% if filters %}
+            <a href="{% url 'listings:index' %}" class="small">Clear all</a>
+        {% endif %}
     </div>
 </form>
 
-<div class="d-flex justify-content-between align-items-baseline mb-3">
-    <h1 class="h4 mb-0">Listings</h1>
-    <span class="text-muted small">{{ paginator.count }} result{{ paginator.count|pluralize }}</span>
+{% comment %}
+    ---------- Category pills ----------
+    Each pill is a plain link. {% querystring %} copies the current
+    URL's filters and changes only what we name:
+      category=value  -> pick this category
+      category=None   -> remove the category ("All items")
+      page=None       -> go back to page 1 (page 3 of "Books" may not exist)
+    So the search word, campus and checkboxes are kept.
+{% endcomment %}
+<section class="mp-categories" aria-labelledby="categories-title">
+    <h2 id="categories-title" class="mp-section-title">Browse by category</h2>
+    <nav class="mp-pills">
+        <a href="{% querystring category=None page=None %}"
+           class="mp-pill {% if not filters.category %}active{% endif %}"
+           {% if not filters.category %}aria-current="page"{% endif %}>All items</a>
+        {% for value, label in categories %}
+            <a href="{% querystring category=value page=None %}"
+               class="mp-pill {% if filters.category == value %}active{% endif %}"
+               {% if filters.category == value %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+</section>
+
+{# id="listings" is the target of the hero's "Explore listings" link #}
+<div id="listings" class="mp-section-head">
+    <div>
+        <h2 class="mp-section-title mb-1">{% if filters %}Search results{% else %}Good finds around campus{% endif %}</h2>
+        <p class="mp-section-sub">Useful things, shared by students like you.</p>
+    </div>
+    <span class="mp-section-sub">{{ paginator.count }} item{{ paginator.count|pluralize }}</span>
 </div>
 
-<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
-    {% for listing in listings %}
-        <div class="col">{% include 'listings/_listing_card.html' %}</div>
-    {% empty %}
-        <div class="col-12">
-            <div class="text-center text-muted py-5">
-                <p class="mb-3">No listings match your search yet.</p>
-                <a href="{% url 'listings:create' %}" class="btn btn-warning">Be the first to sell something</a>
-            </div>
-        </div>
-    {% endfor %}
-</div>
+{% comment %}
+    Grid: row-cols-* = how many cards per row at each screen size.
+    1 on phones, 2 from "sm" (576px), 3 from "md" (768px), 4 from "lg" (992px).
+    The empty message lives OUTSIDE this row: inside it, row-cols-lg-4
+    squeezed the message into a quarter-width column (the old bug).
+{% endcomment %}
+{% if listings %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+        {% for listing in listings %}
+            <div class="col">{% include 'listings/_listing_card.html' %}</div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mp-empty">
+        <div class="mp-empty-icon"><i class="bi bi-search"></i></div>
+        {% if filters %}
+            <h3 class="h5">Nothing matches that search</h3>
+            <p>Try another word, pick a different category, or clear the filters.</p>
+            <a href="{% url 'listings:index' %}" class="btn btn-mp-light">Clear filters</a>
+        {% else %}
+            <h3 class="h5">Nothing here yet</h3>
+            <p>Old textbooks, a desk lamp, a jacket you never wear? Someone on campus probably needs it.</p>
+            <a href="{% url 'listings:create' %}" class="btn btn-mp-primary"><i class="bi bi-plus-lg"></i> List the first item</a>
+        {% endif %}
+    </div>
+{% endif %}
 
+{# Pagination. {% querystring page=N %} keeps the filters and changes only the page number #}
 {% if is_paginated %}
-<nav class="mt-4" aria-label="Pages">
-    <ul class="pagination justify-content-center">
-        {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
-        {% endif %}
-        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span></li>
-        {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
-        {% endif %}
-    </ul>
+<nav class="mp-pagination" aria-label="Pages">
+    {% if page_obj.has_previous %}
+        <a class="mp-page-btn" href="{% querystring page=page_obj.previous_page_number %}"><i class="bi bi-arrow-left"></i> Previous</a>
+    {% else %}
+        <span class="mp-page-btn disabled" aria-disabled="true"><i class="bi bi-arrow-left"></i> Previous</span>
+    {% endif %}
+
+    <span class="mp-page-info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a class="mp-page-btn" href="{% querystring page=page_obj.next_page_number %}">Next <i class="bi bi-arrow-right"></i></a>
+    {% else %}
+        <span class="mp-page-btn disabled" aria-disabled="true">Next <i class="bi bi-arrow-right"></i></span>
+    {% endif %}
 </nav>
 {% endif %}
 {% endblock %}
