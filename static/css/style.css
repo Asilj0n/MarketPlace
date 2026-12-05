@@ -1,5 +1,53 @@
+/* ==========================================================
+   Design tokens
+   Every colour, font and size from the Figma design lives here,
+   once. The rest of the CSS uses var(--mp-...) instead of
+   typing a raw value, so changing a token here restyles the
+   whole site. "mp" = Marketplace, so our names never clash
+   with Bootstrap's own --bs-... variables.
+   ========================================================== */
+:root {
+    /* Colours: greens from darkest to lightest */
+    --mp-green-900: #173c2b;   /* hero background, headings */
+    --mp-green-700: #2f6e52;   /* buttons, prices, active pill */
+    --mp-green-100: #e6efe8;   /* category pills, photo placeholder */
+
+    /* Colours: page and text */
+    --mp-bg: #f7f8f3;          /* off-white page background */
+    --mp-surface: #ffffff;     /* cards, search bar */
+    --mp-text: #1c2420;        /* main text, almost black */
+    --mp-text-muted: #6b7570;  /* small grey text ("Listed by ...") */
+    --mp-border: #e3e7e1;      /* thin lines around cards */
+
+    /* Typography */
+    --mp-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Rounded corners */
+    --mp-radius-sm: .5rem;     /* inputs, small buttons */
+    --mp-radius-md: .75rem;    /* cards */
+    --mp-radius-lg: 1.25rem;   /* big hero block */
+    --mp-radius-pill: 999px;   /* fully round: pills, buttons */
+
+    /* Shadow for cards */
+    --mp-shadow: 0 .25rem 1rem rgba(23, 60, 43, .06);
+
+    /* Hand our tokens to Bootstrap, so its components
+       (text, links, forms) pick up the new look too. */
+    --bs-body-bg: var(--mp-bg);
+    --bs-body-color: var(--mp-text);
+    --bs-body-font-family: var(--mp-font);
+    /* Bootstrap paints links with the "-rgb" versions (three
+       numbers, no #), so it can add transparency to them. */
+    --bs-link-color: var(--mp-green-700);
+    --bs-link-color-rgb: 47, 110, 82;        /* = #2f6e52 */
+    --bs-link-hover-color: var(--mp-green-900);
+    --bs-link-hover-color-rgb: 23, 60, 43;   /* = #173c2b */
+    --bs-secondary-color: var(--mp-text-muted);
+    --bs-border-color: var(--mp-border);
+}
+
 body {
-    background-color: #f5f6f8;
+    background-color: var(--mp-bg);
 }
 
 .listing-card {
