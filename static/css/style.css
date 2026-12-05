@@ -72,6 +72,23 @@ body {
     --bs-btn-border-radius: var(--mp-radius-sm);
 }
 
+/* Pale green button, for use on the dark hero */
+.btn-mp-light {
+    --bs-btn-color: var(--mp-green-900);
+    --bs-btn-bg: var(--mp-green-100);
+    --bs-btn-border-color: var(--mp-green-100);
+    --bs-btn-hover-color: var(--mp-green-900);
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-border-color: #fff;
+    --bs-btn-active-color: var(--mp-green-900);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-border-color: #fff;
+    --bs-btn-focus-shadow-rgb: 230, 239, 232;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-border-radius: var(--mp-radius-sm);
+}
+
 /* ==========================================================
    Navbar
    ========================================================== */
@@ -127,6 +144,135 @@ body {
     font-weight: 600;
     background: none;
     border: 0;
+}
+
+/* ==========================================================
+   Homepage hero (big dark-green block)
+   ========================================================== */
+.mp-hero {
+    background-color: var(--mp-green-900);
+    color: #fff;
+    border-radius: var(--mp-radius-lg);
+    /* clamp(min, preferred, max): padding grows with the screen
+       width (5vw = 5% of it) but never below 2rem or above 3.5rem */
+    padding: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 1.5rem;
+}
+
+/* Small capital label above a heading ("THE CAMPUS. SHARED.") */
+.mp-eyebrow {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: .75rem;
+}
+
+.mp-hero-title {
+    font-weight: 800;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;   /* big text looks better slightly tighter */
+    margin-bottom: 1rem;
+}
+.mp-hero-lead {
+    color: rgba(255, 255, 255, .75);
+    font-size: 1.05rem;
+    margin-bottom: 1.75rem;
+}
+.mp-hero-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mp-hero-link:hover {
+    color: var(--mp-green-100);
+    text-decoration: underline;
+}
+
+/* The card on the right side of the hero */
+.mp-hero-card {
+    background-color: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: var(--mp-radius-md);
+    padding: 1.5rem;
+}
+.mp-hero-card-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: .75rem;
+}
+.mp-hero-card-text {
+    color: rgba(255, 255, 255, .75);
+    font-size: .9rem;
+}
+
+/* ==========================================================
+   Search bar
+   ========================================================== */
+.mp-search {
+    max-width: 720px;
+    margin: 0 auto 2.5rem;   /* auto left/right = centred */
+}
+.mp-search-box {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    background-color: var(--mp-surface);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    padding: .6rem .6rem .6rem 1.1rem;
+    box-shadow: var(--mp-shadow);
+}
+/* :focus-within = "something inside me has focus". When you click
+   into the input, the whole box gets a green ring, instead of the
+   tiny input alone. Keeps it clear where you are typing. */
+.mp-search-box:focus-within {
+    border-color: var(--mp-green-700);
+    box-shadow: 0 0 0 .25rem rgba(47, 110, 82, .15);
+}
+.mp-search-icon {
+    color: var(--mp-text-muted);
+    font-size: 1.1rem;
+}
+.mp-search-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    margin: 0;
+}
+/* The input itself has no border; the box around it looks like the field */
+.mp-search-input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    padding: 0;
+    background: transparent;
+    color: var(--mp-text);
+    font-size: .9rem;
+}
+.mp-search-input::placeholder {
+    color: var(--mp-text-muted);
+}
+
+/* Row of small filters under the search box */
+.mp-filters {
+    display: flex;
+    flex-wrap: wrap;           /* go to the next line on small screens */
+    align-items: center;
+    justify-content: center;
+    gap: .5rem 1rem;           /* .5rem between rows, 1rem between items */
+    margin-top: .85rem;
+    font-size: .875rem;
+}
+.mp-filters .form-select {
+    width: auto;
+}
+.mp-filters .form-check-input:checked {
+    background-color: var(--mp-green-700);
+    border-color: var(--mp-green-700);
 }
 
 /* ==========================================================
