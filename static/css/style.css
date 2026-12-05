@@ -276,6 +276,63 @@ body {
 }
 
 /* ==========================================================
+   Category pills
+   ========================================================== */
+.mp-categories {
+    margin-bottom: 2rem;
+}
+/* Heading used above homepage sections ("Browse by category") */
+.mp-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--mp-green-900);
+    margin-bottom: .85rem;
+}
+.mp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.mp-pill {
+    display: inline-block;
+    padding: .4rem 1rem;
+    border-radius: var(--mp-radius-pill);
+    background-color: var(--mp-green-100);
+    color: var(--mp-green-900);
+    font-size: .875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;           /* never break "Dorm & furniture" in two */
+    transition: background-color .15s ease, color .15s ease;
+}
+.mp-pill:hover {
+    background-color: #d4e4d9;     /* a bit darker than green-100 */
+    color: var(--mp-green-900);
+}
+/* The chosen category: solid green, like in Figma */
+.mp-pill.active {
+    background-color: var(--mp-green-700);
+    color: #fff;
+}
+.mp-pill:focus-visible {
+    outline: 2px solid var(--mp-green-700);
+    outline-offset: 2px;
+}
+
+/* On phones: one scrollable row instead of many wrapped lines */
+@media (max-width: 575.98px) {
+    .mp-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: .25rem;
+        scrollbar-width: none;     /* hide the scrollbar (Firefox) */
+    }
+    .mp-pills::-webkit-scrollbar {
+        display: none;             /* hide the scrollbar (Chrome, Edge) */
+    }
+}
+
+/* ==========================================================
    Footer
    ========================================================== */
 .mp-footer {
