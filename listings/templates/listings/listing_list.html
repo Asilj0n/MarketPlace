@@ -100,35 +100,57 @@
 </section>
 
 {# id="listings" is the target of the hero's "Explore listings" link #}
-<div id="listings" class="d-flex justify-content-between align-items-baseline mb-3">
-    <h1 class="h4 mb-0">Listings</h1>
-    <span class="text-muted small">{{ paginator.count }} result{{ paginator.count|pluralize }}</span>
+<div id="listings" class="mp-section-head">
+    <div>
+        <h2 class="mp-section-title mb-1">{% if filters %}Search results{% else %}Good finds around campus{% endif %}</h2>
+        <p class="mp-section-sub">Useful things, shared by students like you.</p>
+    </div>
+    <span class="mp-section-sub">{{ paginator.count }} item{{ paginator.count|pluralize }}</span>
 </div>
 
-<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
-    {% for listing in listings %}
-        <div class="col">{% include 'listings/_listing_card.html' %}</div>
-    {% empty %}
-        <div class="col-12">
-            <div class="text-center text-muted py-5">
-                <p class="mb-3">No listings match your search yet.</p>
-                <a href="{% url 'listings:create' %}" class="btn btn-mp-primary">Be the first to sell something</a>
-            </div>
-        </div>
-    {% endfor %}
-</div>
+{% comment %}
+    Grid: row-cols-* = how many cards per row at each screen size.
+    1 on phones, 2 from "sm" (576px), 3 from "md" (768px), 4 from "lg" (992px).
+    The empty message lives OUTSIDE this row: inside it, row-cols-lg-4
+    squeezed the message into a quarter-width column (the old bug).
+{% endcomment %}
+{% if listings %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+        {% for listing in listings %}
+            <div class="col">{% include 'listings/_listing_card.html' %}</div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mp-empty">
+        <div class="mp-empty-icon"><i class="bi bi-search"></i></div>
+        {% if filters %}
+            <h3 class="h5">Nothing matches that search</h3>
+            <p>Try another word, pick a different category, or clear the filters.</p>
+            <a href="{% url 'listings:index' %}" class="btn btn-mp-light">Clear filters</a>
+        {% else %}
+            <h3 class="h5">Nothing here yet</h3>
+            <p>Old textbooks, a desk lamp, a jacket you never wear? Someone on campus probably needs it.</p>
+            <a href="{% url 'listings:create' %}" class="btn btn-mp-primary"><i class="bi bi-plus-lg"></i> List the first item</a>
+        {% endif %}
+    </div>
+{% endif %}
 
+{# Pagination. {% querystring page=N %} keeps the filters and changes only the page number #}
 {% if is_paginated %}
-<nav class="mt-4" aria-label="Pages">
-    <ul class="pagination justify-content-center">
-        {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
-        {% endif %}
-        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span></li>
-        {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
-        {% endif %}
-    </ul>
+<nav class="mp-pagination" aria-label="Pages">
+    {% if page_obj.has_previous %}
+        <a class="mp-page-btn" href="{% querystring page=page_obj.previous_page_number %}"><i class="bi bi-arrow-left"></i> Previous</a>
+    {% else %}
+        <span class="mp-page-btn disabled" aria-disabled="true"><i class="bi bi-arrow-left"></i> Previous</span>
+    {% endif %}
+
+    <span class="mp-page-info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a class="mp-page-btn" href="{% querystring page=page_obj.next_page_number %}">Next <i class="bi bi-arrow-right"></i></a>
+    {% else %}
+        <span class="mp-page-btn disabled" aria-disabled="true">Next <i class="bi bi-arrow-right"></i></span>
+    {% endif %}
 </nav>
 {% endif %}
 {% endblock %}
