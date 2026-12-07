@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Your cart · MarketPlace{% endblock %}
+{% block extra_head %}
+    {# WhatsApp button and seller avatar styles. #}
+    <link rel="stylesheet" href="{% static 'css/listing_detail.css' %}">
+{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Your cart</h1>
+        {% if item_count %}
+            <div class="text-muted small">
+                {{ item_count }} item{{ item_count|pluralize }} from {{ groups|length }} seller{{ groups|length|pluralize }}
+            </div>
+        {% endif %}
+    </div>
+    {% if item_count %}
+        <a href="{% url 'listings:index' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Continue browsing</a>
+    {% endif %}
+</div>
+
+{% if not groups %}
+    <div class="card cart-empty">
+        <div class="card-body text-center py-5">
+            <span class="cart-empty-icon mb-3"><i class="bi bi-cart3"></i></span>
+            <h2 class="h5">Your cart is empty</h2>
+            <p class="text-muted mb-4">Save items you like here, then message the sellers when you're ready.</p>
+            <a href="{% url 'listings:index' %}" class="btn btn-dark px-4">Browse listings</a>
+        </div>
+    </div>
+{% else %}
+<div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+        {% for group in groups %}
+            {% with seller=group.seller %}
+            <section class="card cart-seller mb-4">
+                <header class="cart-seller-header">
+                    {% if seller.profile.image %}
+                        <img src="{{ seller.profile.image.url }}" class="seller-avatar" alt="">
+                    {% else %}
+                        <span class="seller-avatar avatar-initial">{{ seller.username|first }}</span>
+                    {% endif %}
+                    <div class="flex-grow-1">
+                        <div class="small text-muted">Seller</div>
+                        <div class="fw-semibold">{{ seller.username }}</div>
+                    </div>
+                    {% if seller.profile.campus %}
+                        <span class="badge rounded-pill text-bg-light border"><i class="bi bi-geo-alt me-1"></i>{{ seller.profile.get_campus_display }}</span>
+                    {% endif %}
+                </header>
+
+                <ul class="list-unstyled mb-0">
+                    {% for item in group.items %}
+                        {% with listing=item.listing %}
+                        <li class="cart-item {% if not item.is_available %}is-unavailable{% endif %}">
+                            <a href="{{ listing.get_absolute_url }}" class="cart-thumb-link">
+                                {% if listing.image %}
+                                    <img src="{{ listing.image.url }}" class="cart-thumb" alt="{{ listing.title }}">
+                                {% else %}
+                                    <span class="cart-thumb cart-thumb-placeholder" aria-hidden="true">&#128230;</span>
+                                {% endif %}
+                            </a>
+                            <div class="cart-item-info">
+                                <a href="{{ listing.get_absolute_url }}" class="cart-item-title">{{ listing.title }}</a>
+                                <div class="small text-muted">{{ listing.get_category_display }} · {{ listing.get_condition_display }}</div>
+                                {% if not item.is_available %}
+                                    <span class="badge text-bg-{{ listing.status_badge }} mt-2">
+                                        <i class="bi bi-x-circle me-1"></i>{{ listing.get_status_display }}, no longer available
+                                    </span>
+                                {% endif %}
+                                <form method="post" action="{% url 'cart:remove' listing.pk %}" class="mt-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm cart-remove"><i class="bi bi-trash3 me-1"></i>Remove</button>
+                                </form>
+                            </div>
+                            <div class="cart-item-price {% if listing.is_free and item.is_available %}text-success{% endif %}">
+                                {% if listing.is_free %}Free{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
+                            </div>
+                        </li>
+                        {% endwith %}
+                    {% endfor %}
+                </ul>
+
+                <footer class="cart-seller-footer">
+                    {% if group.whatsapp_url %}
+                        <span class="small text-muted me-auto">Agree on a time and place with {{ seller.username }}.</span>
+                        <a href="{{ group.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp cart-whatsapp">
+                            <i class="bi bi-whatsapp me-1"></i>Message about
+                            {% if group.available_count == 1 %}this item{% else %}{{ group.available_count }} items{% endif %}
+                        </a>
+                    {% elif group.available_count %}
+                        <span class="small text-muted">This seller hasn't added a WhatsApp number yet.</span>
+                    {% else %}
+                        <span class="small text-muted">None of these items are available any more.</span>
+                    {% endif %}
+                </footer>
+            </section>
+            {% endwith %}
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-4">
+        <aside class="card cart-summary">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Summary</h2>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Available items</span><span>{{ available_count }}</span>
+                </div>
+                {% if unavailable_count %}
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">No longer available</span><span>{{ unavailable_count }}</span>
+                    </div>
+                {% endif %}
+                <hr>
+                {% for currency, total in totals %}
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <span class="fw-semibold">Total</span><span class="cart-total">{{ total }} {{ currency }}</span>
+                    </div>
+                {% empty %}
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <span class="fw-semibold">Total</span><span class="cart-total">0</span>
+                    </div>
+                {% endfor %}
+
+                <div class="cart-howto mt-4">
+                    <div class="fw-semibold small mb-2">How buying works</div>
+                    <ol class="small text-muted mb-0 ps-3">
+                        <li>Message each seller on WhatsApp.</li>
+                        <li>Agree on a time and place on campus.</li>
+                        <li>Check the item and pay in person.</li>
+                    </ol>
+                </div>
+
+                {% if unavailable_count %}
+                    <form method="post" action="{% url 'cart:remove_unavailable' %}" class="mt-3">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100"><i class="bi bi-trash3 me-1"></i>Remove unavailable items</button>
+                    </form>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

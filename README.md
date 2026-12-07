@@ -2,11 +2,11 @@
 
 A campus marketplace for University of Central Asia students. Students list things they want to sell or give away (textbooks, electronics, dorm furniture, clothes and more), other students browse and message the seller on WhatsApp, and they meet on campus to make the deal. There is no online payment.
 
-Only people with an `@ucentralasia.org` email address can sign up.
+Only people with a `@gmail.com` email address can sign up.
 
 ## Features
 
-- **University-only accounts.** Registration accepts only `@ucentralasia.org` emails. New accounts stay inactive until the student clicks the activation link sent to that address.
+- **Verified Gmail accounts.** Registration accepts only `@gmail.com` emails. The account is only created after the student opens the verification link sent to that address. Forgotten passwords can be reset by email.
 - **Listings.** Title, description, category, condition, price (0 = free), campus and one photo.
 - **Status.** Each listing is *available*, *reserved* or *sold*. Only the seller can change it.
 - **Browse and search.** Search by keyword and filter by category, campus or free items. Sold items are hidden unless you ask for them. Results are paginated.
@@ -67,7 +67,7 @@ You can also activate a user by hand in `/admin/` by ticking **Active**.
 | `/<id>/` | Listing details |
 | `/<id>/edit/` | Edit your listing |
 | `/<id>/delete/` | Delete your listing |
-| `/register/` | Sign up with a university email |
+| `/register/` | Sign up with a Gmail address |
 | `/activate/<uid>/<token>/` | Activation link from the email |
 | `/login/`, `/logout/` | Log in / log out |
 | `/profile/` | Your profile and your listings |
@@ -77,7 +77,7 @@ You can also activate a user by hand in `/admin/` by ticking **Active**.
 
 In `mysite/settings.py`:
 
-- `ALLOWED_EMAIL_DOMAIN`: the email domain allowed to register (default `ucentralasia.org`).
+- `ALLOWED_EMAIL_DOMAIN`: the email domain allowed to register (default `gmail.com`).
 - `MAX_UPLOAD_SIZE_MB`: the largest photo upload allowed (default 5).
 
 Campuses and their currencies are defined in `users/models.py` (`Campus`, `CAMPUS_CURRENCY`). Listing categories are defined in `listings/models.py`.

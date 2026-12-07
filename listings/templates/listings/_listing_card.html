@@ -1,5 +1,8 @@
-<div class="card h-100 listing-card {% if listing.status == 'sold' %}is-sold{% endif %}">
-    <a href="{{ listing.get_absolute_url }}">
+<div class="card h-100 listing-card {% if listing.status == 'sold' %}is-sold{% endif %} {% if listing.pk in cart_listing_ids %}is-in-cart{% endif %}">
+    <a href="{{ listing.get_absolute_url }}" class="listing-photo-link">
+        {% if listing.pk in cart_listing_ids %}
+            <span class="in-cart-tag"><i class="bi bi-cart-check-fill me-1"></i>In your cart</span>
+        {% endif %}
         {% if listing.image %}
             <img src="{{ listing.image.url }}" class="card-img-top listing-photo" alt="{{ listing.title }}">
         {% else %}

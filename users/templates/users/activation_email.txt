@@ -1,10 +1,10 @@
-{% autoescape off %}Hi {{ user.username }},
+{% autoescape off %}Hi {{ username }},
 
-Welcome to MarketPlace! Click the link below to activate your account:
+Welcome to MarketPlace! Open the link below to verify your email and create your account:
 
 {{ activation_url }}
 
-If you didn't sign up, you can ignore this email.
+The link works for {{ hours }} hours. If you didn't sign up, you can ignore this email and no account will be created.
 
 MarketPlace
 {% endautoescape %}
