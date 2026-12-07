@@ -1,8 +1,12 @@
+import hashlib
 import re
+from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 class Campus(models.TextChoices):
@@ -46,3 +50,36 @@ class Profile(models.Model):
     def whatsapp_digits(self):
         """The number as wa.me links expect it: digits only, no '+'."""
         return re.sub(r'\D', '', self.whatsapp_number)
+
+
+class PendingRegistration(models.Model):
+    """A sign-up waiting for email verification. The real User is only created on activation."""
+    username = models.CharField(max_length=150)
+    email = models.EmailField()
+    campus = models.CharField(max_length=20, choices=Campus.choices)
+    whatsapp_number = models.CharField(max_length=20)
+    password = models.CharField(max_length=128)  # already hashed, never the raw password
+    token_hash = models.CharField(max_length=64, unique=True)  # sha256 of the token in the email link
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.username} <{self.email}>'
+
+    @staticmethod
+    def hash_token(token):
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    @classmethod
+    def expiry_cutoff(cls):
+        return timezone.now() - timedelta(hours=settings.ACCOUNT_ACTIVATION_HOURS)
+
+    @classmethod
+    def delete_expired(cls):
+        cls.objects.filter(created_at__lt=cls.expiry_cutoff()).delete()
+
+    @classmethod
+    def get_valid(cls, token):
+        """The pending sign-up for this token, or None if it doesn't exist or has expired."""
+        return cls.objects.filter(
+            token_hash=cls.hash_token(token), created_at__gte=cls.expiry_cutoff()
+        ).first()

@@ -10,14 +10,18 @@
                     <h1 class="h4 mb-1">Welcome back</h1>
                     <div class="small text-muted">Log in to buy and sell on campus.</div>
                 </div>
+                {% if next and next != '/' %}
+                    <div class="alert alert-info small">Log in to continue. No account yet? <a href="{% url 'register' %}">Sign up</a>, it's free.</div>
+                {% endif %}
                 <form method="post">
                     {% csrf_token %}
                     {% include 'includes/form_fields.html' %}
                     <button type="submit" class="btn btn-dark w-100">Log in</button>
                 </form>
+                <p class="small text-center mt-3 mb-0"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
             </div>
             <div class="card-footer bg-transparent text-center small py-3">
-                New here? <a href="{% url 'register' %}">Create an account</a> with your university email.
+                New here? <a href="{% url 'register' %}">Create an account</a> with your Gmail address.
             </div>
         </div>
     </div>

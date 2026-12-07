@@ -1,28 +1,29 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils.encoding import force_bytes, force_str
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from .forms import ProfileForm, RegisterForm
+from .models import PendingRegistration
+
+logger = logging.getLogger(__name__)
 
 
-def send_activation_email(request, user):
-    uid = urlsafe_base64_encode(force_bytes(user.pk))
-    token = default_token_generator.make_token(user)
-    activation_url = request.build_absolute_uri(reverse('activate', args=[uid, token]))
+def send_activation_email(request, pending, token):
+    activation_url = request.build_absolute_uri(reverse('activate', args=[token]))
     message = render_to_string('users/activation_email.txt', {
-        'user': user,
+        'username': pending.username,
         'activation_url': activation_url,
+        'hours': settings.ACCOUNT_ACTIVATION_HOURS,
     })
-    send_mail('Activate your MarketPlace account', message, None, [user.email])
+    send_mail('Verify your email for MarketPlace', message, None, [pending.email])
 
 
 def register(request):
@@ -31,14 +32,28 @@ def register(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            send_activation_email(request, user)
-            messages.success(
-                request,
-                f'Almost done, {user.username}! We sent an activation link to {user.email}. '
-                'Open it to activate your account, then log in.',
-            )
-            return redirect('login')
+            PendingRegistration.delete_expired()
+            pending, token = form.create_pending()
+            try:
+                send_activation_email(request, pending, token)
+            except Exception:
+                logger.exception('Could not send activation email to %s', pending.email)
+                pending.delete()
+                form.add_error(None, 'We could not send the verification email right now. '
+                                     'Please try again in a few minutes.')
+            else:
+                messages.success(
+                    request,
+                    f'Almost done, {pending.username}! We sent a verification link to {pending.email}. '
+                    'Open it to create your account, then log in.',
+                )
+                if settings.EMAIL_BACKEND.endswith('console.EmailBackend'):
+                    messages.warning(
+                        request,
+                        'Email sending is not set up yet, so the link was printed in the server '
+                        'terminal instead. Add a Gmail app password to the .env file to send real emails.',
+                    )
+                return redirect('login')
     else:
         form = RegisterForm()
     return render(request, 'users/register.html', {
@@ -47,21 +62,41 @@ def register(request):
     })
 
 
-def activate(request, uidb64, token):
-    try:
-        user = User.objects.get(pk=force_str(urlsafe_base64_decode(uidb64)))
-    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-        user = None
+INVALID_LINK_MESSAGE = ('This verification link is invalid, has expired or has already been used. '
+                        'If you have not verified your email yet, please sign up again.')
 
-    if user is not None and default_token_generator.check_token(user, token):
-        user.is_active = True
-        user.save(update_fields=['is_active'])
-        # Logging in updates last_login, which also makes this link stop working.
-        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-        messages.success(request, 'Your account is active. Welcome to MarketPlace!')
-        return redirect('listings:index')
 
-    messages.error(request, 'This activation link is invalid or has already been used.')
+def activate(request, token):
+    pending = PendingRegistration.get_valid(token)
+    if pending is None:
+        messages.error(request, INVALID_LINK_MESSAGE)
+        return redirect('login')
+
+    # Opening the link only shows a confirm button. Email security scanners open links
+    # automatically, so the account is only created when a person presses the button.
+    if request.method != 'POST':
+        return render(request, 'users/activate.html', {'pending': pending})
+
+    with transaction.atomic():
+        if User.objects.filter(email__iexact=pending.email).exists():
+            pending.delete()
+            messages.error(request, 'An account with this email already exists. Please log in.')
+            return redirect('login')
+        if User.objects.filter(username__iexact=pending.username).exists():
+            pending.delete()
+            messages.error(request, f'Sorry, the username "{pending.username}" was taken while you were '
+                                    'verifying. Please sign up again with another username.')
+            return redirect('register')
+
+        user = User(username=pending.username, email=pending.email, password=pending.password)
+        user.save()  # the post_save signal creates the profile
+        profile = user.profile
+        profile.campus = pending.campus
+        profile.whatsapp_number = pending.whatsapp_number
+        profile.save()
+        pending.delete()
+
+    messages.success(request, 'Your email is verified and your account is ready. You can log in now.')
     return redirect('login')
 
 

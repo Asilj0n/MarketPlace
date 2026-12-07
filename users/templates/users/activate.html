@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Verify your email · MarketPlace{% endblock %}
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 mb-3">Verify your email</h1>
+                <p class="text-muted">
+                    Create the account <strong>{{ pending.username }}</strong>
+                    for <strong>{{ pending.email }}</strong>?
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning w-100">Verify and create my account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
