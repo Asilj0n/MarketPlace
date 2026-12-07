@@ -1,15 +1,19 @@
 from collections import defaultdict
-from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from chat.models import Conversation, send_purchase_request
 from listings.models import Listing
 
 from .models import CartItem
+
+SUGGESTION_COUNT = 4
 
 
 def redirect_back(request, fallback):
@@ -20,66 +24,83 @@ def redirect_back(request, fallback):
     return redirect(fallback)
 
 
-def whatsapp_url_for_items(seller, items):
-    """One WhatsApp message to a seller asking about every available item from them in the cart."""
-    digits = seller.profile.whatsapp_digits
-    titles = [f'"{item.listing.title}"' for item in items if item.is_available]
-    if not digits or not titles:
-        return ''
-    if len(titles) == 1:
-        text = f'Hi! I saw your listing {titles[0]} on MarketPlace. Is it still available?'
-    else:
-        text = f'Hi! I\'m interested in these items of yours on MarketPlace: {", ".join(titles)}. Are they still available?'
-    return f'https://wa.me/{digits}?text={quote(text)}'
+def suggestions_for(user, items):
+    """"You might also like": available items in the categories the student saved, their campus first."""
+    saved_ids = [item.listing_id for item in items]
+    candidates = (
+        Listing.objects.filter(status=Listing.Status.AVAILABLE)
+        .exclude(seller=user).exclude(pk__in=saved_ids)
+        .select_related('seller').with_reviewing_count()
+    )
+    categories = {item.listing.category for item in items}
+    picked = list(candidates.filter(category__in=categories)) if categories else []
+    campus = user.profile.campus
+    picked.sort(key=lambda listing: listing.campus != campus)  # stable: newest first within each group
+    picked = picked[:SUGGESTION_COUNT]
+    if len(picked) < SUGGESTION_COUNT:  # Not enough similar ones: top up with the newest listings.
+        picked += list(candidates.exclude(pk__in=[listing.pk for listing in picked])[:SUGGESTION_COUNT - len(picked)])
+    return picked
 
 
 @login_required
 def cart_detail(request):
-    items = list(
-        CartItem.objects.filter(user=request.user)
-        .select_related('listing__seller__profile')
-        .order_by('listing__seller__username', '-added_at')
-    )
+    user = request.user
+    items = list(CartItem.objects.filter(user=user).select_related('listing__seller__profile'))
 
-    # Group by seller: each seller is a separate meetup and a separate WhatsApp chat.
-    by_seller = defaultdict(list)
+    # How many students saved each listing, so we can say "3 other students have this in their cart".
+    saved_by = dict(
+        CartItem.objects.filter(listing__in=[item.listing_id for item in items])
+        .values_list('listing').annotate(n=Count('id'))
+    )
+    chats = {
+        conversation.other_user(user).pk: conversation.get_absolute_url()
+        for conversation in Conversation.objects.for_user(user)
+    }
     for item in items:
-        by_seller[item.listing.seller].append(item)
-    groups = [
-        {'seller': seller, 'items': seller_items,
-         'whatsapp_url': whatsapp_url_for_items(seller, seller_items),
-         'available_count': sum(item.is_available for item in seller_items)}
-        for seller, seller_items in by_seller.items()
-    ]
+        item.others_saving = saved_by.get(item.listing_id, 1) - 1
+        item.chat_url = chats.get(item.listing.seller_id, '')
+
+    current = [item for item in items if not item.is_sold]
+    sold = [item for item in items if item.is_sold]
+
+    # "You have 2 items from timur: ask about both in one message."
+    by_seller = defaultdict(list)
+    for item in current:
+        if item.can_request:
+            by_seller[item.listing.seller].append(item)
+    bundles = [{'seller': seller, 'items': group} for seller, group in by_seller.items() if len(group) > 1]
 
     # Campuses use different currencies, so add up each currency separately.
     totals = defaultdict(int)
-    for item in items:
-        if item.is_available:
-            totals[item.listing.currency] += item.listing.price
+    for item in current:
+        totals[item.listing.currency] += item.listing.price
 
-    available_count = sum(item.is_available for item in items)
     return render(request, 'cart/cart_detail.html', {
-        'groups': groups,
-        'item_count': len(items),
-        'available_count': available_count,
-        'unavailable_count': len(items) - available_count,
+        'items': current,
+        'sold_items': sold,
+        'bundles': bundles,
         'totals': sorted(totals.items()),
+        'price_drop_count': sum(1 for item in current if item.price_drop),
+        'requested_count': sum(1 for item in current if item.requested_at),
+        'suggestions': suggestions_for(user, items),
     })
 
 
 @login_required
 @require_POST
 def add_to_cart(request, pk):
+    """Save a listing to the cart. The seller isn't contacted until "I want to buy"."""
     listing = get_object_or_404(Listing, pk=pk)
     if listing.seller == request.user:
         messages.error(request, "That's your own listing, so it can't go in your cart.")
-    elif listing.status != Listing.Status.AVAILABLE:
-        messages.error(request, f'Sorry, "{listing.title}" is {listing.get_status_display().lower()}.')
+    elif listing.status == Listing.Status.SOLD:
+        messages.error(request, f'Sorry, "{listing.title}" has already been sold.')
     else:
-        _, created = CartItem.objects.get_or_create(user=request.user, listing=listing)
+        _, created = CartItem.objects.get_or_create(
+            user=request.user, listing=listing, defaults={'price_when_added': listing.price}
+        )
         if created:
-            messages.success(request, f'"{listing.title}" was added to your cart.')
+            messages.success(request, f'"{listing.title}" was saved to your cart.')
     return redirect_back(request, listing)
 
 
@@ -92,11 +113,47 @@ def remove_from_cart(request, pk):
     return redirect_back(request, 'cart:detail')
 
 
+def send_request(request, items):
+    """Send one "I'd like to buy" message for these cart items (all from the same seller)."""
+    listings = [item.listing for item in items]
+    send_purchase_request(request.user, listings)
+    CartItem.objects.filter(pk__in=[item.pk for item in items]).update(requested_at=timezone.now())
+    seller = listings[0].seller.username
+    what = f'"{listings[0].title}"' if len(listings) == 1 else f'{len(listings)} items'
+    messages.success(request, f"We messaged {seller} that you'd like to buy {what}. Continue in Chat.")
+
+
 @login_required
 @require_POST
-def remove_unavailable(request):
-    CartItem.objects.filter(user=request.user).exclude(
-        listing__status=Listing.Status.AVAILABLE
-    ).delete()
-    messages.success(request, 'Removed the items that are no longer available.')
+def request_item(request, pk):
+    """The "I want to buy" button on a cart item (pk is the listing's id)."""
+    item = get_object_or_404(CartItem.objects.select_related('listing__seller'), user=request.user, listing_id=pk)
+    if item.requested_at:
+        messages.info(request, 'You already messaged the seller about this item.')
+    elif item.is_sold:
+        messages.error(request, f'Sorry, "{item.listing.title}" has already been sold.')
+    else:
+        send_request(request, [item])
+    return redirect_back(request, 'cart:detail')
+
+
+@login_required
+@require_POST
+def request_bundle(request, seller_pk):
+    """Ask one seller about every cart item of theirs that hasn't been asked about yet."""
+    items = [
+        item for item in CartItem.objects.filter(user=request.user, listing__seller_id=seller_pk)
+        .select_related('listing__seller')
+        if item.can_request
+    ]
+    if items:
+        send_request(request, items)
+    return redirect('cart:detail')
+
+
+@login_required
+@require_POST
+def clear_sold(request):
+    CartItem.objects.filter(user=request.user, listing__status=Listing.Status.SOLD).delete()
+    messages.success(request, 'Removed the sold items from your cart.')
     return redirect('cart:detail')

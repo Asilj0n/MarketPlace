@@ -33,6 +33,11 @@
             <div class="card-body p-4">
                 <div class="d-flex flex-wrap gap-2 mb-2">
                     <span class="badge rounded-pill text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
+                    {% if listing.reviewing_count %}
+                        <span class="badge rounded-pill reviewing-badge" title="{{ listing.reviewing_count }} student{{ listing.reviewing_count|pluralize:" has,s have" }} this in their cart">
+                            <i class="bi bi-eye-fill me-1"></i>{{ listing.reviewing_count }} reviewing
+                        </span>
+                    {% endif %}
                 </div>
                 <h1 class="h3 mb-1">{{ listing.title }}</h1>
                 <p class="detail-price {% if listing.is_free %}text-success{% endif %}">
@@ -54,21 +59,23 @@
                     <p class="small text-muted mt-2 mb-3">
                         New to MarketPlace? <a href="{% url 'register' %}">Create a free account</a> to message sellers and post your own items.
                     </p>
-                {% elif whatsapp_url %}
+                {% else %}
                     {% if listing.status == 'reserved' %}
                         <div class="alert alert-warning d-flex gap-2 small mb-3">
                             <i class="bi bi-hourglass-split fs-5"></i>
                             <div>Someone has reserved this item. You can still message the seller in case the deal falls through.</div>
                         </div>
                     {% endif %}
-                    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg w-100">
-                        <i class="bi bi-whatsapp me-2"></i>Message seller on WhatsApp
-                    </a>
+                    <form method="post" action="{% url 'chat:start' listing.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-dark btn-lg w-100">
+                            <i class="bi bi-chat-dots me-2"></i>Message seller
+                        </button>
+                    </form>
                     <p class="small text-muted mt-2 mb-3">
-                        {{ listing.seller.profile.whatsapp_number }}. Agree on a time, meet on campus and pay in person.
+                        Agree on the price, a time and a place in the chat, then meet on campus and pay in person.
+                        {% if whatsapp_url %}<br>Prefer WhatsApp? <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="link-success"><i class="bi bi-whatsapp"></i> {{ listing.seller.profile.whatsapp_number }}</a>{% endif %}
                     </p>
-                {% else %}
-                    <div class="alert alert-light border small mb-3">The seller hasn't added a WhatsApp number yet.</div>
                 {% endif %}
 
                 {% if user.is_authenticated and not is_owner %}
@@ -80,7 +87,7 @@
                             <a href="{% url 'cart:detail' %}" class="small ms-2">View cart</a>
                             <button type="submit" class="btn btn-link btn-sm text-danger ms-auto p-0">Remove</button>
                         </form>
-                    {% elif listing.status == 'available' %}
+                    {% elif listing.status != 'sold' %}
                         <form method="post" action="{% url 'cart:add' listing.pk %}" class="mb-3">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.path }}">
@@ -116,6 +123,11 @@
                     <i class="bi bi-sliders me-1"></i> Manage your listing
                 </div>
                 <div class="card-body">
+                    {% if listing.reviewing_count %}
+                        <div class="cart-action mb-3">
+                            <span class="small fw-semibold"><i class="bi bi-people-fill me-1"></i>{{ listing.reviewing_count }} student{{ listing.reviewing_count|pluralize:" has,s have" }} this in their cart</span>
+                        </div>
+                    {% endif %}
                     <form method="post" action="{% url 'listings:update_status' listing.pk %}" class="mb-3">
                         {% csrf_token %}
                         <label for="status" class="form-label small text-muted mb-1">Status</label>

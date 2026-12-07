@@ -198,3 +198,44 @@ class OwnershipTests(TestCase):
         response = self.client.post(reverse('listings:delete', args=[self.listing.pk]))
         self.assertRedirects(response, reverse('profile'))
         self.assertFalse(Listing.objects.exists())
+
+
+class CategoryTileTests(TestCase):
+    def setUp(self):
+        seller = make_user('seller')
+        make_listing(seller)  # textbook
+        make_listing(seller, title='Lamp', category=Listing.Category.FURNITURE, price=0)
+        make_listing(seller, title='Old chair', category=Listing.Category.FURNITURE, status=Listing.Status.SOLD)
+
+    def tiles(self, **params):
+        response = self.client.get(reverse('listings:index'), params)
+        return response, {tile['label']: tile for tile in response.context['category_tiles']}
+
+    def test_tiles_count_items_on_sale(self):
+        response, tiles = self.tiles()
+        self.assertEqual(len(tiles), 7)
+        self.assertEqual(tiles['Textbooks & study materials']['count'], 1)
+        self.assertEqual(tiles['Dorm & furniture']['count'], 1)  # the sold chair isn't counted
+        self.assertEqual(tiles['Free stuff']['count'], 1)
+        self.assertContains(response, 'class="category-tile ', count=7)
+
+    def test_tile_links_keep_search_and_toggle(self):
+        _, tiles = self.tiles(q='lamp', campus='naryn', page='1')
+        url = tiles['Dorm & furniture']['url']
+        self.assertIn('category=furniture', url)
+        self.assertIn('q=lamp', url)
+        self.assertIn('campus=naryn', url)
+        self.assertNotIn('page=', url)
+
+        # The active tile turns the filter off again.
+        response, tiles = self.tiles(category='furniture', q='lamp')
+        self.assertTrue(tiles['Dorm & furniture']['active'])
+        self.assertNotIn('category=', tiles['Dorm & furniture']['url'])
+        self.assertContains(response, '<h1 class="h4 mb-0">\n        Dorm &amp; furniture', html=False)
+
+    def test_free_tile(self):
+        _, tiles = self.tiles()
+        self.assertIn('free=1', tiles['Free stuff']['url'])
+        response, tiles = self.tiles(free='1')
+        self.assertTrue(tiles['Free stuff']['active'])
+        self.assertEqual([l.title for l in response.context['listings']], ['Lamp'])

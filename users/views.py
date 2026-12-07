@@ -112,5 +112,5 @@ def profilepage(request):
     else:
         form = ProfileForm(instance=profile)
 
-    my_listings = request.user.listings.all()
+    my_listings = request.user.listings.with_reviewing_count()
     return render(request, 'users/profile.html', {'form': form, 'my_listings': my_listings})

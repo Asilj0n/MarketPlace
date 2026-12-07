@@ -1,46 +1,63 @@
 {% extends 'base.html' %}
 {% block title %}Browse listings · MarketPlace{% endblock %}
 {% block body %}
-<form method="get" class="card card-body mb-4">
-    <div class="row g-2 align-items-end">
-        <div class="col-12 col-lg-4">
-            <label for="q" class="form-label small text-muted mb-1">Search</label>
-            <input type="search" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Textbook, lamp, jacket…">
-        </div>
-        <div class="col-6 col-lg-3">
-            <label for="category" class="form-label small text-muted mb-1">Category</label>
-            <select id="category" name="category" class="form-select">
+<form method="get" class="search-panel mb-4" role="search">
+    <div class="search-bar">
+        <label class="search-category">
+            <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>
+            <span class="visually-hidden">Category</span>
+            <select name="category" class="form-select" onchange="this.form.submit()">
                 <option value="">All categories</option>
                 {% for value, label in categories %}
                     <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
+        </label>
+        <label class="search-input">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search</span>
+            <input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="I'm looking for… (textbook, lamp, jacket)">
+        </label>
+        <button type="submit" class="btn btn-warning search-button">Search</button>
+    </div>
+
+    <div class="search-extras">
+        <select name="campus" class="form-select form-select-sm" aria-label="Campus" onchange="this.form.submit()">
+            <option value="">All campuses</option>
+            {% for value, label in campuses %}
+                <option value="{{ value }}" {% if filters.campus == value %}selected{% endif %}>{{ label }} campus</option>
+            {% endfor %}
+        </select>
+        <div class="form-check form-check-inline mb-0">
+            <input class="form-check-input" type="checkbox" id="free" name="free" value="1" {% if filters.free %}checked{% endif %} onchange="this.form.submit()">
+            <label class="form-check-label small" for="free">Free only</label>
         </div>
-        <div class="col-6 col-lg-2">
-            <label for="campus" class="form-label small text-muted mb-1">Campus</label>
-            <select id="campus" name="campus" class="form-select">
-                <option value="">All campuses</option>
-                {% for value, label in campuses %}
-                    <option value="{{ value }}" {% if filters.campus == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
+        <div class="form-check form-check-inline mb-0">
+            <input class="form-check-input" type="checkbox" id="show_sold" name="show_sold" value="1" {% if filters.show_sold %}checked{% endif %} onchange="this.form.submit()">
+            <label class="form-check-label small" for="show_sold">Show sold</label>
         </div>
-        <div class="col-12 col-lg-3 d-flex flex-wrap gap-3 align-items-center">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="free" name="free" value="1" {% if filters.free %}checked{% endif %}>
-                <label class="form-check-label" for="free">Free only</label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="show_sold" name="show_sold" value="1" {% if filters.show_sold %}checked{% endif %}>
-                <label class="form-check-label" for="show_sold">Show sold</label>
-            </div>
-            <button type="submit" class="btn btn-dark ms-auto">Search</button>
-        </div>
+        {% if filters.q or filters.category or filters.campus or filters.free or filters.show_sold %}
+            <a href="{% url 'listings:index' %}" class="small ms-auto">Clear all</a>
+        {% endif %}
     </div>
 </form>
 
+<nav class="category-tiles mb-4" aria-label="Categories">
+    {% for tile in category_tiles %}
+        <a href="{{ tile.url }}" class="category-tile {% if tile.active %}is-active{% endif %}" style="--tile-bg: {{ tile.colour }}" {% if tile.active %}aria-current="true"{% endif %}>
+            <span class="category-tile-label">{{ tile.label }}</span>
+            <span class="category-tile-count">{{ tile.count }} item{{ tile.count|pluralize }}</span>
+            <span class="category-tile-emoji" aria-hidden="true">{{ tile.emoji }}</span>
+            {% if tile.active %}<span class="category-tile-x" title="Remove this filter"><i class="bi bi-x"></i></span>{% endif %}
+        </a>
+    {% endfor %}
+</nav>
+
 <div class="d-flex justify-content-between align-items-baseline mb-3">
-    <h1 class="h4 mb-0">Listings</h1>
+    <h1 class="h4 mb-0">
+        {% if current_category %}{{ current_category }}{% elif filters.free %}Free stuff{% else %}All listings{% endif %}
+        {% if filters.q %}<span class="text-muted fw-normal">· “{{ filters.q }}”</span>{% endif %}
+    </h1>
     <span class="text-muted small">{{ paginator.count }} result{{ paginator.count|pluralize }}</span>
 </div>
 

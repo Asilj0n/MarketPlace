@@ -3,6 +3,11 @@
         {% if listing.pk in cart_listing_ids %}
             <span class="in-cart-tag"><i class="bi bi-cart-check-fill me-1"></i>In your cart</span>
         {% endif %}
+        {% if listing.reviewing_count %}
+            <span class="reviewing-tag" title="{{ listing.reviewing_count }} student{{ listing.reviewing_count|pluralize:" has,s have" }} this in their cart">
+                <i class="bi bi-eye-fill me-1"></i>{{ listing.reviewing_count }} reviewing
+            </span>
+        {% endif %}
         {% if listing.image %}
             <img src="{{ listing.image.url }}" class="card-img-top listing-photo" alt="{{ listing.title }}">
         {% else %}

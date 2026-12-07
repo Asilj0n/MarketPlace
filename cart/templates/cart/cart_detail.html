@@ -2,145 +2,183 @@
 {% load static %}
 {% block title %}Your cart · MarketPlace{% endblock %}
 {% block extra_head %}
-    {# WhatsApp button and seller avatar styles. #}
-    <link rel="stylesheet" href="{% static 'css/listing_detail.css' %}">
+    <link rel="stylesheet" href="{% static 'css/cart.css' %}">
 {% endblock %}
 {% block body %}
-<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
-    <div>
-        <h1 class="h3 mb-1">Your cart</h1>
-        {% if item_count %}
-            <div class="text-muted small">
-                {{ item_count }} item{{ item_count|pluralize }} from {{ groups|length }} seller{{ groups|length|pluralize }}
+<div class="row g-4 align-items-start">
+<div class="col-lg-9">
+    <section class="card wish-box">
+        <header class="wish-header">
+            <div>
+                <h1 class="h2 mb-1">Your cart</h1>
+                <div class="text-muted small">
+                    {% if items or sold_items %}
+                        Items you like, kept here until you're ready. Sellers only hear from you when you press <strong>I want to buy</strong>.
+                    {% else %}
+                        Save items you like and decide later.
+                    {% endif %}
+                </div>
             </div>
-        {% endif %}
-    </div>
-    {% if item_count %}
-        <a href="{% url 'listings:index' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Continue browsing</a>
+            {% if items %}<span class="wish-price-heading d-none d-md-block">Price</span>{% endif %}
+        </header>
+
+        {% for bundle in bundles %}
+            <div class="wish-bundle">
+                <i class="bi bi-lightbulb-fill"></i>
+                <div class="flex-grow-1">
+                    You have <strong>{{ bundle.items|length }} items from {{ bundle.seller.username }}</strong>:
+                    {% for item in bundle.items %}{{ item.listing.title }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+                    Ask about them together and pick them up in one trip.
+                </div>
+                <form method="post" action="{% url 'cart:request_bundle' bundle.seller.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-dark text-nowrap">
+                        Ask about all {{ bundle.items|length }} in one message
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+
+        {% for item in items %}
+            {% with listing=item.listing seller=item.listing.seller %}
+            <article class="wish-item">
+                <a href="{{ listing.get_absolute_url }}" class="wish-photo-link">
+                    {% if listing.image %}
+                        <img src="{{ listing.image.url }}" class="wish-photo" alt="{{ listing.title }}">
+                    {% else %}
+                        <span class="wish-photo wish-photo-placeholder" aria-hidden="true">&#128230;</span>
+                    {% endif %}
+                </a>
+
+                <div class="wish-info">
+                    <a href="{{ listing.get_absolute_url }}" class="wish-title">{{ listing.title }}</a>
+
+                    <div class="wish-price-mobile d-md-none">
+                        {% include 'cart/_price.html' %}
+                    </div>
+
+                    {% if item.is_available_again %}
+                        <div class="wish-status text-success fw-semibold"><i class="bi bi-arrow-counterclockwise"></i> Available again</div>
+                    {% elif item.is_available %}
+                        <div class="wish-status text-success">Available</div>
+                    {% else %}
+                        <div class="wish-status text-warning-emphasis">Reserved by another buyer: you can still ask in case it falls through</div>
+                    {% endif %}
+
+                    {% if item.price_drop %}
+                        <div class="wish-signal is-drop"><i class="bi bi-graph-down-arrow"></i> Price dropped by {{ item.price_drop }} {{ listing.currency }} since you saved it</div>
+                    {% endif %}
+                    {% if item.others_saving %}
+                        <div class="wish-signal is-popular"><i class="bi bi-eye-fill"></i> {{ item.others_saving }} other student{{ item.others_saving|pluralize:" has,s have" }} this in their cart</div>
+                    {% endif %}
+
+                    <dl class="wish-facts">
+                        <div><dt>Seller:</dt> <dd>{{ seller.username }}</dd></div>
+                        <div><dt>Campus:</dt> <dd>{{ listing.get_campus_display }}</dd></div>
+                        <div><dt>Condition:</dt> <dd>{{ listing.get_condition_display }}</dd></div>
+                    </dl>
+
+                    <div class="wish-actions">
+                        {% if item.requested_at %}
+                            <span class="wish-requested"><i class="bi bi-check-circle-fill"></i> Request sent {{ item.requested_at|timesince }} ago</span>
+                            {% if item.chat_url %}<a href="{{ item.chat_url }}" class="wish-link fw-semibold"><i class="bi bi-chat-dots me-1"></i>Open chat</a>{% endif %}
+                        {% else %}
+                            <form method="post" action="{% url 'cart:request' listing.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-warning wish-buy"><i class="bi bi-bag-heart me-1"></i>I want to buy</button>
+                            </form>
+                        {% endif %}
+                        <span class="wish-sep" aria-hidden="true"></span>
+                        <form method="post" action="{% url 'cart:remove' listing.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="wish-link">Delete</button>
+                        </form>
+                        <span class="wish-sep" aria-hidden="true"></span>
+                        <a href="{% url 'listings:index' %}?category={{ listing.category }}&amp;campus={{ listing.campus }}" class="wish-link">Similar items</a>
+                        <span class="wish-sep" aria-hidden="true"></span>
+                        <button type="button" class="wish-link js-share" data-url="{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}" data-title="{{ listing.title }}">Share</button>
+                    </div>
+                    <div class="wish-saved small text-muted">Saved {{ item.added_at|timesince }} ago</div>
+                </div>
+
+                <div class="wish-price d-none d-md-block">
+                    {% include 'cart/_price.html' %}
+                </div>
+            </article>
+            {% endwith %}
+        {% empty %}
+            <div class="wish-empty">
+                <span class="cart-empty-icon mb-3"><i class="bi bi-cart3"></i></span>
+                <h2 class="h5">{% if sold_items %}Nothing available in your cart{% else %}Your cart is empty{% endif %}</h2>
+                <p class="text-muted mb-4">Press <strong>Add to cart</strong> on anything you like. It stays here until you decide to buy it.</p>
+                <a href="{% url 'listings:index' %}" class="btn btn-dark px-4">Browse listings</a>
+            </div>
+        {% endfor %}
+    </section>
+
+    {% if sold_items %}
+        <section class="card wish-box wish-sold mt-3">
+            <header class="d-flex justify-content-between align-items-center gap-2">
+                <h2 class="h6 mb-0">No longer available ({{ sold_items|length }})</h2>
+                <form method="post" action="{% url 'cart:clear_sold' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-trash3 me-1"></i>Clear</button>
+                </form>
+            </header>
+            <ul class="list-unstyled mb-0">
+                {% for item in sold_items %}
+                    <li class="wish-sold-item">
+                        {% if item.listing.image %}
+                            <img src="{{ item.listing.image.url }}" class="wish-sold-thumb" alt="">
+                        {% else %}
+                            <span class="wish-sold-thumb wish-photo-placeholder" aria-hidden="true">&#128230;</span>
+                        {% endif %}
+                        <a href="{{ item.listing.get_absolute_url }}" class="text-reset">{{ item.listing.title }}</a>
+                        <span class="badge text-bg-secondary">Sold</span>
+                        <form method="post" action="{% url 'cart:remove' item.listing.pk %}" class="ms-auto">
+                            {% csrf_token %}
+                            <button type="submit" class="wish-link">Delete</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
     {% endif %}
 </div>
 
-{% if not groups %}
-    <div class="card cart-empty">
-        <div class="card-body text-center py-5">
-            <span class="cart-empty-icon mb-3"><i class="bi bi-cart3"></i></span>
-            <h2 class="h5">Your cart is empty</h2>
-            <p class="text-muted mb-4">Save items you like here, then message the sellers when you're ready.</p>
-            <a href="{% url 'listings:index' %}" class="btn btn-dark px-4">Browse listings</a>
-        </div>
-    </div>
-{% else %}
-<div class="row g-4 align-items-start">
-    <div class="col-lg-8">
-        {% for group in groups %}
-            {% with seller=group.seller %}
-            <section class="card cart-seller mb-4">
-                <header class="cart-seller-header">
-                    {% if seller.profile.image %}
-                        <img src="{{ seller.profile.image.url }}" class="seller-avatar" alt="">
-                    {% else %}
-                        <span class="seller-avatar avatar-initial">{{ seller.username|first }}</span>
-                    {% endif %}
-                    <div class="flex-grow-1">
-                        <div class="small text-muted">Seller</div>
-                        <div class="fw-semibold">{{ seller.username }}</div>
-                    </div>
-                    {% if seller.profile.campus %}
-                        <span class="badge rounded-pill text-bg-light border"><i class="bi bi-geo-alt me-1"></i>{{ seller.profile.get_campus_display }}</span>
-                    {% endif %}
-                </header>
-
-                <ul class="list-unstyled mb-0">
-                    {% for item in group.items %}
-                        {% with listing=item.listing %}
-                        <li class="cart-item {% if not item.is_available %}is-unavailable{% endif %}">
-                            <a href="{{ listing.get_absolute_url }}" class="cart-thumb-link">
-                                {% if listing.image %}
-                                    <img src="{{ listing.image.url }}" class="cart-thumb" alt="{{ listing.title }}">
-                                {% else %}
-                                    <span class="cart-thumb cart-thumb-placeholder" aria-hidden="true">&#128230;</span>
-                                {% endif %}
-                            </a>
-                            <div class="cart-item-info">
-                                <a href="{{ listing.get_absolute_url }}" class="cart-item-title">{{ listing.title }}</a>
-                                <div class="small text-muted">{{ listing.get_category_display }} · {{ listing.get_condition_display }}</div>
-                                {% if not item.is_available %}
-                                    <span class="badge text-bg-{{ listing.status_badge }} mt-2">
-                                        <i class="bi bi-x-circle me-1"></i>{{ listing.get_status_display }}, no longer available
-                                    </span>
-                                {% endif %}
-                                <form method="post" action="{% url 'cart:remove' listing.pk %}" class="mt-2">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm cart-remove"><i class="bi bi-trash3 me-1"></i>Remove</button>
-                                </form>
-                            </div>
-                            <div class="cart-item-price {% if listing.is_free and item.is_available %}text-success{% endif %}">
-                                {% if listing.is_free %}Free{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
-                            </div>
-                        </li>
-                        {% endwith %}
-                    {% endfor %}
-                </ul>
-
-                <footer class="cart-seller-footer">
-                    {% if group.whatsapp_url %}
-                        <span class="small text-muted me-auto">Agree on a time and place with {{ seller.username }}.</span>
-                        <a href="{{ group.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp cart-whatsapp">
-                            <i class="bi bi-whatsapp me-1"></i>Message about
-                            {% if group.available_count == 1 %}this item{% else %}{{ group.available_count }} items{% endif %}
-                        </a>
-                    {% elif group.available_count %}
-                        <span class="small text-muted">This seller hasn't added a WhatsApp number yet.</span>
-                    {% else %}
-                        <span class="small text-muted">None of these items are available any more.</span>
-                    {% endif %}
-                </footer>
-            </section>
-            {% endwith %}
-        {% endfor %}
-    </div>
-
-    <div class="col-lg-4">
-        <aside class="card cart-summary">
-            <div class="card-body p-4">
-                <h2 class="h5 mb-3">Summary</h2>
-                <div class="d-flex justify-content-between small mb-2">
-                    <span class="text-muted">Available items</span><span>{{ available_count }}</span>
-                </div>
-                {% if unavailable_count %}
-                    <div class="d-flex justify-content-between small mb-2">
-                        <span class="text-muted">No longer available</span><span>{{ unavailable_count }}</span>
-                    </div>
-                {% endif %}
-                <hr>
+<div class="col-lg-3">
+    <aside class="card wish-summary">
+        <div class="card-body">
+            <div class="wish-summary-count">{{ items|length }} item{{ items|length|pluralize }} saved</div>
+            {% if items %}
+                <div class="text-muted small mt-2">Total if you buy everything:</div>
                 {% for currency, total in totals %}
-                    <div class="d-flex justify-content-between align-items-baseline">
-                        <span class="fw-semibold">Total</span><span class="cart-total">{{ total }} {{ currency }}</span>
-                    </div>
-                {% empty %}
-                    <div class="d-flex justify-content-between align-items-baseline">
-                        <span class="fw-semibold">Total</span><span class="cart-total">0</span>
-                    </div>
+                    <div class="wish-summary-total">{{ total }} {{ currency }}</div>
                 {% endfor %}
-
-                <div class="cart-howto mt-4">
-                    <div class="fw-semibold small mb-2">How buying works</div>
-                    <ol class="small text-muted mb-0 ps-3">
-                        <li>Message each seller on WhatsApp.</li>
-                        <li>Agree on a time and place on campus.</li>
-                        <li>Check the item and pay in person.</li>
-                    </ol>
-                </div>
-
-                {% if unavailable_count %}
-                    <form method="post" action="{% url 'cart:remove_unavailable' %}" class="mt-3">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100"><i class="bi bi-trash3 me-1"></i>Remove unavailable items</button>
-                    </form>
-                {% endif %}
+                <ul class="list-unstyled small mt-3 mb-0 wish-summary-facts">
+                    {% if price_drop_count %}<li class="text-success"><i class="bi bi-graph-down-arrow me-1"></i>{{ price_drop_count }} price drop{{ price_drop_count|pluralize }}</li>{% endif %}
+                    <li><i class="bi bi-chat-dots me-1"></i>{{ requested_count }} of {{ items|length }} asked about</li>
+                </ul>
+            {% endif %}
+            <a href="{% url 'listings:index' %}" class="btn btn-outline-dark w-100 mt-3">Browse more</a>
+            <div class="wish-summary-note small text-muted mt-3">
+                <i class="bi bi-lock me-1"></i>Your cart is private. Sellers only see how many students saved their item, not who.
             </div>
-        </aside>
-    </div>
+        </div>
+    </aside>
 </div>
+</div>
+
+{% if suggestions %}
+    <section class="mt-5">
+        <h2 class="h4 mb-3">{% if items %}You might also like{% else %}Popular right now{% endif %}</h2>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            {% for listing in suggestions %}
+                <div class="col">{% include 'listings/_listing_card.html' %}</div>
+            {% endfor %}
+        </div>
+    </section>
 {% endif %}
+
+<script src="{% static 'js/cart.js' %}"></script>
 {% endblock %}
