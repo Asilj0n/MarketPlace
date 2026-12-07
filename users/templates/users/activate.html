@@ -1,18 +1,21 @@
 {% extends 'base.html' %}
-{% block title %}Verify your email · MarketPlace{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Verify your email" %} · MarketPlace{% endblock %}
 {% block body %}
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-4">
         <div class="card">
             <div class="card-body p-4 text-center">
-                <h1 class="h4 mb-3">Verify your email</h1>
+                <h1 class="h4 mb-3">{% translate "Verify your email" %}</h1>
                 <p class="text-muted">
-                    Create the account <strong>{{ pending.username }}</strong>
-                    for <strong>{{ pending.email }}</strong>?
+                    {% blocktranslate trimmed with username=pending.username email=pending.email %}
+                        Create the account <strong>{{ username }}</strong>
+                        for <strong>{{ email }}</strong>?
+                    {% endblocktranslate %}
                 </p>
                 <form method="post">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-warning w-100">Verify and create my account</button>
+                    <button type="submit" class="btn btn-warning w-100">{% translate "Verify and create my account" %}</button>
                 </form>
             </div>
         </div>

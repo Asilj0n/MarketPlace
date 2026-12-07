@@ -1,19 +1,49 @@
-<div class="card h-100 listing-card {% if listing.status == 'sold' %}is-sold{% endif %} {% if listing.pk in cart_listing_ids %}is-in-cart{% endif %}">
-    <a href="{{ listing.get_absolute_url }}" class="listing-photo-link">
-        {% if listing.pk in cart_listing_ids %}
-            <span class="in-cart-tag"><i class="bi bi-cart-check-fill me-1"></i>In your cart</span>
-        {% endif %}
-        {% if listing.reviewing_count %}
-            <span class="reviewing-tag" title="{{ listing.reviewing_count }} student{{ listing.reviewing_count|pluralize:" has,s have" }} this in their cart">
-                <i class="bi bi-eye-fill me-1"></i>{{ listing.reviewing_count }} reviewing
+{% load i18n %}
+<div class="card h-100 listing-card {% if listing.status == 'sold' %}is-sold{% endif %}">
+    <div class="listing-media">
+        <a href="{{ listing.get_absolute_url }}" class="listing-photo-link">
+            {% if listing.reviewing_count %}
+                <span class="reviewing-tag" title="{% blocktranslate count counter=listing.reviewing_count %}{{ counter }} student saved this{% plural %}{{ counter }} students saved this{% endblocktranslate %}">
+                    <i class="bi bi-eye-fill me-1"></i>{% blocktranslate count counter=listing.reviewing_count %}{{ counter }} reviewing{% plural %}{{ counter }} reviewing{% endblocktranslate %}
+                </span>
+            {% endif %}
+            <span class="listing-frame">
+                {% if listing.image %}
+                    <img src="{{ listing.image.url }}" class="listing-photo" alt="{{ listing.title }}" loading="lazy">
+                {% else %}
+                    <span class="listing-photo-placeholder" aria-hidden="true">&#128230;</span>
+                {% endif %}
+                <span class="listing-hover" aria-hidden="true"><span class="listing-hover-pill">{% translate "View details" %} <i class="bi bi-arrow-right"></i></span></span>
             </span>
+        </a>
+
+        {# Chat and save buttons: shown on hover (always on phones). Not on your own or sold items. #}
+        {% if listing.seller_id != user.pk and listing.status != 'sold' %}
+            <div class="listing-actions">
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'chat:start' listing.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="listing-action" title="{% translate 'Message the seller' %}" aria-label="{% translate 'Message the seller' %}"><i class="bi bi-chat"></i></button>
+                    </form>
+                    <form method="post" class="js-save"
+                          action="{% if listing.pk in cart_listing_ids %}{% url 'cart:remove' listing.pk %}{% else %}{% url 'cart:add' listing.pk %}{% endif %}"
+                          data-add-url="{% url 'cart:add' listing.pk %}" data-remove-url="{% url 'cart:remove' listing.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="listing-action save-toggle {% if listing.pk in cart_listing_ids %}is-saved{% endif %}"
+                                aria-pressed="{% if listing.pk in cart_listing_ids %}true{% else %}false{% endif %}"
+                                title="{% translate 'Save to wishlist' %}" aria-label="{% translate 'Save to wishlist' %}">
+                            <i class="bi bi-bookmark"></i><i class="bi bi-bookmark-fill"></i>
+                        </button>
+                    </form>
+                {% else %}
+                    {% url 'login' as login_url %}
+                    <a href="{{ login_url }}?next={{ request.get_full_path|urlencode }}" class="listing-action" title="{% translate 'Message the seller' %}" aria-label="{% translate 'Message the seller' %}"><i class="bi bi-chat"></i></a>
+                    <a href="{{ login_url }}?next={{ request.get_full_path|urlencode }}" class="listing-action" title="{% translate 'Save to wishlist' %}" aria-label="{% translate 'Save to wishlist' %}"><i class="bi bi-bookmark"></i></a>
+                {% endif %}
+            </div>
         {% endif %}
-        {% if listing.image %}
-            <img src="{{ listing.image.url }}" class="card-img-top listing-photo" alt="{{ listing.title }}">
-        {% else %}
-            <div class="card-img-top listing-photo-placeholder" aria-hidden="true">&#128230;</div>
-        {% endif %}
-    </a>
+    </div>
     <div class="card-body d-flex flex-column">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
             <h2 class="h6 card-title mb-0">
@@ -24,7 +54,7 @@
             {% endif %}
         </div>
         <div class="fw-bold fs-5 {% if listing.is_free %}text-success{% endif %}">
-            {% if listing.is_free %}Free{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
+            {% if listing.is_free %}{% translate "Free" %}{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
         </div>
         <div class="small text-muted mt-auto">
             {{ listing.get_category_display }} · {{ listing.get_campus_display }}

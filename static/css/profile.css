@@ -1,42 +1,282 @@
-/* Profile page */
-
-.profile-card {
-    border: 0;
-    border-radius: .75rem;
-    overflow: hidden;
-    box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .06);
+/* ---------- Profile page ---------- */
+:root {
+    --pf-spent: #f0705a;
+    --pf-earned: #1fa463;
+    --pf-bought: #3b82f6;
+    --pf-sold: #e0a800;
 }
 
-.profile-cover {
-    height: 84px;
-    background: linear-gradient(135deg, #212529 0%, #495057 60%, #ffc107 140%);
+.pf-card {
+    border: 1px solid #e6e8eb;
+    border-radius: 1rem;
+    box-shadow: 0 .125rem .5rem rgba(17, 19, 23, .04);
 }
 
-/* Photo (or first letter) overlapping the cover */
-.profile-avatar {
+/* Profile card */
+.pf-hero { overflow: hidden; }
+.pf-cover {
+    height: 110px;
+    background:
+        radial-gradient(circle at 85% -20%, rgba(255, 193, 7, .55), transparent 55%),
+        linear-gradient(135deg, #1b1e23 0%, #343a40 70%, #4a4f55 100%);
+}
+.pf-hero-body { padding: 0 1.75rem 1.5rem; }
+.pf-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+    margin-top: -48px;
+}
+.pf-avatar {
     width: 112px;
     height: 112px;
-    margin-top: -56px;
+    flex: 0 0 auto;
     border-radius: 50%;
     border: 4px solid #fff;
     object-fit: cover;
-    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+    box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .15);
 }
-img.profile-avatar {
-    background-color: #fff;
-}
-.profile-avatar.avatar-initial {
-    font-size: 2.75rem;
-}
+img.pf-avatar { background: #fff; }
+.pf-avatar.avatar-initial { font-size: 2.75rem; background: linear-gradient(135deg, #343a40, #212529); color: #ffc107; }
+.pf-name { padding-bottom: .35rem; min-width: 0; }
+.pf-edit-btn { border-radius: 2rem; padding-inline: 1.1rem; margin-bottom: .35rem; }
 
-.profile-facts .list-group-item {
-    display: flex;
+.pf-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.pf-chip {
+    display: inline-flex;
     align-items: center;
-    gap: .6rem;
+    gap: .4rem;
+    padding: .35rem .8rem;
+    border-radius: 2rem;
+    background: #f3f4f6;
+    font-size: .875rem;
+    font-weight: 500;
+}
+.pf-chip i { color: #6c757d; }
+.pf-chip.is-missing { background: #fdecea; color: #b42318; }
+.pf-chip.is-missing i { color: inherit; }
+
+/* Edit form, shown in place of the chips */
+.pf-edit {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed #dee2e6;
+    animation: pf-fade .25s ease;
+}
+@keyframes pf-fade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.pf-edit-grid { display: grid; grid-template-columns: 180px 1fr; gap: 1.5rem 2rem; max-width: 720px; }
+@media (max-width: 575.98px) { .pf-edit-grid { grid-template-columns: 1fr; } }
+.pf-photo-picker { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pf-photo-preview {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 4px #fff, 0 0 0 6px #ffe08a;
+}
+.pf-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.pf-photo-preview .avatar-initial { width: 100%; height: 100%; font-size: 3rem; border-radius: 0; color: #ffc107; }
+.pf-photo-preview [hidden] { display: none !important; }
+.pf-remove { margin-top: .5rem; color: #6c757d; cursor: pointer; }
+
+/* Statistic cards */
+.pf-stat {
+    position: relative;
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1rem;
+    background: #fff;
+    border: 1px solid #e6e8eb;
+    overflow: hidden;
+}
+.pf-stat::after {  /* soft coloured glow in the corner */
+    content: '';
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--c);
+    opacity: .08;
+}
+.pf-stat.is-spent { --c: var(--pf-spent); }
+.pf-stat.is-bought { --c: var(--pf-bought); }
+.pf-stat.is-earned { --c: var(--pf-earned); }
+.pf-stat.is-sold { --c: var(--pf-sold); }
+.pf-stat-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-bottom: .6rem;
+    border-radius: .7rem;
+    background: color-mix(in srgb, var(--c) 14%, #fff);
+    color: var(--c);
+    font-size: 1.15rem;
+}
+.pf-stat-label { color: #6c757d; font-size: .85rem; font-weight: 500; }
+.pf-stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+.pf-stat-value small { font-size: .85rem; font-weight: 600; color: #6c757d; }
+.pf-stat-value + .pf-stat-value { font-size: 1.05rem; }
+.pf-stat-note { font-size: .78rem; color: #6c757d; margin-top: .15rem; }
+
+/* Bar chart */
+.pf-legend { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: #6c757d; }
+.pf-dot { width: .7rem; height: .7rem; border-radius: .2rem; }
+.pf-dot.is-spent, .pf-bar.is-spent { background: var(--pf-spent); }
+.pf-dot.is-earned, .pf-bar.is-earned { background: var(--pf-earned); }
+
+.pf-chart {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: .5rem;
+    height: 230px;
+    padding-top: 1.5rem;
+    background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), #eef0f2 calc(25% - 1px), #eef0f2 25%);
+    background-size: 100% calc(100% - 1.75rem);
+    background-repeat: no-repeat;
+}
+.pf-chart-col { display: flex; flex-direction: column; min-width: 0; }
+.pf-bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    border-bottom: 2px solid #dee2e6;
+}
+.pf-bar {
+    position: relative;
+    width: min(26px, 38%);
+    height: var(--h);
+    border-radius: 6px 6px 2px 2px;
+    transform-origin: bottom;
+    animation: pf-grow .8s cubic-bezier(.2, .8, .2, 1) both;
+    transition: filter .2s ease;
+}
+.pf-bar.is-earned { animation-delay: .08s; }
+.pf-bar:hover { filter: brightness(1.1); }
+@keyframes pf-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.pf-bar-tip {  /* the amount, shown above the bar on hover */
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: .1rem .4rem;
+    border-radius: .3rem;
+    background: #212529;
+    color: #fff;
+    font-size: .7rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+}
+.pf-bar:hover .pf-bar-tip { opacity: 1; }
+.pf-chart-label { padding-top: .45rem; text-align: center; font-size: .8rem; color: #6c757d; }
+.pf-chart-empty {
+    position: absolute;
+    inset: 0 0 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #868e96;
     font-size: .9rem;
 }
-.profile-facts .bi {
-    color: var(--bs-secondary-color);
+.pf-chart:not(.is-empty) .pf-chart-empty { pointer-events: none; }
+
+/* Balance box */
+.pf-net { display: flex; align-items: center; gap: .5rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
+.pf-net small { font-size: .85rem; color: #6c757d; font-weight: 600; }
+.pf-net i {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    font-size: 1rem;
+    background: #f1f3f5;
+}
+.pf-net.is-up { color: var(--pf-earned); }
+.pf-net.is-up i { background: color-mix(in srgb, var(--pf-earned) 14%, #fff); }
+.pf-net.is-down { color: var(--pf-spent); }
+.pf-net.is-down i { background: color-mix(in srgb, var(--pf-spent) 14%, #fff); }
+.pf-facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid #eef0f2; }
+.pf-facts li { display: flex; align-items: center; gap: .6rem; padding: .7rem 0; border-bottom: 1px solid #eef0f2; font-size: .9rem; }
+.pf-facts li:last-child { border-bottom: 0; }
+.pf-facts i { color: #6c757d; }
+.pf-facts strong { margin-left: auto; }
+
+/* Tabs */
+.pf-tabs { gap: .35rem; padding: .3rem; border-radius: 2rem; background: #e9ecef; }
+.pf-tabs .nav-link {
+    border: 0;
+    border-radius: 2rem;
+    padding: .45rem 1.1rem;
+    color: #495057;
+    font-weight: 600;
+    font-size: .925rem;
+}
+.pf-tabs .nav-link.active { background: #fff; color: #212529; box-shadow: 0 .125rem .4rem rgba(0, 0, 0, .08); }
+.pf-tab-count {
+    display: inline-block;
+    min-width: 1.4rem;
+    margin-left: .25rem;
+    padding: 0 .4rem;
+    border-radius: 1rem;
+    background: #212529;
+    color: #fff;
+    font-size: .75rem;
+    text-align: center;
+}
+.pf-tabs .nav-link:not(.active) .pf-tab-count { background: #adb5bd; }
+
+/* Bought item cards */
+.pf-bought {
+    border: 1px solid #e6e8eb;
+    border-radius: 1rem;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+}
+.pf-bought .card-body { display: block; }
+.pf-bought-title { display: block; font-weight: 600; margin-bottom: .15rem; }
+.pf-bought-price { display: block; font-weight: 700; font-size: 1.1rem; }
+.pf-bought-tag {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    padding: .25rem .6rem;
+    border-radius: 2rem;
+    background: var(--pf-bought);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 600;
+    box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .2);
+}
+@media (hover: hover) and (pointer: fine) {
+    .pf-bought:hover { transform: translateY(-6px); box-shadow: 0 1.25rem 2.5rem -1rem rgba(17, 19, 23, .25); }
+    .pf-bought:hover .listing-photo { transform: scale(1.07); }
+}
+
+/* Empty states */
+.pf-empty { padding: 3rem 1.5rem; text-align: center; align-items: center; }
+.pf-empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: #fff3cd;
+    color: #997404;
+    font-size: 2rem;
 }
 
 /* My listings: every card shows its status clearly */
@@ -56,20 +296,15 @@ img.profile-avatar {
 
 .my-listing-status {
     position: absolute;
-    top: .75rem;
-    left: .75rem;
+    top: 1.25rem;
+    left: 1.1rem;
     z-index: 2;
     padding: .4em .75em;
     box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .2);
 }
 /* The card already has a status badge next to the title; the one on the photo replaces it here */
-.my-listing .card-body .badge {
-    display: none;
-}
-
-.my-listing .card a {
-    text-decoration: none;
-}
+.my-listing .card-body .badge { display: none; }
+.my-listing .card a { text-decoration: none; }
 
 .my-listing-actions {
     display: flex;
@@ -78,18 +313,8 @@ img.profile-avatar {
     padding: .4rem .25rem 0;
     font-size: .875rem;
 }
-.my-listing-actions a {
-    text-decoration: none;
-}
+.my-listing-actions a { text-decoration: none; }
 
-.empty-listings .empty-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 50%;
-    background-color: #fff3cd;
-    color: #997404;
-    font-size: 2rem;
+@media (prefers-reduced-motion: reduce) {
+    .pf-bar, .pf-edit { animation: none; }
 }

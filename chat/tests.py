@@ -104,7 +104,9 @@ class ChatPageTests(TestCase):
         response = self.client.post(reverse('chat:start', args=[self.listing.pk]))
         self.assertRedirects(response, f'{self.conversation.get_absolute_url()}?listing={self.listing.pk}')
         page = self.client.get(response.url)
-        self.assertContains(page, 'Is &quot;Calculus textbook&quot; still available?')
+        # A ready-made message the buyer can edit: nothing is sent yet.
+        self.assertContains(page, 'Hi! I’m interested in “Calculus textbook” (500 KGS).')
+        self.assertEqual(self.conversation.messages.count(), 0)
 
     def test_empty_chats_hidden_from_the_other_person(self):
         self.client.force_login(self.seller)

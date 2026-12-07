@@ -185,3 +185,90 @@ class ProfileTests(TestCase):
     def test_phone_normalization(self):
         self.assertEqual(normalize_phone_number('+996 (555) 12-34-56'), '+996555123456')
         self.assertEqual(normalize_phone_number('996555123456'), '+996555123456')
+
+
+class TradeStatsTests(TestCase):
+    """Sales and purchases on the profile page."""
+
+    def setUp(self):
+        from chat.models import send_purchase_request
+        from listings.models import Listing
+        self.Listing = Listing
+        self.seller = User.objects.create_user('seller', 'seller@gmail.com', 'pw')
+        self.buyer = User.objects.create_user('buyer', 'buyer@gmail.com', 'pw')
+        for user in (self.seller, self.buyer):
+            user.profile.campus = 'naryn'
+            user.profile.whatsapp_number = '+996555000111'
+            user.profile.save()
+        self.lamp = Listing.objects.create(seller=self.seller, title='Lamp', description='x',
+                                           category='furniture', price=800, campus='naryn')
+        send_purchase_request(self.buyer, [self.lamp])
+
+    def mark(self, status, **extra):
+        self.client.force_login(self.seller)
+        self.client.post(reverse('listings:update_status', args=[self.lamp.pk]), {'status': status, **extra})
+        self.lamp.refresh_from_db()
+
+    def test_seller_can_pick_a_buyer_from_purchase_requests(self):
+        self.client.force_login(self.seller)
+        page = self.client.get(self.lamp.get_absolute_url())
+        self.assertContains(page, 'Who bought it?')
+        self.mark('sold', buyer=self.buyer.pk)
+        self.assertEqual(self.lamp.buyer, self.buyer)
+        self.assertEqual(self.lamp.sold_price, 800)
+        self.assertIsNotNone(self.lamp.sold_at)
+
+    def test_buyer_must_be_someone_who_asked(self):
+        stranger = User.objects.create_user('stranger', 'stranger@gmail.com', 'pw')
+        self.mark('sold', buyer=stranger.pk)
+        self.assertEqual(self.lamp.status, 'sold')
+        self.assertIsNone(self.lamp.buyer)
+
+    def test_putting_it_back_on_sale_clears_the_sale(self):
+        self.mark('sold', buyer=self.buyer.pk)
+        self.mark('available')
+        self.assertIsNone(self.lamp.buyer)
+        self.assertIsNone(self.lamp.sold_at)
+        self.assertIsNone(self.lamp.sold_price)
+
+    def test_profile_shows_spent_earned_and_bought_items_without_names(self):
+        self.mark('sold', buyer=self.buyer.pk)
+        self.client.force_login(self.buyer)
+        page = self.client.get(reverse('profile'))
+        stats = page.context['stats']
+        self.assertEqual(stats['bought_count'], 1)
+        self.assertEqual(stats['spent'], [('KGS', '800')])
+        self.assertContains(page, 'Lamp')
+        self.assertNotContains(page, 'seller@gmail.com')
+
+        self.client.force_login(self.seller)
+        stats = self.client.get(reverse('profile')).context['stats']
+        self.assertEqual(stats['sold_count'], 1)
+        self.assertEqual(stats['earned'], [('KGS', '800')])
+        self.assertEqual(stats['net'], [('KGS', '800', True)])
+        self.assertEqual(stats['charts'][0]['months'][-1]['earned_pct'], 100)
+
+    def test_remove_photo(self):
+        import shutil
+        import tempfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media, ignore_errors=True)
+        settings_override = override_settings(MEDIA_ROOT=media)
+        settings_override.enable()
+        self.addCleanup(settings_override.disable)
+        self.buyer.profile.image = SimpleUploadedFile('me.gif', b'GIF89a')
+        self.buyer.profile.save()
+        self.client.force_login(self.buyer)
+        self.client.post(reverse('profile'), {'campus': 'naryn', 'whatsapp_number': '+996555000111', 'remove_photo': 'on'})
+        self.buyer.profile.refresh_from_db()
+        self.assertFalse(self.buyer.profile.image)
+
+    def test_invalid_edit_reopens_the_form(self):
+        self.client.force_login(self.buyer)
+        page = self.client.post(reverse('profile'), {'campus': 'naryn', 'whatsapp_number': 'abc'})
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'class="pf-edit "')
+        self.buyer.profile.refresh_from_db()
+        self.assertEqual(self.buyer.profile.whatsapp_number, '+996555000111')

@@ -1,9 +1,10 @@
+{% load i18n %}
 <div class="msg {% if message.sender_id == user.pk %}is-mine{% else %}is-theirs{% endif %}" data-id="{{ message.pk }}">
     {% if message.is_purchase_request %}
         <div class="msg-request">
             <div class="msg-request-label">
                 <i class="bi bi-bag-heart-fill me-1"></i>
-                {% if message.sender_id == user.pk %}You sent a purchase request{% else %}Purchase request{% endif %}
+                {% if message.sender_id == user.pk %}{% translate "You sent a purchase request" %}{% else %}{% translate "Purchase request" %}{% endif %}
             </div>
             {% for listing in message.listings.all %}
                 <a href="{{ listing.get_absolute_url }}" class="msg-request-item">
@@ -15,7 +16,7 @@
                     <span class="msg-request-info">
                         <span class="msg-request-title">{{ listing.title }}</span>
                         <span class="msg-request-price {% if listing.is_free %}text-success{% endif %}">
-                            {% if listing.is_free %}Free{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
+                            {% if listing.is_free %}{% translate "Free" %}{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
                         </span>
                         {% if listing.status != 'available' %}
                             <span class="badge text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
@@ -24,7 +25,7 @@
                     <i class="bi bi-chevron-right ms-auto text-muted"></i>
                 </a>
             {% empty %}
-                <div class="msg-request-item text-muted small"><i class="bi bi-archive me-2"></i>This listing has been deleted.</div>
+                <div class="msg-request-item text-muted small"><i class="bi bi-archive me-2"></i>{% translate "This listing has been deleted." %}</div>
             {% endfor %}
             <p class="msg-request-body">{{ message.body|linebreaksbr }}</p>
         </div>

@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 {% if form.non_field_errors %}
     <div class="alert alert-danger d-flex gap-2 align-items-start" role="alert">
         <i class="bi bi-exclamation-octagon-fill"></i>
@@ -7,7 +7,7 @@
 {% elif form.errors %}
     <div class="alert alert-danger d-flex gap-2 align-items-center py-2 small" role="alert">
         <i class="bi bi-exclamation-octagon-fill"></i>
-        <div>Please fix the highlighted field{{ form.errors|length|pluralize }} below.</div>
+        <div>{% blocktranslate count counter=form.errors|length %}Please fix the highlighted field below.{% plural %}Please fix the highlighted fields below.{% endblocktranslate %}</div>
     </div>
 {% endif %}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
@@ -20,11 +20,11 @@
             {# Photo field: show the current or newly chosen photo before uploading. #}
             <div class="photo-picker" data-photo-preview>
                 <div class="photo-preview">
-                    <img src="{% if field.value and field.value.url %}{{ field.value.url }}{% endif %}" alt="Photo preview"
+                    <img src="{% if field.value and field.value.url %}{{ field.value.url }}{% endif %}" alt="{% translate "Photo preview" %}"
                          {% if not field.value or not field.value.url %}hidden{% endif %}>
                     <div class="photo-preview-empty" {% if field.value and field.value.url %}hidden{% endif %}>
                         <i class="bi bi-camera"></i>
-                        <span>No photo chosen</span>
+                        <span>{% translate "No photo chosen" %}</span>
                     </div>
                 </div>
                 {{ field }}

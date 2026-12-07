@@ -5,6 +5,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_GET, require_POST
+from django.utils.translation import gettext as _
 
 from listings.models import Listing
 
@@ -91,13 +92,17 @@ def conversation_detail(request, pk):
 
 
 def prefill_text(request, conversation):
-    """Opened from a listing's "Message seller" button: start the message with the item's name."""
+    """Opened from a listing's chat button: a short ready-made message the user can edit or delete.
+
+    Nothing is sent until the user presses Send.
+    """
     listing_id = request.GET.get('listing', '')
     if not listing_id.isdigit():
         return ''
     listing = Listing.objects.filter(pk=listing_id).first()
     if listing and conversation.has_member(listing.seller) and listing.seller != request.user:
-        return f'Hi! Is "{listing.title}" still available?'
+        price = _('free') if listing.is_free else f'{listing.price} {listing.currency}'
+        return _('Hi! I’m interested in “%(title)s” (%(price)s).') % {'title': listing.title, 'price': price}
     return ''
 
 
@@ -121,7 +126,7 @@ def start_conversation(request, listing_pk):
     """The "Message seller" button on a listing: open (or create) the chat with its seller."""
     listing = get_object_or_404(Listing.objects.select_related('seller'), pk=listing_pk)
     if listing.seller == request.user:
-        messages.error(request, "That's your own listing.")
+        messages.error(request, _('That’s your own listing.'))
         return redirect(listing)
     conversation = Conversation.get_or_create_between(request.user, listing.seller)
     return redirect(f'{conversation.get_absolute_url()}?listing={listing.pk}')

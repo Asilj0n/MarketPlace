@@ -1,0 +1,140 @@
+/* ---------- Dark theme ----------
+   Bootstrap 5.3 recolours its own components when <html data-bs-theme="dark">.
+   These rules recolour our own components, which use fixed light colours. */
+[data-bs-theme="dark"] {
+    --mp-bg: #121417;
+    --mp-surface: #1b1e23;
+    --mp-surface-2: #23272e;
+    --mp-surface-3: #2c313a;
+    --mp-border: #30353d;
+    --mp-text: #e9ecef;
+    --mp-muted: #9aa1a9;
+    --bs-body-bg: var(--mp-surface);
+    --bs-border-color: var(--mp-border);
+    color-scheme: dark;
+}
+
+[data-bs-theme="dark"] body { background-color: var(--mp-bg); }
+[data-bs-theme="dark"] .card { background-color: var(--mp-surface); }
+
+/* Bootstrap's "dark" helpers stay dark in dark mode: flip them to light. */
+[data-bs-theme="dark"] .text-dark { color: var(--mp-text) !important; }
+[data-bs-theme="dark"] .btn-dark {
+    --bs-btn-bg: #e9ecef; --bs-btn-border-color: #e9ecef; --bs-btn-color: #16181c;
+    --bs-btn-hover-bg: #fff; --bs-btn-hover-border-color: #fff; --bs-btn-hover-color: #16181c;
+    --bs-btn-active-bg: #fff; --bs-btn-active-color: #16181c;
+}
+[data-bs-theme="dark"] .btn-outline-dark {
+    --bs-btn-color: #e9ecef; --bs-btn-border-color: #5c636a;
+    --bs-btn-hover-bg: #e9ecef; --bs-btn-hover-border-color: #e9ecef; --bs-btn-hover-color: #16181c;
+    --bs-btn-active-bg: #e9ecef; --bs-btn-active-color: #16181c;
+}
+[data-bs-theme="dark"] .text-bg-dark { background-color: #e9ecef !important; color: #16181c !important; }
+
+/* Listing cards */
+[data-bs-theme="dark"] .listing-card,
+[data-bs-theme="dark"] .pf-bought { border-color: var(--mp-border); }
+[data-bs-theme="dark"] .listing-frame { background: linear-gradient(135deg, var(--mp-surface-2), var(--mp-surface-3)); }
+[data-bs-theme="dark"] .listing-photo,
+[data-bs-theme="dark"] .listing-photo-placeholder,
+[data-bs-theme="dark"] .listing-detail-photo,
+[data-bs-theme="dark"] .detail-photo-wrap,
+[data-bs-theme="dark"] .delete-thumb-placeholder,
+[data-bs-theme="dark"] .photo-preview { background-color: var(--mp-surface-2); }
+[data-bs-theme="dark"] .listing-frame .listing-photo-placeholder { background: transparent; }
+[data-bs-theme="dark"] .listing-hover-pill { background: rgba(27, 30, 35, .92); color: var(--mp-text); }
+@media (hover: hover) and (pointer: fine) {
+    [data-bs-theme="dark"] .listing-card:hover { border-color: #3a4049; box-shadow: 0 1.25rem 2.5rem -1rem rgba(0, 0, 0, .7); }
+    [data-bs-theme="dark"] .listing-card:hover .card-title a { color: #fff !important; }
+}
+[data-bs-theme="dark"] .avatar-initial { background-color: var(--mp-surface-3); color: #ffc107; }
+[data-bs-theme="dark"] .reviewing-badge { background-color: var(--mp-surface-3); }
+[data-bs-theme="dark"] .cart-action { background-color: rgba(25, 135, 84, .15); }
+[data-bs-theme="dark"] .form-card-icon,
+[data-bs-theme="dark"] .pf-empty-icon,
+[data-bs-theme="dark"] .chat-placeholder-icon { background-color: rgba(255, 193, 7, .15); color: #ffc107; }
+[data-bs-theme="dark"] .danger-icon { background-color: rgba(220, 53, 69, .18); }
+
+/* Browse: search panel and category tiles (pastel tiles are dimmed) */
+[data-bs-theme="dark"] .search-panel { background-color: var(--mp-surface); border: 1px solid var(--mp-border); }
+[data-bs-theme="dark"] .category-tile { color: var(--mp-text); background-color: color-mix(in srgb, var(--tile-bg, #eef1f5) 30%, #1e2a3a 20%, var(--mp-surface)); }
+[data-bs-theme="dark"] .category-tile-count { color: var(--mp-muted); }
+[data-bs-theme="dark"] .category-tile:hover { color: #fff; }
+[data-bs-theme="dark"] .category-tile.is-active { border-color: #ffc107; }
+[data-bs-theme="dark"] .category-tile-x { background-color: #ffc107; color: #16181c; }
+
+/* Chat */
+[data-bs-theme="dark"] .chat-sidebar,
+[data-bs-theme="dark"] .chat-header,
+[data-bs-theme="dark"] .chat-composer,
+[data-bs-theme="dark"] .chat-safety { background-color: var(--mp-surface); }
+[data-bs-theme="dark"] .chat-main { background-color: var(--mp-bg); }
+[data-bs-theme="dark"] .chat-list-item:hover { background-color: var(--mp-surface-2); }
+[data-bs-theme="dark"] .chat-list-item.is-active { background-color: rgba(255, 193, 7, .1); }
+[data-bs-theme="dark"] .chat-list-item.is-unread .chat-list-preview { color: var(--mp-text); }
+[data-bs-theme="dark"] .is-mine .msg-bubble { background-color: #ffc107; color: #16181c; }
+[data-bs-theme="dark"] .is-theirs .msg-bubble { background-color: var(--mp-surface-2); color: var(--mp-text); }
+[data-bs-theme="dark"] .msg-request { background-color: var(--mp-surface); border-color: rgba(255, 193, 7, .35); }
+[data-bs-theme="dark"] .msg-request-item { border-color: var(--mp-border); }
+[data-bs-theme="dark"] a.msg-request-item:hover { background-color: rgba(255, 193, 7, .08); }
+[data-bs-theme="dark"] .msg-request-thumb { background-color: var(--mp-surface-2); }
+
+/* Profile */
+[data-bs-theme="dark"] .pf-card,
+[data-bs-theme="dark"] .pf-stat { background: var(--mp-surface); border-color: var(--mp-border); }
+[data-bs-theme="dark"] .pf-avatar { border-color: var(--mp-surface); }
+[data-bs-theme="dark"] img.pf-avatar { background: var(--mp-surface); }
+[data-bs-theme="dark"] .pf-chip { background: var(--mp-surface-2); }
+[data-bs-theme="dark"] .pf-chip i { color: var(--mp-muted); }
+[data-bs-theme="dark"] .pf-chip.is-missing { background: rgba(220, 53, 69, .18); color: #f1aeb5; }
+[data-bs-theme="dark"] .pf-edit { border-color: var(--mp-border); }
+[data-bs-theme="dark"] .pf-photo-preview { box-shadow: 0 0 0 4px var(--mp-surface), 0 0 0 6px rgba(255, 193, 7, .5); }
+[data-bs-theme="dark"] .pf-stat-icon { background: color-mix(in srgb, var(--c) 20%, var(--mp-surface)); }
+[data-bs-theme="dark"] .pf-stat-label,
+[data-bs-theme="dark"] .pf-stat-value small,
+[data-bs-theme="dark"] .pf-stat-note,
+[data-bs-theme="dark"] .pf-net small { color: var(--mp-muted); }
+[data-bs-theme="dark"] .pf-chart {
+    background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--mp-border) calc(25% - 1px), var(--mp-border) 25%);
+}
+[data-bs-theme="dark"] .pf-bars { border-color: var(--mp-border); }
+[data-bs-theme="dark"] .pf-bar-tip { background: #e9ecef; color: #16181c; }
+[data-bs-theme="dark"] .pf-net i { background: var(--mp-surface-2); }
+[data-bs-theme="dark"] .pf-net.is-up i { background: color-mix(in srgb, var(--pf-earned) 20%, var(--mp-surface)); }
+[data-bs-theme="dark"] .pf-net.is-down i { background: color-mix(in srgb, var(--pf-spent) 20%, var(--mp-surface)); }
+[data-bs-theme="dark"] .pf-facts,
+[data-bs-theme="dark"] .pf-facts li { border-color: var(--mp-border); }
+[data-bs-theme="dark"] .pf-tabs { background: var(--mp-surface-2); }
+[data-bs-theme="dark"] .pf-tabs .nav-link { color: var(--mp-muted); }
+[data-bs-theme="dark"] .pf-tabs .nav-link.active { background: var(--mp-surface-3); color: var(--mp-text); }
+[data-bs-theme="dark"] .pf-tab-count { background: #ffc107; color: #16181c; }
+[data-bs-theme="dark"] .pf-tabs .nav-link:not(.active) .pf-tab-count { background: #5c636a; color: #fff; }
+
+[data-bs-theme="dark"] .listing-action { background: var(--mp-surface-2); color: var(--mp-text); box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .5); }
+[data-bs-theme="dark"] .listing-action:hover { background: #ffc107; color: #16181c; }
+[data-bs-theme="dark"] .save-toggle.is-saved .bi-bookmark-fill { color: #ffc107; }
+[data-bs-theme="dark"] .mp-toast { background: #e9ecef; color: #16181c; }
+[data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: #b8860b; }
+
+/* Navbar buttons: theme and language */
+.nav-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    height: 2.1rem;
+    min-width: 2.1rem;
+    padding: 0 .55rem;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 2rem;
+    background: transparent;
+    color: rgba(255, 255, 255, .8);
+    font-size: .85rem;
+    font-weight: 600;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.nav-tool:hover { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.nav-tool .bi { font-size: 1rem; }
+.theme-toggle .bi-sun-fill { display: none; }
+[data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #ffc107; }
+[data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill { display: none; }

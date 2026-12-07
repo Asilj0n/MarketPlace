@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block title %}{{ listing.title }} · MarketPlace{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'css/listing_detail.css' %}">
 {% endblock %}
 {% block body %}
-<a href="{% url 'listings:index' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Back to listings</a>
+<a href="{% url 'listings:index' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> {% translate "Back to listings" %}</a>
 
 <div class="row g-4 mt-1">
     <div class="col-lg-7">
@@ -22,7 +22,7 @@
 
         <section class="card detail-description mt-4 d-none d-lg-block">
             <div class="card-body">
-                <h2 class="h6 text-uppercase text-muted mb-2">Description</h2>
+                <h2 class="h6 text-uppercase text-muted mb-2">{% translate "Description" %}</h2>
                 <p class="mb-0 description-text">{{ listing.description }}</p>
             </div>
         </section>
@@ -34,14 +34,14 @@
                 <div class="d-flex flex-wrap gap-2 mb-2">
                     <span class="badge rounded-pill text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
                     {% if listing.reviewing_count %}
-                        <span class="badge rounded-pill reviewing-badge" title="{{ listing.reviewing_count }} student{{ listing.reviewing_count|pluralize:" has,s have" }} this in their cart">
-                            <i class="bi bi-eye-fill me-1"></i>{{ listing.reviewing_count }} reviewing
+                        <span class="badge rounded-pill reviewing-badge" title="{% blocktranslate count counter=listing.reviewing_count %}{{ counter }} student saved this{% plural %}{{ counter }} students saved this{% endblocktranslate %}">
+                            <i class="bi bi-eye-fill me-1"></i>{% blocktranslate count counter=listing.reviewing_count %}{{ counter }} reviewing{% plural %}{{ counter }} reviewing{% endblocktranslate %}
                         </span>
                     {% endif %}
                 </div>
                 <h1 class="h3 mb-1">{{ listing.title }}</h1>
                 <p class="detail-price {% if listing.is_free %}text-success{% endif %}">
-                    {% if listing.is_free %}Free{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
+                    {% if listing.is_free %}{% translate "Free" %}{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
                 </p>
 
                 {# Buyer actions come first so the WhatsApp button is the first thing people see. #}
@@ -50,31 +50,31 @@
                 {% elif listing.status == 'sold' %}
                     <div class="alert alert-secondary d-flex gap-2 align-items-center mb-3">
                         <i class="bi bi-bag-check fs-5"></i>
-                        <div>This item has been sold.</div>
+                        <div>{% translate "This item has been sold." %}</div>
                     </div>
                 {% elif not user.is_authenticated %}
                     <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-whatsapp btn-lg w-100">
-                        <i class="bi bi-box-arrow-in-right me-2"></i>Log in to contact the seller
+                        <i class="bi bi-box-arrow-in-right me-2"></i>{% translate "Log in to contact the seller" %}
                     </a>
                     <p class="small text-muted mt-2 mb-3">
-                        New to MarketPlace? <a href="{% url 'register' %}">Create a free account</a> to message sellers and post your own items.
+                        {% url 'register' as register_url %}{% blocktranslate trimmed %}New to MarketPlace? <a href="{{ register_url }}">Create a free account</a> to message sellers and post your own items.{% endblocktranslate %}
                     </p>
                 {% else %}
                     {% if listing.status == 'reserved' %}
                         <div class="alert alert-warning d-flex gap-2 small mb-3">
                             <i class="bi bi-hourglass-split fs-5"></i>
-                            <div>Someone has reserved this item. You can still message the seller in case the deal falls through.</div>
+                            <div>{% translate "Someone has reserved this item. You can still message the seller in case the deal falls through." %}</div>
                         </div>
                     {% endif %}
                     <form method="post" action="{% url 'chat:start' listing.pk %}">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-dark btn-lg w-100">
-                            <i class="bi bi-chat-dots me-2"></i>Message seller
+                            <i class="bi bi-chat-dots me-2"></i>{% translate "Message seller" %}
                         </button>
                     </form>
                     <p class="small text-muted mt-2 mb-3">
-                        Agree on the price, a time and a place in the chat, then meet on campus and pay in person.
-                        {% if whatsapp_url %}<br>Prefer WhatsApp? <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="link-success"><i class="bi bi-whatsapp"></i> {{ listing.seller.profile.whatsapp_number }}</a>{% endif %}
+                        {% translate "Agree on the price, a time and a place in the chat, then meet on campus and pay in person." %}
+                        {% if whatsapp_url %}<br>{% translate "Prefer WhatsApp?" %} <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="link-success"><i class="bi bi-whatsapp"></i> {{ listing.seller.profile.whatsapp_number }}</a>{% endif %}
                     </p>
                 {% endif %}
 
@@ -83,24 +83,24 @@
                         <form method="post" action="{% url 'cart:remove' listing.pk %}" class="cart-action mb-3">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.path }}">
-                            <span class="small text-success fw-semibold"><i class="bi bi-cart-check me-1"></i>In your cart</span>
-                            <a href="{% url 'cart:detail' %}" class="small ms-2">View cart</a>
-                            <button type="submit" class="btn btn-link btn-sm text-danger ms-auto p-0">Remove</button>
+                            <span class="small text-success fw-semibold"><i class="bi bi-bookmark-check-fill me-1"></i>{% translate "Saved to your wishlist" %}</span>
+                            <a href="{% url 'cart:detail' %}" class="small ms-2">{% translate "View wishlist" %}</a>
+                            <button type="submit" class="btn btn-link btn-sm text-danger ms-auto p-0">{% translate "Remove" %}</button>
                         </form>
                     {% elif listing.status != 'sold' %}
                         <form method="post" action="{% url 'cart:add' listing.pk %}" class="mb-3">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.path }}">
-                            <button type="submit" class="btn btn-outline-dark w-100"><i class="bi bi-cart-plus me-2"></i>Add to cart</button>
+                            <button type="submit" class="btn btn-outline-dark w-100"><i class="bi bi-bookmark me-2"></i>{% translate "Save to wishlist" %}</button>
                         </form>
                     {% endif %}
                 {% endif %}
 
                 <dl class="detail-facts mb-0">
-                    <div><dt><i class="bi bi-stars"></i> Condition</dt><dd>{{ listing.get_condition_display }}</dd></div>
-                    <div><dt><i class="bi bi-geo-alt"></i> Campus</dt><dd>{{ listing.get_campus_display }}</dd></div>
-                    <div><dt><i class="bi bi-clock"></i> Posted</dt><dd>{{ listing.created_at|timesince }} ago</dd></div>
-                    <div><dt><i class="bi bi-tag"></i> Category</dt><dd>{{ listing.get_category_display }}</dd></div>
+                    <div><dt><i class="bi bi-stars"></i> {% translate "Condition" %}</dt><dd>{{ listing.get_condition_display }}</dd></div>
+                    <div><dt><i class="bi bi-geo-alt"></i> {% translate "Campus" %}</dt><dd>{{ listing.get_campus_display }}</dd></div>
+                    <div><dt><i class="bi bi-clock"></i> {% translate "Posted" %}</dt><dd>{% blocktranslate with time=listing.created_at|timesince %}{{ time }} ago{% endblocktranslate %}</dd></div>
+                    <div><dt><i class="bi bi-tag"></i> {% translate "Category" %}</dt><dd>{{ listing.get_category_display }}</dd></div>
                 </dl>
 
                 <div class="detail-seller">
@@ -110,8 +110,8 @@
                         <span class="seller-avatar avatar-initial">{{ listing.seller.username|first }}</span>
                     {% endif %}
                     <div>
-                        <div class="small text-muted">Seller</div>
-                        <div class="fw-semibold">{{ listing.seller.username }}{% if is_owner %} <span class="text-muted fw-normal">(you)</span>{% endif %}</div>
+                        <div class="small text-muted">{% translate "Seller" %}</div>
+                        <div class="fw-semibold">{{ listing.seller.username }}{% if is_owner %} <span class="text-muted fw-normal">({% translate "you" %})</span>{% endif %}</div>
                     </div>
                 </div>
             </div>
@@ -120,29 +120,46 @@
         {% if is_owner %}
             <div class="card manage-box mt-3">
                 <div class="card-header bg-transparent fw-semibold">
-                    <i class="bi bi-sliders me-1"></i> Manage your listing
+                    <i class="bi bi-sliders me-1"></i> {% translate "Manage your listing" %}
                 </div>
                 <div class="card-body">
                     {% if listing.reviewing_count %}
                         <div class="cart-action mb-3">
-                            <span class="small fw-semibold"><i class="bi bi-people-fill me-1"></i>{{ listing.reviewing_count }} student{{ listing.reviewing_count|pluralize:" has,s have" }} this in their cart</span>
+                            <span class="small fw-semibold"><i class="bi bi-people-fill me-1"></i>{% blocktranslate count counter=listing.reviewing_count %}{{ counter }} student saved this{% plural %}{{ counter }} students saved this{% endblocktranslate %}</span>
                         </div>
                     {% endif %}
                     <form method="post" action="{% url 'listings:update_status' listing.pk %}" class="mb-3">
                         {% csrf_token %}
-                        <label for="status" class="form-label small text-muted mb-1">Status</label>
+                        <label for="status" class="form-label small text-muted mb-1">{% translate "Status" %}</label>
                         <div class="input-group">
                             <select id="status" name="status" class="form-select">
                                 {% for value, label in statuses %}
                                     <option value="{{ value }}" {% if listing.status == value %}selected{% endif %}>{{ label }}</option>
                                 {% endfor %}
                             </select>
-                            <button type="submit" class="btn btn-dark">Update status</button>
+                            <button type="submit" class="btn btn-dark">{% translate "Update status" %}</button>
                         </div>
+                        {% if possible_buyers %}
+                            <div class="sold-buyer mt-2" id="sold-buyer" {% if listing.status != 'sold' %}hidden{% endif %}>
+                                <label for="buyer" class="form-label small text-muted mb-1">{% translate "Who bought it?" %} <span class="fw-normal">({% translate 'optional, adds it to their “Bought” list' %})</span></label>
+                                <select id="buyer" name="buyer" class="form-select form-select-sm">
+                                    <option value="">{% translate "Someone else / not sure" %}</option>
+                                    {% for person in possible_buyers %}
+                                        <option value="{{ person.pk }}" {% if listing.buyer_id == person.pk %}selected{% endif %}>{{ person.username }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">{% translate "Only you see this. Names never appear on profiles." %}</div>
+                            </div>
+                            <script>
+                                document.getElementById('status').addEventListener('change', function () {
+                                    document.getElementById('sold-buyer').hidden = this.value !== 'sold';
+                                });
+                            </script>
+                        {% endif %}
                     </form>
                     <div class="d-flex gap-2">
-                        <a href="{% url 'listings:update' listing.pk %}" class="btn btn-outline-dark flex-fill"><i class="bi bi-pencil me-1"></i> Edit</a>
-                        <a href="{% url 'listings:delete' listing.pk %}" class="btn btn-outline-danger flex-fill"><i class="bi bi-trash me-1"></i> Delete</a>
+                        <a href="{% url 'listings:update' listing.pk %}" class="btn btn-outline-dark flex-fill"><i class="bi bi-pencil me-1"></i> {% translate "Edit" %}</a>
+                        <a href="{% url 'listings:delete' listing.pk %}" class="btn btn-outline-danger flex-fill"><i class="bi bi-trash me-1"></i> {% translate "Delete" %}</a>
                     </div>
                 </div>
             </div>
@@ -150,7 +167,7 @@
 
         <section class="card detail-description mt-3 d-lg-none">
             <div class="card-body">
-                <h2 class="h6 text-uppercase text-muted mb-2">Description</h2>
+                <h2 class="h6 text-uppercase text-muted mb-2">{% translate "Description" %}</h2>
                 <p class="mb-0 description-text">{{ listing.description }}</p>
             </div>
         </section>
