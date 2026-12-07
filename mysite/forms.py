@@ -1,5 +1,6 @@
 from django import forms
 from django.conf import settings
+from django.utils.translation import gettext as _
 
 
 class BootstrapFormMixin:
@@ -23,6 +24,6 @@ def validate_image_size(image):
     limit = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     if image and getattr(image, 'size', 0) > limit:
         raise forms.ValidationError(
-            f'The photo is too large. The maximum size is {settings.MAX_UPLOAD_SIZE_MB} MB.'
+            _('The photo is too large. The maximum size is %(size)s MB.') % {'size': settings.MAX_UPLOAD_SIZE_MB}
         )
     return image

@@ -1,40 +1,43 @@
+{% load i18n %}
 <footer class="site-footer mt-5">
     <div class="container footer-main">
         <div class="row g-4">
             <div class="col-lg-3">
                 <a href="{% url 'listings:index' %}" class="footer-brand">Market<span>Place</span></a>
                 <p class="footer-about">
-                    Buy, sell and give away things between students of the University of Central Asia.
-                    No fees, no shipping: just meet on campus.
+                    {% blocktranslate trimmed %}
+                        Buy, sell and give away things between students of the University of Central Asia.
+                        No fees, no shipping: just meet on campus.
+                    {% endblocktranslate %}
                 </p>
             </div>
 
             <div class="col-6 col-md-4 col-lg-3">
-                <h2 class="footer-heading">Categories</h2>
+                <h2 class="footer-heading">{% translate "Categories" %}</h2>
                 <ul class="footer-links">
                     {% for category in footer_categories %}
                         <li><a href="{% url 'listings:index' %}?category={{ category.value }}"><span class="footer-emoji">{{ category.emoji }}</span>{{ category.label }}</a></li>
                     {% endfor %}
-                    <li><a href="{% url 'listings:index' %}?free=1"><span class="footer-emoji">🎁</span>Free stuff</a></li>
+                    <li><a href="{% url 'listings:index' %}?free=1"><span class="footer-emoji">🎁</span>{% translate "Free stuff" %}</a></li>
                 </ul>
             </div>
 
             <div class="col-6 col-md-4 col-lg-3">
-                <h2 class="footer-heading">Marketplace</h2>
+                <h2 class="footer-heading">{% translate "Marketplace" %}</h2>
                 <ul class="footer-links">
-                    <li><a href="{% url 'listings:index' %}">Browse all listings</a></li>
-                    <li><a href="{% url 'listings:create' %}">Sell an item</a></li>
+                    <li><a href="{% url 'listings:index' %}">{% translate "Browse all listings" %}</a></li>
+                    <li><a href="{% url 'listings:create' %}">{% translate "Sell an item" %}</a></li>
                     {% if user.is_authenticated %}
-                        <li><a href="{% url 'cart:detail' %}">My cart</a></li>
-                        <li><a href="{% url 'chat:inbox' %}">Chat</a></li>
-                        <li><a href="{% url 'profile' %}">My profile</a></li>
+                        <li><a href="{% url 'cart:detail' %}">{% translate "My wishlist" %}</a></li>
+                        <li><a href="{% url 'chat:inbox' %}">{% translate "Chat" %}</a></li>
+                        <li><a href="{% url 'profile' %}">{% translate "My profile" %}</a></li>
                     {% else %}
-                        <li><a href="{% url 'login' %}">Log in</a></li>
-                        <li><a href="{% url 'register' %}">Create an account</a></li>
-                        <li><a href="{% url 'password_reset' %}">Forgot password?</a></li>
+                        <li><a href="{% url 'login' %}">{% translate "Log in" %}</a></li>
+                        <li><a href="{% url 'register' %}">{% translate "Create an account" %}</a></li>
+                        <li><a href="{% url 'password_reset' %}">{% translate "Forgot password?" %}</a></li>
                     {% endif %}
                 </ul>
-                <h2 class="footer-heading mt-4">Campuses</h2>
+                <h2 class="footer-heading mt-4">{% translate "Campuses" %}</h2>
                 <div class="footer-campuses">
                     {% for value, label in footer_campuses %}
                         <a href="{% url 'listings:index' %}?campus={{ value }}" class="footer-chip"><i class="bi bi-geo-alt"></i>{{ label }}</a>
@@ -43,22 +46,22 @@
             </div>
 
             <div class="col-md-4 col-lg-3">
-                <h2 class="footer-heading">Contact</h2>
+                <h2 class="footer-heading">{% translate "Contact" %}</h2>
                 <div class="footer-social">
                     {% if site_contact.whatsapp %}<a href="https://wa.me/{{ site_contact.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
                     {% if site_contact.telegram %}<a href="https://t.me/{{ site_contact.telegram }}" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><i class="bi bi-telegram"></i></a>{% endif %}
                     {% if site_contact.email %}<a href="mailto:{{ site_contact.email }}" aria-label="Email" title="Email"><i class="bi bi-envelope-fill"></i></a>{% endif %}
                     {% if site_contact.github %}<a href="{{ site_contact.github }}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><i class="bi bi-github"></i></a>{% endif %}
                 </div>
-                <p class="footer-help">Found a problem or a suspicious listing? Write to us and we'll look into it.</p>
+                <p class="footer-help">{% translate "Found a problem or a suspicious listing? Write to us and we'll look into it." %}</p>
             </div>
         </div>
     </div>
 
     <div class="footer-bottom">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <span>&copy; {{ footer_year }} MarketPlace · for UCA students</span>
-            <a href="#top" class="footer-top" aria-label="Back to top"><i class="bi bi-arrow-up-short"></i>Back to top</a>
+            <span>&copy; {{ footer_year }} MarketPlace · {% translate "for UCA students" %}</span>
+            <a href="#top" class="footer-top" aria-label="{% translate "Back to top" %}"><i class="bi bi-arrow-up-short"></i>{% translate "Back to top" %}</a>
         </div>
     </div>
 </footer>

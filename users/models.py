@@ -7,12 +7,13 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Campus(models.TextChoices):
-    NARYN = 'naryn', 'Naryn'
-    KHOROG = 'khorog', 'Khorog'
-    TEKELI = 'tekeli', 'Tekeli'
+    NARYN = 'naryn', _('Naryn')
+    KHOROG = 'khorog', _('Khorog')
+    TEKELI = 'tekeli', _('Tekeli')
 
 
 # Local currency for prices listed on each campus.
@@ -28,7 +29,7 @@ def normalize_phone_number(value):
     cleaned = re.sub(r'[\s\-().]', '', value or '')
     if not re.fullmatch(r'\+?\d{9,15}', cleaned):
         raise ValidationError(
-            'Enter a valid WhatsApp number with the country code, e.g. +996 555 123 456.'
+            _('Enter a valid WhatsApp number with the country code, e.g. +996 555 123 456.')
         )
     return '+' + cleaned.lstrip('+')
 
@@ -40,7 +41,7 @@ class Profile(models.Model):
     whatsapp_number = models.CharField(
         max_length=20,
         blank=True,
-        help_text='Include the country code, e.g. +996 555 123 456.',
+        help_text=_('Include the country code, e.g. +996 555 123 456.'),
     )
 
     def __str__(self):

@@ -1,143 +1,144 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}Your cart · MarketPlace{% endblock %}
+{% load static i18n %}
+{% block title %}{% translate "Wishlist" %} · MarketPlace{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'css/cart.css' %}">
 {% endblock %}
 {% block body %}
+<header class="wl-header">
+    <span class="wl-header-icon"><i class="bi bi-bookmark-heart-fill"></i></span>
+    <div>
+        <h1 class="h3 mb-1">{% translate "Wishlist" %} {% if items %}<span class="wl-count">{{ items|length }}</span>{% endif %}</h1>
+        <div class="text-muted small">
+            {% if items or sold_items %}
+                {% blocktranslate trimmed %}Items you like, kept here until you’re ready. Sellers only hear from you when you press <strong>I want to buy</strong>.{% endblocktranslate %}
+            {% else %}
+                {% translate "Save items you like and decide later." %}
+            {% endif %}
+        </div>
+    </div>
+</header>
+
 <div class="row g-4 align-items-start">
-<div class="col-lg-9">
-    <section class="card wish-box">
-        <header class="wish-header">
-            <div>
-                <h1 class="h2 mb-1">Your cart</h1>
-                <div class="text-muted small">
-                    {% if items or sold_items %}
-                        Items you like, kept here until you're ready. Sellers only hear from you when you press <strong>I want to buy</strong>.
-                    {% else %}
-                        Save items you like and decide later.
-                    {% endif %}
-                </div>
+<div class="col-lg-8">
+    {% for bundle in bundles %}
+        <div class="wl-bundle">
+            <span class="wl-bundle-icon"><i class="bi bi-lightbulb-fill"></i></span>
+            <div class="flex-grow-1">
+                {% blocktranslate trimmed with count=bundle.items|length seller=bundle.seller.username %}You have <strong>{{ count }} items from {{ seller }}</strong>:{% endblocktranslate %}
+                {% for item in bundle.items %}{{ item.listing.title }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+                {% translate "Ask about them together and pick them up in one trip." %}
             </div>
-            {% if items %}<span class="wish-price-heading d-none d-md-block">Price</span>{% endif %}
-        </header>
+            <form method="post" action="{% url 'cart:request_bundle' bundle.seller.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-dark text-nowrap rounded-pill px-3">
+                    {% blocktranslate with count=bundle.items|length %}Ask about all {{ count }} in one message{% endblocktranslate %}
+                </button>
+            </form>
+        </div>
+    {% endfor %}
 
-        {% for bundle in bundles %}
-            <div class="wish-bundle">
-                <i class="bi bi-lightbulb-fill"></i>
-                <div class="flex-grow-1">
-                    You have <strong>{{ bundle.items|length }} items from {{ bundle.seller.username }}</strong>:
-                    {% for item in bundle.items %}{{ item.listing.title }}{% if not forloop.last %}, {% endif %}{% endfor %}.
-                    Ask about them together and pick them up in one trip.
-                </div>
-                <form method="post" action="{% url 'cart:request_bundle' bundle.seller.pk %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-dark text-nowrap">
-                        Ask about all {{ bundle.items|length }} in one message
-                    </button>
-                </form>
-            </div>
-        {% endfor %}
+    <div class="wl-list">
+    {% for item in items %}
+        {% with listing=item.listing seller=item.listing.seller %}
+        <article class="wl-item {% if not item.is_available %}is-reserved{% endif %}">
+            <a href="{{ listing.get_absolute_url }}" class="wl-photo" aria-label="{{ listing.title }}">
+                {% if listing.image %}
+                    <img src="{{ listing.image.url }}" alt="" loading="lazy">
+                {% else %}
+                    <span class="wl-photo-placeholder" aria-hidden="true">&#128230;</span>
+                {% endif %}
+                {% if item.price_drop %}<span class="wl-drop-tag"><i class="bi bi-arrow-down"></i> {% translate "Price drop" %}</span>{% endif %}
+            </a>
 
-        {% for item in items %}
-            {% with listing=item.listing seller=item.listing.seller %}
-            <article class="wish-item">
-                <a href="{{ listing.get_absolute_url }}" class="wish-photo-link">
-                    {% if listing.image %}
-                        <img src="{{ listing.image.url }}" class="wish-photo" alt="{{ listing.title }}">
-                    {% else %}
-                        <span class="wish-photo wish-photo-placeholder" aria-hidden="true">&#128230;</span>
-                    {% endif %}
-                </a>
-
-                <div class="wish-info">
-                    <a href="{{ listing.get_absolute_url }}" class="wish-title">{{ listing.title }}</a>
-
-                    <div class="wish-price-mobile d-md-none">
-                        {% include 'cart/_price.html' %}
-                    </div>
-
-                    {% if item.is_available_again %}
-                        <div class="wish-status text-success fw-semibold"><i class="bi bi-arrow-counterclockwise"></i> Available again</div>
-                    {% elif item.is_available %}
-                        <div class="wish-status text-success">Available</div>
-                    {% else %}
-                        <div class="wish-status text-warning-emphasis">Reserved by another buyer: you can still ask in case it falls through</div>
-                    {% endif %}
-
-                    {% if item.price_drop %}
-                        <div class="wish-signal is-drop"><i class="bi bi-graph-down-arrow"></i> Price dropped by {{ item.price_drop }} {{ listing.currency }} since you saved it</div>
-                    {% endif %}
-                    {% if item.others_saving %}
-                        <div class="wish-signal is-popular"><i class="bi bi-eye-fill"></i> {{ item.others_saving }} other student{{ item.others_saving|pluralize:" has,s have" }} this in their cart</div>
-                    {% endif %}
-
-                    <dl class="wish-facts">
-                        <div><dt>Seller:</dt> <dd>{{ seller.username }}</dd></div>
-                        <div><dt>Campus:</dt> <dd>{{ listing.get_campus_display }}</dd></div>
-                        <div><dt>Condition:</dt> <dd>{{ listing.get_condition_display }}</dd></div>
-                    </dl>
-
-                    <div class="wish-actions">
-                        {% if item.requested_at %}
-                            <span class="wish-requested"><i class="bi bi-check-circle-fill"></i> Request sent {{ item.requested_at|timesince }} ago</span>
-                            {% if item.chat_url %}<a href="{{ item.chat_url }}" class="wish-link fw-semibold"><i class="bi bi-chat-dots me-1"></i>Open chat</a>{% endif %}
+            <div class="wl-body">
+                <div class="wl-top">
+                    <div class="min-w-0">
+                        <a href="{{ listing.get_absolute_url }}" class="wl-title">{{ listing.title }}</a>
+                        {% if item.is_available_again %}
+                            <span class="wl-status is-again"><i class="bi bi-arrow-counterclockwise"></i> {% translate "Available again" %}</span>
+                        {% elif item.is_available %}
+                            <span class="wl-status is-ok"><i class="bi bi-circle-fill"></i> {% translate "Available" %}</span>
                         {% else %}
-                            <form method="post" action="{% url 'cart:request' listing.pk %}">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-warning wish-buy"><i class="bi bi-bag-heart me-1"></i>I want to buy</button>
-                            </form>
+                            <span class="wl-status is-reserved"><i class="bi bi-hourglass-split"></i> {% translate "Reserved by another buyer: you can still ask in case it falls through" %}</span>
                         {% endif %}
-                        <span class="wish-sep" aria-hidden="true"></span>
+                    </div>
+                    <div class="wl-price">{% include 'cart/_price.html' %}</div>
+                </div>
+
+                <div class="wl-chips">
+                    <span><i class="bi bi-person"></i>{{ seller.username }}</span>
+                    <span><i class="bi bi-geo-alt"></i>{{ listing.get_campus_display }}</span>
+                    <span><i class="bi bi-stars"></i>{{ listing.get_condition_display }}</span>
+                </div>
+
+                {% if item.price_drop or item.others_saving %}
+                    <div class="wl-signals">
+                        {% if item.price_drop %}
+                            <span class="is-drop"><i class="bi bi-graph-down-arrow"></i> {% blocktranslate with amount=item.price_drop currency=listing.currency %}Price dropped by {{ amount }} {{ currency }} since you saved it{% endblocktranslate %}</span>
+                        {% endif %}
+                        {% if item.others_saving %}
+                            <span class="is-popular"><i class="bi bi-eye-fill"></i> {% blocktranslate count counter=item.others_saving %}{{ counter }} other student saved this too{% plural %}{{ counter }} other students saved this too{% endblocktranslate %}</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="wl-bottom">
+                    {% if item.requested_at %}
+                        <span class="wl-requested"><i class="bi bi-check-circle-fill"></i> {% blocktranslate with time=item.requested_at|timesince %}Request sent {{ time }} ago{% endblocktranslate %}</span>
+                        {% if item.chat_url %}<a href="{{ item.chat_url }}" class="btn btn-sm btn-outline-dark rounded-pill px-3"><i class="bi bi-chat-dots me-1"></i>{% translate "Open chat" %}</a>{% endif %}
+                    {% else %}
+                        <form method="post" action="{% url 'cart:request' listing.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-warning wl-buy"><i class="bi bi-bag-heart me-1"></i>{% translate "I want to buy" %}</button>
+                        </form>
+                    {% endif %}
+
+                    <div class="wl-links">
+                        <a href="{% url 'listings:index' %}?category={{ listing.category }}&amp;campus={{ listing.campus }}" class="wl-link" title="{% translate 'Similar items' %}"><i class="bi bi-grid"></i><span>{% translate "Similar items" %}</span></a>
+                        <button type="button" class="wl-link js-share" data-url="{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}" data-title="{{ listing.title }}" data-copied="{% translate 'Link copied!' %}" data-prompt="{% translate 'Copy this link:' %}" title="{% translate 'Share' %}"><i class="bi bi-share"></i><span>{% translate "Share" %}</span></button>
                         <form method="post" action="{% url 'cart:remove' listing.pk %}">
                             {% csrf_token %}
-                            <button type="submit" class="wish-link">Delete</button>
+                            <button type="submit" class="wl-link is-danger" title="{% translate 'Remove from wishlist' %}"><i class="bi bi-trash3"></i><span>{% translate "Remove" %}</span></button>
                         </form>
-                        <span class="wish-sep" aria-hidden="true"></span>
-                        <a href="{% url 'listings:index' %}?category={{ listing.category }}&amp;campus={{ listing.campus }}" class="wish-link">Similar items</a>
-                        <span class="wish-sep" aria-hidden="true"></span>
-                        <button type="button" class="wish-link js-share" data-url="{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}" data-title="{{ listing.title }}">Share</button>
                     </div>
-                    <div class="wish-saved small text-muted">Saved {{ item.added_at|timesince }} ago</div>
                 </div>
-
-                <div class="wish-price d-none d-md-block">
-                    {% include 'cart/_price.html' %}
-                </div>
-            </article>
-            {% endwith %}
-        {% empty %}
-            <div class="wish-empty">
-                <span class="cart-empty-icon mb-3"><i class="bi bi-cart3"></i></span>
-                <h2 class="h5">{% if sold_items %}Nothing available in your cart{% else %}Your cart is empty{% endif %}</h2>
-                <p class="text-muted mb-4">Press <strong>Add to cart</strong> on anything you like. It stays here until you decide to buy it.</p>
-                <a href="{% url 'listings:index' %}" class="btn btn-dark px-4">Browse listings</a>
+                <div class="wl-saved">{% blocktranslate with time=item.added_at|timesince %}Saved {{ time }} ago{% endblocktranslate %}</div>
             </div>
-        {% endfor %}
-    </section>
+        </article>
+        {% endwith %}
+    {% empty %}
+        <div class="wl-empty">
+            <span class="wl-empty-icon"><i class="bi bi-bookmark-heart"></i></span>
+            <h2 class="h5">{% if sold_items %}{% translate "Nothing available in your wishlist" %}{% else %}{% translate "Your wishlist is empty" %}{% endif %}</h2>
+            <p class="text-muted mb-4">{% blocktranslate trimmed %}Hover over any item and press the <i class="bi bi-bookmark"></i> icon to save it. It stays here until you decide to buy it.{% endblocktranslate %}</p>
+            <a href="{% url 'listings:index' %}" class="btn btn-dark rounded-pill px-4">{% translate "Browse listings" %}</a>
+        </div>
+    {% endfor %}
+    </div>
 
     {% if sold_items %}
-        <section class="card wish-box wish-sold mt-3">
-            <header class="d-flex justify-content-between align-items-center gap-2">
-                <h2 class="h6 mb-0">No longer available ({{ sold_items|length }})</h2>
+        <section class="wl-sold">
+            <header class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <h2 class="h6 mb-0">{% blocktranslate with count=sold_items|length %}No longer available ({{ count }}){% endblocktranslate %}</h2>
                 <form method="post" action="{% url 'cart:clear_sold' %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-trash3 me-1"></i>Clear</button>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-trash3 me-1"></i>{% translate "Clear" %}</button>
                 </form>
             </header>
             <ul class="list-unstyled mb-0">
                 {% for item in sold_items %}
-                    <li class="wish-sold-item">
+                    <li class="wl-sold-item">
                         {% if item.listing.image %}
-                            <img src="{{ item.listing.image.url }}" class="wish-sold-thumb" alt="">
+                            <img src="{{ item.listing.image.url }}" class="wl-sold-thumb" alt="">
                         {% else %}
-                            <span class="wish-sold-thumb wish-photo-placeholder" aria-hidden="true">&#128230;</span>
+                            <span class="wl-sold-thumb wl-photo-placeholder" aria-hidden="true">&#128230;</span>
                         {% endif %}
-                        <a href="{{ item.listing.get_absolute_url }}" class="text-reset">{{ item.listing.title }}</a>
-                        <span class="badge text-bg-secondary">Sold</span>
+                        <a href="{{ item.listing.get_absolute_url }}" class="text-reset text-truncate">{{ item.listing.title }}</a>
+                        <span class="badge text-bg-secondary">{% translate "Sold" %}</span>
                         <form method="post" action="{% url 'cart:remove' item.listing.pk %}" class="ms-auto">
                             {% csrf_token %}
-                            <button type="submit" class="wish-link">Delete</button>
+                            <button type="submit" class="wl-link is-danger" title="{% translate 'Remove from wishlist' %}"><i class="bi bi-x-lg"></i></button>
                         </form>
                     </li>
                 {% endfor %}
@@ -146,24 +147,22 @@
     {% endif %}
 </div>
 
-<div class="col-lg-3">
-    <aside class="card wish-summary">
-        <div class="card-body">
-            <div class="wish-summary-count">{{ items|length }} item{{ items|length|pluralize }} saved</div>
-            {% if items %}
-                <div class="text-muted small mt-2">Total if you buy everything:</div>
-                {% for currency, total in totals %}
-                    <div class="wish-summary-total">{{ total }} {{ currency }}</div>
-                {% endfor %}
-                <ul class="list-unstyled small mt-3 mb-0 wish-summary-facts">
-                    {% if price_drop_count %}<li class="text-success"><i class="bi bi-graph-down-arrow me-1"></i>{{ price_drop_count }} price drop{{ price_drop_count|pluralize }}</li>{% endif %}
-                    <li><i class="bi bi-chat-dots me-1"></i>{{ requested_count }} of {{ items|length }} asked about</li>
-                </ul>
-            {% endif %}
-            <a href="{% url 'listings:index' %}" class="btn btn-outline-dark w-100 mt-3">Browse more</a>
-            <div class="wish-summary-note small text-muted mt-3">
-                <i class="bi bi-lock me-1"></i>Your cart is private. Sellers only see how many students saved their item, not who.
-            </div>
+<div class="col-lg-4">
+    <aside class="wl-summary">
+        <div class="wl-summary-count">{% blocktranslate count counter=items|length %}{{ counter }} item saved{% plural %}{{ counter }} items saved{% endblocktranslate %}</div>
+        {% if items %}
+            <div class="text-muted small mt-3">{% translate "Total if you buy everything:" %}</div>
+            {% for currency, total in totals %}
+                <div class="wl-summary-total">{{ total }} <small>{{ currency }}</small></div>
+            {% endfor %}
+            <ul class="wl-summary-facts">
+                {% if price_drop_count %}<li class="text-success"><i class="bi bi-graph-down-arrow"></i>{% blocktranslate count counter=price_drop_count %}{{ counter }} price drop{% plural %}{{ counter }} price drops{% endblocktranslate %}</li>{% endif %}
+                <li><i class="bi bi-chat-dots"></i>{% blocktranslate with done=requested_count total=items|length %}{{ done }} of {{ total }} asked about{% endblocktranslate %}</li>
+            </ul>
+        {% endif %}
+        <a href="{% url 'listings:index' %}" class="btn btn-outline-dark rounded-pill w-100 mt-3">{% translate "Browse more" %}</a>
+        <div class="wl-summary-note">
+            <i class="bi bi-lock"></i>{% translate "Your wishlist is private. Sellers only see how many students saved their item, not who." %}
         </div>
     </aside>
 </div>
@@ -171,8 +170,8 @@
 
 {% if suggestions %}
     <section class="mt-5">
-        <h2 class="h4 mb-3">{% if items %}You might also like{% else %}Popular right now{% endif %}</h2>
-        <div class="row row-cols-2 row-cols-md-4 g-3">
+        <h2 class="h4 mb-3">{% if items %}{% translate "You might also like" %}{% else %}{% translate "Popular right now" %}{% endif %}</h2>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
             {% for listing in suggestions %}
                 <div class="col">{% include 'listings/_listing_card.html' %}</div>
             {% endfor %}

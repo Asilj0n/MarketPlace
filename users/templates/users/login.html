@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}Log in · MarketPlace{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Log in" %} · MarketPlace{% endblock %}
 {% block body %}
 <div class="row justify-content-center">
     <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
@@ -7,21 +8,21 @@
             <div class="card-body p-4">
                 <div class="text-center mb-4">
                     <span class="form-card-icon mb-2"><i class="bi bi-person"></i></span>
-                    <h1 class="h4 mb-1">Welcome back</h1>
-                    <div class="small text-muted">Log in to buy and sell on campus.</div>
+                    <h1 class="h4 mb-1">{% translate "Welcome back" %}</h1>
+                    <div class="small text-muted">{% translate "Log in to buy and sell on campus." %}</div>
                 </div>
                 {% if next and next != '/' %}
-                    <div class="alert alert-info small">Log in to continue. No account yet? <a href="{% url 'register' %}">Sign up</a>, it's free.</div>
+                    <div class="alert alert-info small">{% url 'register' as register_url %}{% blocktranslate trimmed %}Log in to continue. No account yet? <a href="{{ register_url }}">Sign up</a>, it’s free.{% endblocktranslate %}</div>
                 {% endif %}
                 <form method="post">
                     {% csrf_token %}
                     {% include 'includes/form_fields.html' %}
-                    <button type="submit" class="btn btn-dark w-100">Log in</button>
+                    <button type="submit" class="btn btn-dark w-100">{% translate "Log in" %}</button>
                 </form>
-                <p class="small text-center mt-3 mb-0"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+                <p class="small text-center mt-3 mb-0"><a href="{% url 'password_reset' %}">{% translate "Forgot your password?" %}</a></p>
             </div>
             <div class="card-footer bg-transparent text-center small py-3">
-                New here? <a href="{% url 'register' %}">Create an account</a> with your Gmail address.
+                {% url 'register' as register_url %}{% blocktranslate trimmed %}New here? <a href="{{ register_url }}">Create an account</a> with your Gmail address.{% endblocktranslate %}
             </div>
         </div>
     </div>

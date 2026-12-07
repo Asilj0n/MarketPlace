@@ -6,8 +6,8 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.utils.translation import gettext as _
 
-from django.utils import timezone
 
 from users.models import Campus
 
@@ -81,7 +81,7 @@ class ListingListView(ListView):
         emoji, colour = FREE_LOOK
         active = bool(params.get('free'))
         tiles.append({
-            'label': 'Free stuff', 'emoji': emoji, 'colour': colour,
+            'label': _('Free stuff'), 'emoji': emoji, 'colour': colour,
             'count': on_sale.filter(price=0).count(),
             'active': active, 'url': link() if active else link(free='1'),
         })
@@ -106,6 +106,7 @@ class ListingDetailView(DetailView):
             # The seller's phone number is never sent to visitors who aren't logged in.
             'whatsapp_url': listing.whatsapp_url(self.request) if logged_in else None,
             'statuses': Listing.Status.choices,
+            'possible_buyers': listing.possible_buyers() if listing.seller == self.request.user else [],
         })
         return context
 
@@ -118,7 +119,7 @@ class ListingCreateView(LoginRequiredMixin, CreateView):
     def dispatch(self, request, *args, **kwargs):
         # Buyers contact sellers on WhatsApp, so a seller must have a number first.
         if request.user.is_authenticated and not request.user.profile.whatsapp_number:
-            messages.warning(request, 'Add your WhatsApp number before posting, so buyers can contact you.')
+            messages.warning(request, _('Add your WhatsApp number before posting, so buyers can contact you.'))
             return redirect('profile')
         return super().dispatch(request, *args, **kwargs)
 
@@ -127,7 +128,7 @@ class ListingCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.seller = self.request.user
-        messages.success(self.request, 'Your listing is live!')
+        messages.success(self.request, _('Your listing is live!'))
         return super().form_valid(form)
 
 
@@ -143,7 +144,7 @@ class ListingUpdateView(SellerListingMixin, UpdateView):
     template_name = 'listings/listing_form.html'
 
     def form_valid(self, form):
-        messages.success(self.request, 'Listing updated.')
+        messages.success(self.request, _('Listing updated.'))
         return super().form_valid(form)
 
 
@@ -153,7 +154,7 @@ class ListingDeleteView(SellerListingMixin, DeleteView):
     success_url = reverse_lazy('profile')
 
     def form_valid(self, form):
-        messages.success(self.request, f'"{self.object.title}" was deleted.')
+        messages.success(self.request, _('“%(title)s” was deleted.') % {'title': self.object.title})
         return super().form_valid(form)
 
 
@@ -163,12 +164,11 @@ def update_status(request, pk):
     listing = get_object_or_404(Listing, pk=pk, seller=request.user)
     status = request.POST.get('status')
     if status in Listing.Status.values:
-        fields = ['status', 'updated_at']
-        if status == Listing.Status.AVAILABLE and listing.status != status:
-            # Back on sale: students who saved it see "Available again" in their cart.
-            listing.available_again_at = timezone.now()
-            fields.append('available_again_at')
-        listing.status = status
-        listing.save(update_fields=fields)
-        messages.success(request, f'Marked as {listing.get_status_display().lower()}.')
+        buyer = None
+        if status == Listing.Status.SOLD:
+            buyer_id = request.POST.get('buyer', '')
+            if buyer_id.isdigit():
+                buyer = listing.possible_buyers().filter(pk=buyer_id).first()
+        listing.set_status(status, buyer=buyer)
+        messages.success(request, _('Marked as %(status)s.') % {'status': listing.get_status_display().lower()})
     return redirect(listing)

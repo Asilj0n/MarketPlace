@@ -7,14 +7,15 @@ document.querySelectorAll('.js-share').forEach(function (button) {
             return;
         }
         const done = function (text) {
-            const label = button.textContent;
-            button.textContent = text;
-            setTimeout(function () { button.textContent = label; }, 1800);
+            const target = button.querySelector('span') || button;
+            const label = target.textContent;
+            target.textContent = text;
+            setTimeout(function () { target.textContent = label; }, 1800);
         };
         if (navigator.clipboard) {
-            navigator.clipboard.writeText(url).then(function () { done('Link copied!'); }, function () { window.prompt('Copy this link:', url); });
+            navigator.clipboard.writeText(url).then(function () { done(button.dataset.copied || 'Link copied!'); }, function () { window.prompt(button.dataset.prompt || 'Copy this link:', url); });
         } else {
-            window.prompt('Copy this link:', url);
+            window.prompt(button.dataset.prompt || 'Copy this link:', url);
         }
     });
 });

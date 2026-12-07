@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}{% if active %}Chat with {{ other.username }}{% else %}Chats{% endif %} · MarketPlace{% endblock %}
+{% load static i18n %}
+{% block title %}{% if active %}{% blocktranslate with name=other.username %}Chat with {{ name }}{% endblocktranslate %}{% else %}{% translate "Chats" %}{% endif %} · MarketPlace{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'css/chat.css' %}">
 {% endblock %}
@@ -9,7 +9,7 @@
     {# Left: the list of chats. On phones it is hidden while a chat is open. #}
     <aside class="chat-sidebar">
         <div class="chat-sidebar-header">
-            <h1 class="h5 mb-0">Chats</h1>
+            <h1 class="h5 mb-0">{% translate "Chats" %}</h1>
         </div>
         {% if conversations %}
             <ul class="list-unstyled mb-0 chat-list">
@@ -29,10 +29,10 @@
                                 </span>
                                 <span class="chat-list-preview">
                                     {% if not conversation.last_body %}
-                                        <em>No messages yet</em>
+                                        <em>{% translate "No messages yet" %}</em>
                                     {% else %}
-                                        {% if conversation.last_sender_id == user.pk %}You: {% endif %}
-                                        {% if conversation.last_kind == 'purchase_request' %}<i class="bi bi-bag-heart-fill text-warning"></i> Purchase request{% else %}{{ conversation.last_body|truncatechars:60 }}{% endif %}
+                                        {% if conversation.last_sender_id == user.pk %}{% translate "You:" %} {% endif %}
+                                        {% if conversation.last_kind == 'purchase_request' %}<i class="bi bi-bag-heart-fill text-warning"></i> {% translate "Purchase request" %}{% else %}{{ conversation.last_body|truncatechars:60 }}{% endif %}
                                     {% endif %}
                                 </span>
                             </span>
@@ -47,7 +47,7 @@
         {% else %}
             <div class="chat-sidebar-empty">
                 <i class="bi bi-chat-dots fs-2 d-block mb-2"></i>
-                No chats yet. Press "I want to buy" in your cart or "Message seller" on a listing to start one.
+                {% translate "No chats yet. Press “I want to buy” in your cart or “Message seller” on a listing to start one." %}
             </div>
         {% endif %}
     </aside>
@@ -56,7 +56,7 @@
     <section class="chat-main">
         {% if active %}
             <header class="chat-header">
-                <a href="{% url 'chat:inbox' %}" class="chat-back d-md-none" aria-label="Back to chats"><i class="bi bi-arrow-left"></i></a>
+                <a href="{% url 'chat:inbox' %}" class="chat-back d-md-none" aria-label="{% translate "Back to chats" %}"><i class="bi bi-arrow-left"></i></a>
                 {% if other.profile.image %}
                     <img src="{{ other.profile.image.url }}" class="chat-avatar" alt="">
                 {% else %}
@@ -64,7 +64,7 @@
                 {% endif %}
                 <div>
                     <div class="fw-semibold">{{ other.username }}</div>
-                    {% if other.profile.campus %}<div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ other.profile.get_campus_display }} campus</div>{% endif %}
+                    {% if other.profile.campus %}<div class="small text-muted"><i class="bi bi-geo-alt"></i> {% blocktranslate with campus=other.profile.get_campus_display %}{{ campus }} campus{% endblocktranslate %}</div>{% endif %}
                 </div>
             </header>
 
@@ -79,7 +79,7 @@
                 {% empty %}
                     <div class="chat-start-hint" id="chat-start-hint">
                         <i class="bi bi-chat-heart fs-1 d-block mb-2"></i>
-                        Say hello to {{ other.username }}. Agree on the price, a place on campus and how you'll pay.
+                        {% blocktranslate with name=other.username %}Say hello to {{ name }}. Agree on the price, a place on campus and how you’ll pay.{% endblocktranslate %}
                     </div>
                 {% endfor %}
             </div>
@@ -87,16 +87,16 @@
             <form method="post" action="{{ active.get_absolute_url }}" class="chat-composer" id="chat-form">
                 {% csrf_token %}
                 {{ form.body }}
-                <button type="submit" class="btn btn-warning chat-send" aria-label="Send"><i class="bi bi-send-fill"></i></button>
+                <button type="submit" class="btn btn-warning chat-send" aria-label="{% translate "Send" %}"><i class="bi bi-send-fill"></i></button>
             </form>
             <div class="chat-safety small text-muted">
-                <i class="bi bi-shield-check"></i> Meet in a public place on campus and check the item before you pay.
+                <i class="bi bi-shield-check"></i> {% translate "Meet in a public place on campus and check the item before you pay." %}
             </div>
         {% else %}
             <div class="chat-placeholder">
                 <span class="chat-placeholder-icon"><i class="bi bi-chat-square-text"></i></span>
-                <h2 class="h5">Your chats with buyers and sellers</h2>
-                <p class="text-muted mb-0">Pick a chat on the left. When you press "I want to buy" in your cart, we message the seller for you.</p>
+                <h2 class="h5">{% translate "Your chats with buyers and sellers" %}</h2>
+                <p class="text-muted mb-0">{% translate "Pick a chat on the left. When you press “I want to buy” in your cart, we message the seller for you." %}</p>
             </div>
         {% endif %}
     </section>

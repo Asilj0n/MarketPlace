@@ -1,0 +1,856 @@
+# Russian translation of MarketPlace.
+# Edit the msgstr lines, then run: python locale/compile_messages.py
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Open wishlist"
+msgstr "Открыть избранное"
+
+msgid "Toggle navigation"
+msgstr "Меню"
+
+msgid "Browse"
+msgstr "Каталог"
+
+msgid "My profile"
+msgstr "Мой профиль"
+
+msgid "Chat"
+msgstr "Чат"
+
+msgid "Wishlist"
+msgstr "Избранное"
+
+msgid "Sell an item"
+msgstr "Продать вещь"
+
+msgid "Dark / light theme"
+msgstr "Тёмная / светлая тема"
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Log in"
+msgstr "Войти"
+
+msgid "Sign up"
+msgstr "Регистрация"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Buy, sell and give away things between students of the University of Central Asia. No fees, no shipping: just meet on campus."
+msgstr "Покупайте, продавайте и отдавайте вещи среди студентов Университета Центральной Азии. Без комиссий и доставки: просто встретьтесь в кампусе."
+
+msgid "Categories"
+msgstr "Категории"
+
+msgid "Free stuff"
+msgstr "Бесплатно"
+
+msgid "Marketplace"
+msgstr "Маркетплейс"
+
+msgid "Browse all listings"
+msgstr "Все объявления"
+
+msgid "My wishlist"
+msgstr "Моё избранное"
+
+msgid "Create an account"
+msgstr "Создать аккаунт"
+
+msgid "Forgot password?"
+msgstr "Забыли пароль?"
+
+msgid "Campuses"
+msgstr "Кампусы"
+
+msgid "Contact"
+msgstr "Контакты"
+
+msgid "Found a problem or a suspicious listing? Write to us and we'll look into it."
+msgstr "Нашли ошибку или подозрительное объявление? Напишите нам, и мы разберёмся."
+
+msgid "for UCA students"
+msgstr "для студентов UCA"
+
+msgid "Back to top"
+msgstr "Наверх"
+
+msgid "Please fix the highlighted field below."
+msgid_plural "Please fix the highlighted fields below."
+msgstr[0] "Исправьте отмеченное поле ниже."
+msgstr[1] "Исправьте отмеченные поля ниже."
+msgstr[2] "Исправьте отмеченные поля ниже."
+
+msgid "Photo preview"
+msgstr "Предпросмотр фото"
+
+msgid "No photo chosen"
+msgstr "Фото не выбрано"
+
+msgid "Items you like, kept here until you’re ready. Sellers only hear from you when you press <strong>I want to buy</strong>."
+msgstr "Понравившиеся вещи хранятся здесь, пока вы не решите. Продавец узнает о вас, только когда вы нажмёте <strong>Хочу купить</strong>."
+
+msgid "Save items you like and decide later."
+msgstr "Сохраняйте понравившиеся вещи и решайте позже."
+
+#, python-format
+msgid "You have <strong>%(count)s items from %(seller)s</strong>:"
+msgstr "У вас <strong>%(count)s вещи от %(seller)s</strong>:"
+
+msgid "Ask about them together and pick them up in one trip."
+msgstr "Спросите о них вместе и заберите всё за один раз."
+
+#, python-format
+msgid "Ask about all %(count)s in one message"
+msgstr "Спросить обо всех (%(count)s) одним сообщением"
+
+msgid "Price drop"
+msgstr "Цена снижена"
+
+msgid "Available again"
+msgstr "Снова в продаже"
+
+msgid "Available"
+msgstr "В продаже"
+
+msgid "Reserved by another buyer: you can still ask in case it falls through"
+msgstr "Забронировано другим покупателем: можно спросить на случай, если сделка сорвётся"
+
+#, python-format
+msgid "Price dropped by %(amount)s %(currency)s since you saved it"
+msgstr "Цена снизилась на %(amount)s %(currency)s с момента сохранения"
+
+#, python-format
+msgid "%(counter)s other student saved this too"
+msgid_plural "%(counter)s other students saved this too"
+msgstr[0] "Ещё %(counter)s студент сохранил это"
+msgstr[1] "Ещё %(counter)s студента сохранили это"
+msgstr[2] "Ещё %(counter)s студентов сохранили это"
+
+#, python-format
+msgid "Request sent %(time)s ago"
+msgstr "Запрос отправлен %(time)s назад"
+
+msgid "Open chat"
+msgstr "Открыть чат"
+
+msgid "I want to buy"
+msgstr "Хочу купить"
+
+msgid "Similar items"
+msgstr "Похожие"
+
+msgid "Link copied!"
+msgstr "Ссылка скопирована!"
+
+msgid "Copy this link:"
+msgstr "Скопируйте ссылку:"
+
+msgid "Share"
+msgstr "Поделиться"
+
+msgid "Remove from wishlist"
+msgstr "Убрать из избранного"
+
+msgid "Remove"
+msgstr "Убрать"
+
+#, python-format
+msgid "Saved %(time)s ago"
+msgstr "Сохранено %(time)s назад"
+
+msgid "Nothing available in your wishlist"
+msgstr "В избранном нет доступных вещей"
+
+msgid "Your wishlist is empty"
+msgstr "В избранном пока пусто"
+
+msgid "Hover over any item and press the <i class=\"bi bi-bookmark\"></i> icon to save it. It stays here until you decide to buy it."
+msgstr "Наведите на любую вещь и нажмите значок <i class=\"bi bi-bookmark\"></i>, чтобы сохранить её. Она останется здесь, пока вы не решите её купить."
+
+msgid "Browse listings"
+msgstr "Смотреть объявления"
+
+#, python-format
+msgid "No longer available (%(count)s)"
+msgstr "Больше не доступны (%(count)s)"
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Sold"
+msgstr "Продано"
+
+#, python-format
+msgid "%(counter)s item saved"
+msgid_plural "%(counter)s items saved"
+msgstr[0] "%(counter)s вещь сохранена"
+msgstr[1] "%(counter)s вещи сохранено"
+msgstr[2] "%(counter)s вещей сохранено"
+
+msgid "Total if you buy everything:"
+msgstr "Итого, если купить всё:"
+
+#, python-format
+msgid "%(counter)s price drop"
+msgid_plural "%(counter)s price drops"
+msgstr[0] "%(counter)s снижение цены"
+msgstr[1] "%(counter)s снижения цены"
+msgstr[2] "%(counter)s снижений цены"
+
+#, python-format
+msgid "%(done)s of %(total)s asked about"
+msgstr "Запрошено: %(done)s из %(total)s"
+
+msgid "Browse more"
+msgstr "Смотреть ещё"
+
+msgid "Your wishlist is private. Sellers only see how many students saved their item, not who."
+msgstr "Ваше избранное приватно. Продавцы видят только, сколько студентов сохранили вещь, но не кто именно."
+
+msgid "You might also like"
+msgstr "Вам может понравиться"
+
+msgid "Popular right now"
+msgstr "Популярное сейчас"
+
+msgid "Free"
+msgstr "Бесплатно"
+
+#, python-format
+msgid "Chat with %(name)s"
+msgstr "Чат с %(name)s"
+
+msgid "Chats"
+msgstr "Чаты"
+
+msgid "No messages yet"
+msgstr "Сообщений пока нет"
+
+msgid "You:"
+msgstr "Вы:"
+
+msgid "Purchase request"
+msgstr "Запрос на покупку"
+
+msgid "No chats yet. Press “I want to buy” in your cart or “Message seller” on a listing to start one."
+msgstr "Чатов пока нет. Нажмите «Хочу купить» в корзине или «Написать продавцу» в объявлении, чтобы начать."
+
+msgid "Back to chats"
+msgstr "Назад к чатам"
+
+#, python-format
+msgid "%(campus)s campus"
+msgstr "Кампус %(campus)s"
+
+#, python-format
+msgid "Say hello to %(name)s. Agree on the price, a place on campus and how you’ll pay."
+msgstr "Поздоровайтесь с %(name)s. Договоритесь о цене, месте встречи в кампусе и способе оплаты."
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "Meet in a public place on campus and check the item before you pay."
+msgstr "Встречайтесь в людном месте в кампусе и проверяйте вещь до оплаты."
+
+msgid "Your chats with buyers and sellers"
+msgstr "Ваши чаты с покупателями и продавцами"
+
+msgid "Pick a chat on the left. When you press “I want to buy” in your cart, we message the seller for you."
+msgstr "Выберите чат слева. Когда вы нажимаете «Хочу купить» в корзине, мы пишем продавцу за вас."
+
+msgid "You sent a purchase request"
+msgstr "Вы отправили запрос на покупку"
+
+msgid "This listing has been deleted."
+msgstr "Это объявление удалено."
+
+msgid "Delete listing"
+msgstr "Удаление объявления"
+
+msgid "Delete this listing?"
+msgstr "Удалить это объявление?"
+
+msgid "This can’t be undone."
+msgstr "Это нельзя отменить."
+
+msgid "The listing and its photo will be removed for good."
+msgstr "Объявление и его фото будут удалены навсегда."
+
+#, python-format
+msgid "If the item was sold, you can <a href=\"%(url)s\">mark it as sold</a> instead."
+msgstr "Если вещь продана, можно вместо этого <a href=\"%(url)s\">отметить её как проданную</a>."
+
+msgid "Yes, delete it"
+msgstr "Да, удалить"
+
+msgid "Cancel, keep it"
+msgstr "Отмена, оставить"
+
+msgid "Back to listings"
+msgstr "Назад к объявлениям"
+
+msgid "Description"
+msgstr "Описание"
+
+#, python-format
+msgid "%(counter)s student saved this"
+msgid_plural "%(counter)s students saved this"
+msgstr[0] "%(counter)s студент сохранил это"
+msgstr[1] "%(counter)s студента сохранили это"
+msgstr[2] "%(counter)s студентов сохранили это"
+
+#, python-format
+msgid "%(counter)s reviewing"
+msgid_plural "%(counter)s reviewing"
+msgstr[0] "%(counter)s смотрит"
+msgstr[1] "%(counter)s смотрят"
+msgstr[2] "%(counter)s смотрят"
+
+msgid "This item has been sold."
+msgstr "Эта вещь уже продана."
+
+msgid "Log in to contact the seller"
+msgstr "Войдите, чтобы связаться с продавцом"
+
+#, python-format
+msgid "New to MarketPlace? <a href=\"%(register_url)s\">Create a free account</a> to message sellers and post your own items."
+msgstr "Впервые на MarketPlace? <a href=\"%(register_url)s\">Создайте бесплатный аккаунт</a>, чтобы писать продавцам и размещать свои вещи."
+
+msgid "Someone has reserved this item. You can still message the seller in case the deal falls through."
+msgstr "Эту вещь кто-то забронировал. Вы всё равно можете написать продавцу на случай, если сделка сорвётся."
+
+msgid "Message seller"
+msgstr "Написать продавцу"
+
+msgid "Agree on the price, a time and a place in the chat, then meet on campus and pay in person."
+msgstr "Договоритесь в чате о цене, времени и месте, затем встретьтесь в кампусе и оплатите при встрече."
+
+msgid "Prefer WhatsApp?"
+msgstr "Удобнее WhatsApp?"
+
+msgid "Saved to your wishlist"
+msgstr "Сохранено в избранное"
+
+msgid "View wishlist"
+msgstr "Открыть избранное"
+
+msgid "Save to wishlist"
+msgstr "Сохранить в избранное"
+
+msgid "Condition"
+msgstr "Состояние"
+
+msgid "Campus"
+msgstr "Кампус"
+
+msgid "Posted"
+msgstr "Опубликовано"
+
+#, python-format
+msgid "%(time)s ago"
+msgstr "%(time)s назад"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Seller"
+msgstr "Продавец"
+
+msgid "you"
+msgstr "вы"
+
+msgid "Manage your listing"
+msgstr "Управление объявлением"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Update status"
+msgstr "Обновить статус"
+
+msgid "Who bought it?"
+msgstr "Кто купил?"
+
+msgid "optional, adds it to their “Bought” list"
+msgstr "необязательно, добавит вещь в их список «Куплено»"
+
+msgid "Someone else / not sure"
+msgstr "Кто-то другой / не знаю"
+
+msgid "Only you see this. Names never appear on profiles."
+msgstr "Это видите только вы. Имена никогда не показываются в профилях."
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Edit listing"
+msgstr "Редактирование объявления"
+
+msgid "Sell or give away an item"
+msgstr "Продать или отдать вещь"
+
+msgid "Update the details buyers see."
+msgstr "Обновите информацию, которую видят покупатели."
+
+msgid "Buyers will message you in the chat. Set the price to 0 to give it away."
+msgstr "Покупатели напишут вам в чат. Укажите цену 0, чтобы отдать бесплатно."
+
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+msgid "Post listing"
+msgstr "Опубликовать"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "All categories"
+msgstr "Все категории"
+
+msgid "Search"
+msgstr "Найти"
+
+msgid "I’m looking for… (textbook, lamp, jacket)"
+msgstr "Я ищу… (учебник, лампа, куртка)"
+
+msgid "All campuses"
+msgstr "Все кампусы"
+
+#, python-format
+msgid "%(label)s campus"
+msgstr "Кампус %(label)s"
+
+msgid "Free only"
+msgstr "Только бесплатные"
+
+msgid "Show sold"
+msgstr "Показать проданные"
+
+msgid "Clear all"
+msgstr "Сбросить всё"
+
+#, python-format
+msgid "%(counter)s item"
+msgid_plural "%(counter)s items"
+msgstr[0] "%(counter)s вещь"
+msgstr[1] "%(counter)s вещи"
+msgstr[2] "%(counter)s вещей"
+
+msgid "Remove this filter"
+msgstr "Убрать фильтр"
+
+msgid "All listings"
+msgstr "Все объявления"
+
+#, python-format
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s результат"
+msgstr[1] "%(counter)s результата"
+msgstr[2] "%(counter)s результатов"
+
+msgid "No listings match your search yet."
+msgstr "По вашему запросу пока ничего нет."
+
+msgid "Be the first to sell something"
+msgstr "Станьте первым продавцом"
+
+msgid "Pages"
+msgstr "Страницы"
+
+msgid "Previous"
+msgstr "Назад"
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Страница %(number)s из %(total)s"
+
+msgid "Next"
+msgstr "Вперёд"
+
+msgid "View details"
+msgstr "Подробнее"
+
+msgid "Message the seller"
+msgstr "Написать продавцу"
+
+msgid "Verify your email"
+msgstr "Подтвердите email"
+
+#, python-format
+msgid "Create the account <strong>%(username)s</strong> for <strong>%(email)s</strong>?"
+msgstr "Создать аккаунт <strong>%(username)s</strong> для <strong>%(email)s</strong>?"
+
+msgid "Verify and create my account"
+msgstr "Подтвердить и создать аккаунт"
+
+msgid "Welcome back"
+msgstr "С возвращением"
+
+msgid "Log in to buy and sell on campus."
+msgstr "Войдите, чтобы покупать и продавать в кампусе."
+
+#, python-format
+msgid "Log in to continue. No account yet? <a href=\"%(register_url)s\">Sign up</a>, it’s free."
+msgstr "Войдите, чтобы продолжить. Нет аккаунта? <a href=\"%(register_url)s\">Зарегистрируйтесь</a>, это бесплатно."
+
+msgid "Forgot your password?"
+msgstr "Забыли пароль?"
+
+#, python-format
+msgid "New here? <a href=\"%(register_url)s\">Create an account</a> with your Gmail address."
+msgstr "Впервые здесь? <a href=\"%(register_url)s\">Создайте аккаунт</a> с адресом Gmail."
+
+msgid "Password changed"
+msgstr "Пароль изменён"
+
+msgid "Your new password is saved. You can log in with it now."
+msgstr "Новый пароль сохранён. Теперь можно войти с ним."
+
+msgid "Set a new password"
+msgstr "Новый пароль"
+
+msgid "Save new password"
+msgstr "Сохранить пароль"
+
+msgid "Link not valid"
+msgstr "Ссылка недействительна"
+
+msgid "This password reset link is invalid, has expired or has already been used."
+msgstr "Эта ссылка для сброса пароля недействительна, устарела или уже использована."
+
+msgid "Request a new link"
+msgstr "Запросить новую ссылку"
+
+msgid "Check your email"
+msgstr "Проверьте почту"
+
+msgid "If an account exists for that email, we’ve sent a link to reset your password. It may take a minute to arrive. Check your spam folder too."
+msgstr "Если аккаунт с этим email существует, мы отправили ссылку для сброса пароля. Письмо может прийти через минуту. Проверьте и папку «Спам»."
+
+msgid "Back to log in"
+msgstr "Назад ко входу"
+
+msgid "Forgot password"
+msgstr "Забыли пароль"
+
+msgid "Enter the email you signed up with and we’ll send you a link to set a new password."
+msgstr "Введите email, с которым вы регистрировались, и мы пришлём ссылку для нового пароля."
+
+msgid "Send reset link"
+msgstr "Отправить ссылку"
+
+msgid "Edit profile"
+msgstr "Редактировать профиль"
+
+msgid "Campus not set"
+msgstr "Кампус не указан"
+
+msgid "WhatsApp not added"
+msgstr "WhatsApp не указан"
+
+#, python-format
+msgid "Member since %(date)s"
+msgstr "С нами с %(date)s"
+
+msgid "Change photo"
+msgstr "Сменить фото"
+
+msgid "Remove photo"
+msgstr "Удалить фото"
+
+msgid "Your activity"
+msgstr "Ваша активность"
+
+msgid "Money spent"
+msgstr "Потрачено"
+
+msgid "Items bought"
+msgstr "Куплено вещей"
+
+#, python-format
+msgid "incl. %(count)s free"
+msgstr "в т. ч. бесплатно: %(count)s"
+
+msgid "Money earned"
+msgstr "Заработано"
+
+msgid "Items sold"
+msgstr "Продано вещей"
+
+#, python-format
+msgid "incl. %(count)s given away"
+msgstr "в т. ч. отдано бесплатно: %(count)s"
+
+msgid "Last 6 months"
+msgstr "Последние 6 месяцев"
+
+msgid "Money spent and earned each month"
+msgstr "Потрачено и заработано по месяцам"
+
+msgid "Spent"
+msgstr "Потрачено"
+
+msgid "Earned"
+msgstr "Заработано"
+
+msgid "Currency"
+msgstr "Валюта"
+
+#, python-format
+msgid "No sales or purchases in %(currency)s in the last 6 months"
+msgstr "Нет продаж или покупок в %(currency)s за последние 6 месяцев"
+
+msgid "Your chart fills up when you buy or sell something."
+msgstr "График заполнится, когда вы что-нибудь купите или продадите."
+
+msgid "Balance"
+msgstr "Баланс"
+
+msgid "Money earned minus money spent"
+msgstr "Заработано минус потрачено"
+
+msgid "On sale now"
+msgstr "Сейчас в продаже"
+
+msgid "Bought"
+msgstr "Куплено"
+
+msgid "My listings"
+msgstr "Мои объявления"
+
+#, python-format
+msgid "Sold %(date)s"
+msgstr "Продано %(date)s"
+
+msgid "You haven’t posted anything yet"
+msgstr "Вы ещё ничего не разместили"
+
+msgid "Old textbooks, a lamp, a jacket you never wear? Someone on campus probably needs it."
+msgstr "Старые учебники, лампа, куртка, которую не носите? Кому-то в кампусе это точно пригодится."
+
+msgid "Sell your first item"
+msgstr "Продать первую вещь"
+
+msgid "Nothing bought yet"
+msgstr "Покупок пока нет"
+
+msgid "When a seller marks an item as sold to you, it shows up here."
+msgstr "Когда продавец отметит вещь как проданную вам, она появится здесь."
+
+msgid "Create your account"
+msgstr "Создайте аккаунт"
+
+msgid "Buy and sell with other students on campus."
+msgstr "Покупайте и продавайте вместе с другими студентами кампуса."
+
+#, python-format
+msgid "Sign up with your <strong>@%(email_domain)s</strong> address."
+msgstr "Зарегистрируйтесь с адресом <strong>@%(email_domain)s</strong>."
+
+msgid "We’ll email you a <strong>verification link</strong>. Open it to create your account, then log in."
+msgstr "Мы пришлём на почту <strong>ссылку для подтверждения</strong>. Откройте её, чтобы создать аккаунт, затем войдите."
+
+msgid "Already have an account?"
+msgstr "Уже есть аккаунт?"
+
+msgid "Removed from your wishlist."
+msgstr "Убрано из избранного."
+
+msgid "Removed the sold items from your wishlist."
+msgstr "Проданные вещи убраны из избранного."
+
+msgid "That’s your own listing, so it can’t go in your wishlist."
+msgstr "Это ваше объявление, его нельзя добавить в избранное."
+
+#, python-format
+msgid "We messaged %(seller)s that you’d like to buy “%(title)s”. Continue in Chat."
+msgstr "Мы написали %(seller)s, что вы хотите купить «%(title)s». Продолжите в чате."
+
+#, python-format
+msgid "We messaged %(seller)s that you’d like to buy %(count)s items. Continue in Chat."
+msgstr "Мы написали %(seller)s, что вы хотите купить вещи (%(count)s). Продолжите в чате."
+
+msgid "You already messaged the seller about this item."
+msgstr "Вы уже писали продавцу об этой вещи."
+
+#, python-format
+msgid "Sorry, “%(title)s” has already been sold."
+msgstr "Извините, «%(title)s» уже продано."
+
+#, python-format
+msgid "“%(title)s” was saved to your wishlist."
+msgstr "«%(title)s» сохранено в избранное."
+
+msgid "Write a message…"
+msgstr "Напишите сообщение…"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "free"
+msgstr "бесплатно"
+
+#, python-format
+msgid "Hi! I’m interested in “%(title)s” (%(price)s)."
+msgstr "Здравствуйте! Меня интересует «%(title)s» (%(price)s)."
+
+msgid "That’s your own listing."
+msgstr "Это ваше собственное объявление."
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "title"
+msgstr "название"
+
+msgid "description"
+msgstr "описание"
+
+msgid "category"
+msgstr "категория"
+
+msgid "condition"
+msgstr "состояние"
+
+msgid "price"
+msgstr "цена"
+
+msgid "campus"
+msgstr "кампус"
+
+msgid "Textbooks & study materials"
+msgstr "Учебники и материалы"
+
+msgid "Electronics"
+msgstr "Электроника"
+
+msgid "Dorm & furniture"
+msgstr "Общежитие и мебель"
+
+msgid "Clothing & accessories"
+msgstr "Одежда и аксессуары"
+
+msgid "Sports & outdoors"
+msgstr "Спорт и отдых"
+
+msgid "Other"
+msgstr "Другое"
+
+msgid "New"
+msgstr "Новое"
+
+msgid "Like new"
+msgstr "Как новое"
+
+msgid "Good"
+msgstr "Хорошее"
+
+msgid "Fair"
+msgstr "Удовлетворительное"
+
+msgid "Reserved"
+msgstr "Забронировано"
+
+msgid "Enter 0 to give the item away for free."
+msgstr "Укажите 0, чтобы отдать вещь бесплатно."
+
+msgid "Where buyers can pick the item up."
+msgstr "Где покупатели могут забрать вещь."
+
+msgid "Your listing is live!"
+msgstr "Объявление опубликовано!"
+
+msgid "Listing updated."
+msgstr "Объявление обновлено."
+
+msgid "Add your WhatsApp number before posting, so buyers can contact you."
+msgstr "Перед публикацией добавьте номер WhatsApp, чтобы покупатели могли связаться с вами."
+
+#, python-format
+msgid "“%(title)s” was deleted."
+msgstr "«%(title)s» удалено."
+
+#, python-format
+msgid "Marked as %(status)s."
+msgstr "Статус изменён: %(status)s."
+
+#, python-format
+msgid "The photo is too large. The maximum size is %(size)s MB."
+msgstr "Фото слишком большое. Максимальный размер: %(size)s МБ."
+
+msgid "Wrong username or password. If you just signed up, verify your email using the link we sent to your email first."
+msgstr "Неверное имя пользователя или пароль. Если вы только что зарегистрировались, сначала подтвердите email по ссылке из письма."
+
+msgid "Email"
+msgstr "Email"
+
+msgid "WhatsApp number"
+msgstr "Номер WhatsApp"
+
+msgid "Shown on your listings so buyers can contact you. Include the country code, e.g. +996 555 123 456."
+msgstr "Показывается в ваших объявлениях, чтобы покупатели могли связаться. С кодом страны, например +996 555 123 456."
+
+msgid "Profile photo"
+msgstr "Фото профиля"
+
+msgid "Only @{} addresses can register. We will send an activation link there."
+msgstr "Регистрация только с адресами @{}. Мы пришлём туда ссылку для активации."
+
+msgid "An account with this email already exists."
+msgstr "Аккаунт с этим email уже существует."
+
+#, python-format
+msgid "Please use an email address ending in @%(domain)s."
+msgstr "Используйте email, который заканчивается на @%(domain)s."
+
+msgid "Naryn"
+msgstr "Нарын"
+
+msgid "Khorog"
+msgstr "Хорог"
+
+msgid "Tekeli"
+msgstr "Текели"
+
+msgid "Enter a valid WhatsApp number with the country code, e.g. +996 555 123 456."
+msgstr "Введите правильный номер WhatsApp с кодом страны, например +996 555 123 456."
+
+msgid "Include the country code, e.g. +996 555 123 456."
+msgstr "С кодом страны, например +996 555 123 456."
+
+msgid "This verification link is invalid, has expired or has already been used. If you have not verified your email yet, please sign up again."
+msgstr "Эта ссылка для подтверждения недействительна, устарела или уже использована. Если вы ещё не подтвердили email, зарегистрируйтесь снова."
+
+msgid "Your email is verified and your account is ready. You can log in now."
+msgstr "Email подтверждён, аккаунт готов. Теперь можно войти."
+
+msgid "An account with this email already exists. Please log in."
+msgstr "Аккаунт с этим email уже существует. Пожалуйста, войдите."
+
+msgid "Your profile has been updated."
+msgstr "Профиль обновлён."
+
+#, python-format
+msgid "Sorry, the username “%(username)s” was taken while you were verifying. Please sign up again with another username."
+msgstr "Извините, имя «%(username)s» заняли, пока вы подтверждали email. Зарегистрируйтесь снова с другим именем."
+
+msgid "We could not send the verification email right now. Please try again in a few minutes."
+msgstr "Сейчас не удалось отправить письмо с подтверждением. Попробуйте через несколько минут."
+
+#, python-format
+msgid "Almost done, %(username)s! We sent a verification link to %(email)s. Open it to create your account, then log in."
+msgstr "Почти готово, %(username)s! Мы отправили ссылку для подтверждения на %(email)s. Откройте её, чтобы создать аккаунт, затем войдите."
+
+msgid "Email sending is not set up yet, so the link was printed in the server terminal instead. Add a Gmail app password to the .env file to send real emails."
+msgstr "Отправка писем ещё не настроена, поэтому ссылка выведена в терминал сервера. Добавьте пароль приложения Gmail в файл .env, чтобы отправлять настоящие письма."

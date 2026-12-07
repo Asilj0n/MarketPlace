@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}{% if object %}Edit listing{% else %}Sell an item{% endif %} · MarketPlace{% endblock %}
+{% load i18n %}
+{% block title %}{% if object %}{% translate "Edit listing" %}{% else %}{% translate "Sell an item" %}{% endif %} · MarketPlace{% endblock %}
 {% block body %}
 <div class="row justify-content-center">
     <div class="col-md-9 col-lg-7 col-xl-6">
@@ -8,9 +9,9 @@
                 <div class="d-flex align-items-center gap-3 mb-4">
                     <span class="form-card-icon"><i class="bi {% if object %}bi-pencil{% else %}bi-tag{% endif %}"></i></span>
                     <div>
-                        <h1 class="h4 mb-0">{% if object %}Edit listing{% else %}Sell or give away an item{% endif %}</h1>
+                        <h1 class="h4 mb-0">{% if object %}{% translate "Edit listing" %}{% else %}{% translate "Sell or give away an item" %}{% endif %}</h1>
                         <div class="small text-muted">
-                            {% if object %}Update the details buyers see.{% else %}Buyers will message you on WhatsApp. Set the price to 0 to give it away.{% endif %}
+                            {% if object %}{% translate "Update the details buyers see." %}{% else %}{% translate "Buyers will message you in the chat. Set the price to 0 to give it away." %}{% endif %}
                         </div>
                     </div>
                 </div>
@@ -18,8 +19,8 @@
                     {% csrf_token %}
                     {% include 'includes/form_fields.html' %}
                     <div class="d-flex gap-2 pt-2">
-                        <button type="submit" class="btn btn-warning px-4">{% if object %}Save changes{% else %}Post listing{% endif %}</button>
-                        <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'listings:index' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-warning px-4">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Post listing" %}{% endif %}</button>
+                        <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'listings:index' %}{% endif %}" class="btn btn-outline-secondary">{% translate "Cancel" %}</a>
                     </div>
                 </form>
             </div>

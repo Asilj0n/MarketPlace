@@ -43,8 +43,8 @@ class AccessTests(TestCase):
         self.assertContains(response, 'Calculus textbook')
         self.assertContains(response, 'Log in to contact the seller')
         self.assertContains(response, f"{reverse('login')}?next={listing.get_absolute_url()}")
-        # The seller's number stays hidden from visitors.
-        self.assertNotContains(response, 'wa.me')
+        # The seller's number stays hidden from visitors (the footer's site contact link is fine).
+        self.assertNotContains(response, 'wa.me/996555000111')
         self.assertNotContains(response, '996555000111')
 
     def test_posting_and_managing_require_login(self):
@@ -239,3 +239,21 @@ class CategoryTileTests(TestCase):
         response, tiles = self.tiles(free='1')
         self.assertTrue(tiles['Free stuff']['active'])
         self.assertEqual([l.title for l in response.context['listings']], ['Lamp'])
+
+
+class LanguageTests(TestCase):
+    def test_switching_to_russian_and_back(self):
+        make_listing(make_user('seller'))
+        response = self.client.post(reverse('set_language'), {'language': 'ru', 'next': '/'})
+        self.assertRedirects(response, '/', fetch_redirect_response=False)
+        page = self.client.get('/')
+        self.assertContains(page, 'Каталог')  # "Browse"
+        self.assertContains(page, 'Учебники и материалы')  # category name from the model
+        self.assertContains(page, '<html lang="ru"')
+        self.client.post(reverse('set_language'), {'language': 'en', 'next': '/'})
+        self.assertContains(self.client.get('/'), 'Browse')
+
+    def test_navbar_has_theme_and_language_buttons(self):
+        page = self.client.get('/')
+        self.assertContains(page, 'id="theme-toggle"')
+        self.assertContains(page, 'name="language" value="ru"')

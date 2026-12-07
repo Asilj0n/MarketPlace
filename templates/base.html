@@ -1,45 +1,73 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}MarketPlace{% endblock %}</title>
+    <script>
+        // Apply the saved theme before the page is drawn, so it never flashes white.
+        (function () {
+            var theme = localStorage.getItem('theme');
+            if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/dark.css' %}">
 </head>
-<body class="d-flex flex-column min-vh-100" id="top">
+<body class="d-flex flex-column min-vh-100" id="top"{% if user.is_authenticated %} data-wishlist-url="{% url 'cart:detail' %}" data-wishlist-label="{% translate 'Open wishlist' %}"{% endif %}>
 <nav class="navbar navbar-expand-md navbar-dark bg-dark">
     <div class="container">
         <a href="{% url 'listings:index' %}" class="navbar-brand fw-semibold">MarketPlace</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
             <div class="navbar-nav ms-auto align-items-md-center gap-md-2">
                 {% if user.is_authenticated %}
-                    <a href="{% url 'listings:index' %}" class="nav-link">Browse</a>
-                    <a href="{% url 'profile' %}" class="nav-link">My profile</a>
-                    <a href="{% url 'chat:inbox' %}" class="nav-link nav-cart" aria-label="Chat{% if chat_unread_count %}, {{ chat_unread_count }} unread{% endif %}">
-                        <i class="bi bi-chat-dots"></i><span class="ms-1">Chat</span>
+                    <a href="{% url 'listings:index' %}" class="nav-link">{% translate "Browse" %}</a>
+                    <a href="{% url 'profile' %}" class="nav-link">{% translate "My profile" %}</a>
+                    <a href="{% url 'chat:inbox' %}" class="nav-link nav-cart" aria-label="{% translate 'Chat' %}{% if chat_unread_count %}, {{ chat_unread_count }}{% endif %}">
+                        <i class="bi bi-chat-dots"></i><span class="ms-1">{% translate "Chat" %}</span>
                         {% if chat_unread_count %}<span class="badge rounded-pill text-bg-warning nav-cart-badge">{{ chat_unread_count }}</span>{% endif %}
                     </a>
-                    <a href="{% url 'cart:detail' %}" class="nav-link nav-cart" aria-label="Cart, {{ cart_count }} item{{ cart_count|pluralize }}">
-                        <i class="bi bi-cart3"></i><span class="d-md-none ms-1">Cart</span>
-                        {% if cart_count %}<span class="badge rounded-pill text-bg-warning nav-cart-badge">{{ cart_count }}</span>{% endif %}
+                    <a href="{% url 'cart:detail' %}" class="nav-link">
+                        <i class="bi bi-bookmark-heart"></i><span class="ms-1">{% translate "Wishlist" %}</span>
                     </a>
-                    <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm my-2 my-md-0">+ Sell an item</a>
+                    <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm my-2 my-md-0">+ {% translate "Sell an item" %}</a>
+                {% else %}
+                    <a href="{% url 'listings:index' %}" class="nav-link">{% translate "Browse" %}</a>
+                    <a href="{% url 'listings:create' %}" class="nav-link">{% translate "Sell an item" %}</a>
+                {% endif %}
+
+                {# Theme and language buttons #}
+                <div class="d-flex align-items-center gap-2 my-2 my-md-0">
+                    <button type="button" class="nav-tool theme-toggle" id="theme-toggle" title="{% translate 'Dark / light theme' %}" aria-label="{% translate 'Dark / light theme' %}">
+                        <i class="bi bi-moon-stars-fill"></i><i class="bi bi-sun-fill"></i>
+                    </button>
+                    <form action="{% url 'set_language' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <input type="hidden" name="language" value="{% if LANGUAGE_CODE == 'ru' %}en{% else %}ru{% endif %}">
+                        <button type="submit" class="nav-tool" title="{% if LANGUAGE_CODE == 'ru' %}Switch to English{% else %}Переключить на русский{% endif %}">
+                            <i class="bi bi-translate"></i>{% if LANGUAGE_CODE == 'ru' %}RU{% else %}EN{% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                {% if user.is_authenticated %}
                     <form method="post" action="{% url 'logout' %}" class="d-inline">
                         {% csrf_token %}
-                        <button type="submit" class="nav-link btn btn-link">Log out</button>
+                        <button type="submit" class="nav-link btn btn-link">{% translate "Log out" %}</button>
                     </form>
                 {% else %}
-                    <a href="{% url 'listings:index' %}" class="nav-link">Browse</a>
-                    <a href="{% url 'listings:create' %}" class="nav-link">Sell an item</a>
-                    <a href="{% url 'login' %}" class="nav-link">Log in</a>
-                    <a href="{% url 'register' %}" class="btn btn-warning btn-sm my-2 my-md-0">Sign up</a>
+                    <a href="{% url 'login' %}" class="nav-link">{% translate "Log in" %}</a>
+                    <a href="{% url 'register' %}" class="btn btn-warning btn-sm my-2 my-md-0">{% translate "Sign up" %}</a>
                 {% endif %}
             </div>
         </div>
@@ -50,7 +78,7 @@
     {% for message in messages %}
         <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
             {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% translate 'Close' %}"></button>
         </div>
     {% endfor %}
 
@@ -60,7 +88,14 @@
 {% include 'includes/footer.html' %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
-
+<script src="{% static 'js/wishlist.js' %}"></script>
+<script>
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+        var root = document.documentElement;
+        var theme = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-bs-theme', theme);
+        localStorage.setItem('theme', theme);
+    });
+</script>
 </body>
 </html>

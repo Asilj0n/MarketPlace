@@ -3,10 +3,12 @@ from collections import defaultdict
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext as _
 
 from chat.models import Conversation, send_purchase_request
 from listings.models import Listing
@@ -14,6 +16,18 @@ from listings.models import Listing
 from .models import CartItem
 
 SUGGESTION_COUNT = 4
+
+
+def wants_json(request):
+    """The bookmark icon on listing cards saves and removes without reloading the page."""
+    return request.headers.get('X-Requested-With') == 'fetch'
+
+
+def saved_reply(request, listing_pk, saved, message, ok=True):
+    if wants_json(request):
+        return JsonResponse({'saved': saved, 'message': str(message)}, status=200 if ok else 400)
+    (messages.success if ok else messages.error)(request, message)
+    return None
 
 
 def redirect_back(request, fallback):
@@ -89,28 +103,26 @@ def cart_detail(request):
 @login_required
 @require_POST
 def add_to_cart(request, pk):
-    """Save a listing to the cart. The seller isn't contacted until "I want to buy"."""
+    """Save a listing to the wishlist. The seller isn't contacted until "I want to buy"."""
     listing = get_object_or_404(Listing, pk=pk)
     if listing.seller == request.user:
-        messages.error(request, "That's your own listing, so it can't go in your cart.")
+        reply = saved_reply(request, pk, False, _('That’s your own listing, so it can’t go in your wishlist.'), ok=False)
     elif listing.status == Listing.Status.SOLD:
-        messages.error(request, f'Sorry, "{listing.title}" has already been sold.')
+        reply = saved_reply(request, pk, False, _('Sorry, “%(title)s” has already been sold.') % {'title': listing.title}, ok=False)
     else:
-        _, created = CartItem.objects.get_or_create(
+        CartItem.objects.get_or_create(
             user=request.user, listing=listing, defaults={'price_when_added': listing.price}
         )
-        if created:
-            messages.success(request, f'"{listing.title}" was saved to your cart.')
-    return redirect_back(request, listing)
+        reply = saved_reply(request, pk, True, _('“%(title)s” was saved to your wishlist.') % {'title': listing.title})
+    return reply or redirect_back(request, listing)
 
 
 @login_required
 @require_POST
 def remove_from_cart(request, pk):
-    deleted, _ = CartItem.objects.filter(user=request.user, listing_id=pk).delete()
-    if deleted:
-        messages.success(request, 'Removed from your cart.')
-    return redirect_back(request, 'cart:detail')
+    CartItem.objects.filter(user=request.user, listing_id=pk).delete()
+    reply = saved_reply(request, pk, False, _('Removed from your wishlist.'))
+    return reply or redirect_back(request, 'cart:detail')
 
 
 def send_request(request, items):
@@ -119,8 +131,11 @@ def send_request(request, items):
     send_purchase_request(request.user, listings)
     CartItem.objects.filter(pk__in=[item.pk for item in items]).update(requested_at=timezone.now())
     seller = listings[0].seller.username
-    what = f'"{listings[0].title}"' if len(listings) == 1 else f'{len(listings)} items'
-    messages.success(request, f"We messaged {seller} that you'd like to buy {what}. Continue in Chat.")
+    if len(listings) == 1:
+        text = _('We messaged %(seller)s that you’d like to buy “%(title)s”. Continue in Chat.') % {'seller': seller, 'title': listings[0].title}
+    else:
+        text = _('We messaged %(seller)s that you’d like to buy %(count)s items. Continue in Chat.') % {'seller': seller, 'count': len(listings)}
+    messages.success(request, text)
 
 
 @login_required
@@ -129,9 +144,9 @@ def request_item(request, pk):
     """The "I want to buy" button on a cart item (pk is the listing's id)."""
     item = get_object_or_404(CartItem.objects.select_related('listing__seller'), user=request.user, listing_id=pk)
     if item.requested_at:
-        messages.info(request, 'You already messaged the seller about this item.')
+        messages.info(request, _('You already messaged the seller about this item.'))
     elif item.is_sold:
-        messages.error(request, f'Sorry, "{item.listing.title}" has already been sold.')
+        messages.error(request, _('Sorry, “%(title)s” has already been sold.') % {'title': item.listing.title})
     else:
         send_request(request, [item])
     return redirect_back(request, 'cart:detail')
@@ -155,5 +170,5 @@ def request_bundle(request, seller_pk):
 @require_POST
 def clear_sold(request):
     CartItem.objects.filter(user=request.user, listing__status=Listing.Status.SOLD).delete()
-    messages.success(request, 'Removed the sold items from your cart.')
+    messages.success(request, _('Removed the sold items from your wishlist.'))
     return redirect('cart:detail')

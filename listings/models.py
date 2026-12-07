@@ -1,8 +1,11 @@
 from urllib.parse import quote
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from users.models import CAMPUS_CURRENCY, Campus
 
@@ -30,34 +33,34 @@ class ListingQuerySet(models.QuerySet):
 
 class Listing(models.Model):
     class Category(models.TextChoices):
-        TEXTBOOKS = 'textbooks', 'Textbooks & study materials'
-        ELECTRONICS = 'electronics', 'Electronics'
-        FURNITURE = 'furniture', 'Dorm & furniture'
-        CLOTHING = 'clothing', 'Clothing & accessories'
-        SPORTS = 'sports', 'Sports & outdoors'
-        OTHER = 'other', 'Other'
+        TEXTBOOKS = 'textbooks', _('Textbooks & study materials')
+        ELECTRONICS = 'electronics', _('Electronics')
+        FURNITURE = 'furniture', _('Dorm & furniture')
+        CLOTHING = 'clothing', _('Clothing & accessories')
+        SPORTS = 'sports', _('Sports & outdoors')
+        OTHER = 'other', _('Other')
 
     class Condition(models.TextChoices):
-        NEW = 'new', 'New'
-        LIKE_NEW = 'like_new', 'Like new'
-        GOOD = 'good', 'Good'
-        FAIR = 'fair', 'Fair'
+        NEW = 'new', _('New')
+        LIKE_NEW = 'like_new', _('Like new')
+        GOOD = 'good', _('Good')
+        FAIR = 'fair', _('Fair')
 
     class Status(models.TextChoices):
-        AVAILABLE = 'available', 'Available'
-        RESERVED = 'reserved', 'Reserved'
-        SOLD = 'sold', 'Sold'
+        AVAILABLE = 'available', _('Available')
+        RESERVED = 'reserved', _('Reserved')
+        SOLD = 'sold', _('Sold')
 
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='listings'
     )
-    title = models.CharField(max_length=100)
-    description = models.TextField()
-    category = models.CharField(max_length=20, choices=Category.choices)
-    condition = models.CharField(max_length=20, choices=Condition.choices, default=Condition.GOOD)
-    price = models.PositiveIntegerField(help_text='Enter 0 to give the item away for free.')
+    title = models.CharField(_('title'), max_length=100)
+    description = models.TextField(_('description'))
+    category = models.CharField(_('category'), max_length=20, choices=Category.choices)
+    condition = models.CharField(_('condition'), max_length=20, choices=Condition.choices, default=Condition.GOOD)
+    price = models.PositiveIntegerField(_('price'), help_text=_('Enter 0 to give the item away for free.'))
     campus = models.CharField(
-        max_length=20, choices=Campus.choices, help_text='Where buyers can pick the item up.'
+        _('campus'), max_length=20, choices=Campus.choices, help_text=_('Where buyers can pick the item up.')
     )
     image = models.ImageField(upload_to='listings', blank=True)
     status = models.CharField(
@@ -67,6 +70,13 @@ class Listing(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     # When it last went back on sale after being reserved or sold ("Available again" in carts).
     available_again_at = models.DateTimeField(null=True, blank=True)
+    # Filled in when the seller marks it sold; used for the statistics on profile pages.
+    # The buyer is never shown to anyone: it only counts the item in that student's "Bought" list.
+    sold_at = models.DateTimeField(null=True, blank=True)
+    sold_price = models.PositiveIntegerField(null=True, blank=True)
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='purchases'
+    )
 
     objects = ListingQuerySet.as_manager()
 
@@ -95,6 +105,29 @@ class Listing(models.Model):
             self.Status.RESERVED: 'warning',
             self.Status.SOLD: 'secondary',
         }[self.status]
+
+    def set_status(self, status, buyer=None):
+        """Change the status, keeping the sale details (date, price, buyer) in step. Saves."""
+        now = timezone.now()
+        if status == self.Status.AVAILABLE and self.status != status:
+            # Back on sale: students who saved it see "Available again" in their cart.
+            self.available_again_at = now
+        if status == self.Status.SOLD:
+            if self.status != status:
+                self.sold_at = now
+                self.sold_price = self.price  # the listed price is the final price
+            self.buyer = buyer
+        else:
+            self.sold_at = self.sold_price = self.buyer = None
+        self.status = status
+        self.save()
+
+    def possible_buyers(self):
+        """Students who pressed "I want to buy" for this item: the seller can say which one bought it."""
+        from chat.models import Message
+        ids = (Message.objects.filter(kind=Message.Kind.PURCHASE_REQUEST, listings=self)
+               .exclude(sender=self.seller_id).values('sender'))
+        return User.objects.filter(pk__in=ids).order_by('username')
 
     def whatsapp_url(self, request=None):
         """wa.me link to the seller, with a ready-made first message."""

@@ -1,94 +1,279 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}My profile · MarketPlace{% endblock %}
+{% load static i18n %}
+{% block title %}{% translate "My profile" %} · MarketPlace{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
 {% endblock %}
 {% block body %}
-<div class="row g-4">
-    <div class="col-lg-4">
-        <div class="card profile-card">
-            <div class="profile-cover"></div>
-            <div class="card-body text-center pt-0">
-                {% if user.profile.image %}
-                    <img src="{{ user.profile.image.url }}" class="profile-avatar" alt="">
-                {% else %}
-                    <span class="profile-avatar avatar-initial">{{ user.username|first }}</span>
-                {% endif %}
-                <h1 class="h4 mt-2 mb-0">{{ user.username }}</h1>
-                <div class="small text-muted text-break">{{ user.email }}</div>
+{% with profile=user.profile editing=form.errors %}
+
+{# ---------- Profile card: details, or the edit form after "Edit profile" ---------- #}
+<section class="card pf-card pf-hero">
+    <div class="pf-cover"></div>
+    <div class="pf-hero-body">
+        <div class="pf-identity">
+            {% if profile.image %}
+                <img src="{{ profile.image.url }}" class="pf-avatar" alt="">
+            {% else %}
+                <span class="pf-avatar avatar-initial">{{ user.username|first|upper }}</span>
+            {% endif %}
+            <div class="pf-name">
+                <h1 class="h3 mb-0">{{ user.username }}</h1>
+                <div class="text-muted small text-break">{{ user.email }}</div>
             </div>
-            <ul class="list-group list-group-flush profile-facts">
-                <li class="list-group-item">
-                    <i class="bi bi-geo-alt"></i>
-                    <span class="text-muted">Campus</span>
-                    <span class="ms-auto fw-medium">{{ user.profile.get_campus_display|default:"Not set" }}</span>
-                </li>
-                <li class="list-group-item">
-                    <i class="bi bi-whatsapp"></i>
-                    <span class="text-muted">WhatsApp</span>
-                    {% if user.profile.whatsapp_number %}
-                        <span class="ms-auto fw-medium">{{ user.profile.whatsapp_number }}</span>
-                    {% else %}
-                        <span class="ms-auto text-danger small">Not added yet</span>
-                    {% endif %}
-                </li>
-                <li class="list-group-item">
-                    <i class="bi bi-calendar3"></i>
-                    <span class="text-muted">Member since</span>
-                    <span class="ms-auto fw-medium">{{ user.date_joined|date:"M Y" }}</span>
-                </li>
-            </ul>
+            <button type="button" class="btn btn-outline-dark pf-edit-btn ms-sm-auto {% if editing %}d-none{% endif %}" data-pf-edit>
+                <i class="bi bi-pencil-square me-1"></i>{% translate "Edit profile" %}
+            </button>
         </div>
 
-        <div class="card profile-card mt-3" id="edit-profile">
-            <div class="card-body p-4">
-                <h2 class="h6 mb-3"><i class="bi bi-pencil-square me-1"></i> Edit profile</h2>
-                <form method="post" enctype="multipart/form-data" novalidate>
-                    {% csrf_token %}
-                    {% include 'includes/form_fields.html' %}
-                    <button type="submit" class="btn btn-dark w-100">Save profile</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-8">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="d-flex align-items-center gap-2">
-                <h2 class="h4 mb-0">My listings</h2>
-                <span class="badge rounded-pill text-bg-dark">{{ my_listings|length }} listing{{ my_listings|length|pluralize }}</span>
-            </div>
-            <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm"><i class="bi bi-plus-lg"></i> Sell an item</a>
+        <div class="pf-chips {% if editing %}d-none{% endif %}" data-pf-view>
+            <span class="pf-chip"><i class="bi bi-geo-alt"></i>{% if profile.campus %}{{ profile.get_campus_display }}{% else %}{% translate "Campus not set" %}{% endif %}</span>
+            {% if profile.whatsapp_number %}
+                <span class="pf-chip"><i class="bi bi-whatsapp"></i>{{ profile.whatsapp_number }}</span>
+            {% else %}
+                <span class="pf-chip is-missing"><i class="bi bi-whatsapp"></i>{% translate "WhatsApp not added" %}</span>
+            {% endif %}
+            <span class="pf-chip"><i class="bi bi-calendar3"></i>{% blocktranslate with date=user.date_joined|date:"M Y" %}Member since {{ date }}{% endblocktranslate %}</span>
         </div>
 
-        {% if my_listings %}
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
-                {% for listing in my_listings %}
-                    <div class="col">
-                        <div class="my-listing status-{{ listing.status }}">
-                            <span class="my-listing-status badge text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
-                            {% include 'listings/_listing_card.html' %}
-                            <div class="my-listing-actions">
-                                <a href="{% url 'listings:update' listing.pk %}"><i class="bi bi-pencil"></i> Edit</a>
-                                <span class="text-muted small">{{ listing.created_at|timesince }} ago</span>
-                            </div>
-                        </div>
+        <form method="post" enctype="multipart/form-data" novalidate class="pf-edit {% if not editing %}d-none{% endif %}" data-pf-form>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+            <div class="pf-edit-grid">
+                <div class="pf-photo-picker" data-pf-photo>
+                    <div class="pf-photo-preview">
+                        <img src="{% if profile.image %}{{ profile.image.url }}{% endif %}" alt="" {% if not profile.image %}hidden{% endif %}>
+                        <span class="avatar-initial" {% if profile.image %}hidden{% endif %}>{{ user.username|first|upper }}</span>
                     </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="card profile-card empty-listings text-center">
-                <div class="card-body py-5">
-                    <div class="empty-icon mb-3"><i class="bi bi-box-seam"></i></div>
-                    <h3 class="h5">You haven't posted anything yet</h3>
-                    <p class="text-muted mb-4">
-                        Old textbooks, a lamp, a jacket you never wear? Someone on campus probably needs it.
-                    </p>
-                    <a href="{% url 'listings:create' %}" class="btn btn-warning"><i class="bi bi-plus-lg"></i> Sell your first item</a>
+                    <label class="btn btn-sm btn-dark mt-2 mb-0">
+                        <i class="bi bi-camera me-1"></i>{% translate "Change photo" %}
+                        <input type="file" name="image" accept="image/*" class="d-none" id="{{ form.image.id_for_label }}">
+                    </label>
+                    {% if profile.image %}
+                        <label class="pf-remove form-check-label small">
+                            <input type="checkbox" name="remove_photo" class="form-check-input me-1">{% translate "Remove photo" %}
+                        </label>
+                    {% endif %}
+                    {% for error in form.image.errors %}<div class="field-error small"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="pf-fields">
+                    {% for field in form %}{% if field.name == 'campus' or field.name == 'whatsapp_number' %}
+                        <div class="form-field mb-3{% if field.errors %} has-error{% endif %}">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}<span class="required-mark" aria-hidden="true">*</span></label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>{% endfor %}
+                        </div>
+                    {% endif %}{% endfor %}
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% url 'profile' %}" class="btn btn-light" data-pf-cancel>{% translate "Cancel" %}</a>
+                        <button type="submit" class="btn btn-warning px-4"><i class="bi bi-check-lg me-1"></i>{% translate "Save changes" %}</button>
+                    </div>
                 </div>
             </div>
-        {% endif %}
+        </form>
     </div>
-</div>
+</section>
+
+{# ---------- Statistics ---------- #}
+<section class="mt-4">
+    <h2 class="h5 mb-3">{% translate "Your activity" %}</h2>
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">
+            <div class="pf-stat is-spent">
+                <span class="pf-stat-icon"><i class="bi bi-wallet2"></i></span>
+                <div class="pf-stat-label">{% translate "Money spent" %}</div>
+                {% for currency, total in stats.spent %}
+                    <div class="pf-stat-value">{{ total }} <small>{{ currency }}</small></div>
+                {% empty %}
+                    <div class="pf-stat-value">0</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pf-stat is-bought">
+                <span class="pf-stat-icon"><i class="bi bi-bag-check"></i></span>
+                <div class="pf-stat-label">{% translate "Items bought" %}</div>
+                <div class="pf-stat-value">{{ stats.bought_count }}</div>
+                {% if stats.free_received %}<div class="pf-stat-note">{% blocktranslate with count=stats.free_received %}incl. {{ count }} free{% endblocktranslate %}</div>{% endif %}
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pf-stat is-earned">
+                <span class="pf-stat-icon"><i class="bi bi-cash-stack"></i></span>
+                <div class="pf-stat-label">{% translate "Money earned" %}</div>
+                {% for currency, total in stats.earned %}
+                    <div class="pf-stat-value">{{ total }} <small>{{ currency }}</small></div>
+                {% empty %}
+                    <div class="pf-stat-value">0</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pf-stat is-sold">
+                <span class="pf-stat-icon"><i class="bi bi-tags"></i></span>
+                <div class="pf-stat-label">{% translate "Items sold" %}</div>
+                <div class="pf-stat-value">{{ stats.sold_count }}</div>
+                {% if stats.free_given %}<div class="pf-stat-note">{% blocktranslate with count=stats.free_given %}incl. {{ count }} given away{% endblocktranslate %}</div>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-0">
+        <div class="col-lg-8">
+            <div class="card pf-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="h6 mb-0">{% translate "Last 6 months" %}</h3>
+                            <div class="small text-muted">{% translate "Money spent and earned each month" %}</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="pf-legend"><span class="pf-dot is-spent"></span>{% translate "Spent" %}</span>
+                            <span class="pf-legend"><span class="pf-dot is-earned"></span>{% translate "Earned" %}</span>
+                            {% if stats.charts|length > 1 %}
+                                <div class="btn-group btn-group-sm" role="group" aria-label="{% translate "Currency" %}">
+                                    {% for chart in stats.charts %}
+                                        <button type="button" class="btn btn-outline-dark {% if forloop.first %}active{% endif %}" data-pf-currency="{{ chart.currency }}">{{ chart.currency }}</button>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% for chart in stats.charts %}
+                        <div class="pf-chart" data-pf-chart="{{ chart.currency }}" {% if not forloop.first %}hidden{% endif %}>
+                            {% for month in chart.months %}
+                                <div class="pf-chart-col">
+                                    <div class="pf-bars">
+                                        <span class="pf-bar is-spent" style="--h: {{ month.spent_pct }}%" title="{% translate "Spent" %} · {{ month.label }}: {{ month.spent }} {{ chart.currency }}"><span class="pf-bar-tip">{{ month.spent }}</span></span>
+                                        <span class="pf-bar is-earned" style="--h: {{ month.earned_pct }}%" title="{% translate "Earned" %} · {{ month.label }}: {{ month.earned }} {{ chart.currency }}"><span class="pf-bar-tip">{{ month.earned }}</span></span>
+                                    </div>
+                                    <div class="pf-chart-label">{{ month.label }}</div>
+                                </div>
+                            {% endfor %}
+                            {% if not chart.has_data %}<div class="pf-chart-empty">{% blocktranslate with currency=chart.currency %}No sales or purchases in {{ currency }} in the last 6 months{% endblocktranslate %}</div>{% endif %}
+                        </div>
+                    {% empty %}
+                        <div class="pf-chart is-empty">
+                            {% for i in "123456" %}<div class="pf-chart-col"><div class="pf-bars"></div><div class="pf-chart-label">&nbsp;</div></div>{% endfor %}
+                            <div class="pf-chart-empty">
+                                <i class="bi bi-bar-chart-line fs-3 d-block mb-1"></i>
+                                {% translate "Your chart fills up when you buy or sell something." %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card pf-card h-100">
+                <div class="card-body p-4">
+                    <h3 class="h6 mb-3">{% translate "Balance" %}</h3>
+                    {% for currency, amount, positive in stats.net %}
+                        <div class="pf-net {% if positive %}is-up{% else %}is-down{% endif %}">
+                            <i class="bi {% if positive %}bi-arrow-up-right{% else %}bi-arrow-down-right{% endif %}"></i>
+                            <span>{% if positive %}+{% else %}−{% endif %}{{ amount }} <small>{{ currency }}</small></span>
+                        </div>
+                    {% empty %}
+                        <div class="pf-net"><i class="bi bi-dash"></i><span>0</span></div>
+                    {% endfor %}
+                    <div class="small text-muted mb-3">{% translate "Money earned minus money spent" %}</div>
+                    <ul class="pf-facts">
+                        <li><i class="bi bi-shop"></i>{% translate "On sale now" %}<strong>{{ active_count }}</strong></li>
+                        <li><i class="bi bi-bag-check"></i>{% translate "Bought" %}<strong>{{ stats.bought_count }}</strong></li>
+                        <li><i class="bi bi-tags"></i>{% translate "Sold" %}<strong>{{ stats.sold_count }}</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ---------- Items: selling and bought ---------- #}
+<section class="mt-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav pf-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if tab == 'selling' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-selling" type="button" role="tab">
+                    <i class="bi bi-shop me-1"></i>{% translate "My listings" %} <span class="pf-tab-count">{{ my_listings|length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if tab == 'bought' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-bought" type="button" role="tab">
+                    <i class="bi bi-bag-check me-1"></i>{% translate "Bought" %} <span class="pf-tab-count">{{ stats.bought_count }}</span>
+                </button>
+            </li>
+        </ul>
+        <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm"><i class="bi bi-plus-lg"></i> {% translate "Sell an item" %}</a>
+    </div>
+
+    <div class="tab-content">
+        <div class="tab-pane fade {% if tab == 'selling' %}show active{% endif %}" id="tab-selling" role="tabpanel">
+            {% if my_listings %}
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+                    {% for listing in my_listings %}
+                        <div class="col">
+                            <div class="my-listing status-{{ listing.status }}">
+                                <span class="my-listing-status badge text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
+                                {% include 'listings/_listing_card.html' %}
+                                <div class="my-listing-actions">
+                                    <a href="{% url 'listings:update' listing.pk %}"><i class="bi bi-pencil"></i> {% translate "Edit" %}</a>
+                                    <span class="text-muted small">{% if listing.sold_at %}{% blocktranslate with date=listing.sold_at|date:"M j" %}Sold {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with time=listing.created_at|timesince %}{{ time }} ago{% endblocktranslate %}{% endif %}</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card pf-card pf-empty">
+                    <div class="pf-empty-icon"><i class="bi bi-box-seam"></i></div>
+                    <h3 class="h5">{% translate "You haven’t posted anything yet" %}</h3>
+                    <p class="text-muted mb-4">{% translate "Old textbooks, a lamp, a jacket you never wear? Someone on campus probably needs it." %}</p>
+                    <a href="{% url 'listings:create' %}" class="btn btn-warning"><i class="bi bi-plus-lg"></i> {% translate "Sell your first item" %}</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="tab-pane fade {% if tab == 'bought' %}show active{% endif %}" id="tab-bought" role="tabpanel">
+            {% if stats.bought %}
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+                    {% for listing in stats.bought %}
+                        <div class="col">
+                            <a href="{{ listing.get_absolute_url }}" class="card pf-bought h-100">
+                                <span class="listing-frame">
+                                    {% if listing.image %}
+                                        <img src="{{ listing.image.url }}" class="listing-photo" alt="{{ listing.title }}" loading="lazy">
+                                    {% else %}
+                                        <span class="listing-photo-placeholder" aria-hidden="true">&#128230;</span>
+                                    {% endif %}
+                                    <span class="pf-bought-tag"><i class="bi bi-bag-check-fill me-1"></i>{% translate "Bought" %}</span>
+                                </span>
+                                <span class="card-body">
+                                    <span class="pf-bought-title">{{ listing.title }}</span>
+                                    <span class="pf-bought-price {% if not listing.sold_price %}text-success{% endif %}">
+                                        {% if listing.sold_price %}{{ listing.sold_price }} {{ listing.currency }}{% else %}{% translate "Free" %}{% endif %}
+                                    </span>
+                                    <span class="small text-muted d-block">{{ listing.get_category_display }} · {% if listing.sold_at %}{{ listing.sold_at|date:"M j, Y" }}{% endif %}</span>
+                                </span>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card pf-card pf-empty">
+                    <div class="pf-empty-icon"><i class="bi bi-bag"></i></div>
+                    <h3 class="h5">{% translate "Nothing bought yet" %}</h3>
+                    <p class="text-muted mb-4">{% translate "When a seller marks an item as sold to you, it shows up here." %}</p>
+                    <a href="{% url 'listings:index' %}" class="btn btn-dark">{% translate "Browse listings" %}</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endwith %}
+
+<script src="{% static 'js/profile.js' %}"></script>
 {% endblock %}

@@ -7,6 +7,8 @@ from django.contrib.auth.forms import (
 )
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
+from django.utils.translation import gettext_lazy as _
+from django.utils.text import format_lazy
 
 from mysite.forms import BootstrapFormMixin, validate_image_size
 
@@ -15,16 +17,15 @@ from .models import Campus, PendingRegistration, Profile, normalize_phone_number
 
 class RegisterForm(BootstrapFormMixin, UserCreationForm):
     email = forms.EmailField(
-        label='Email',
-        help_text=f'Only @{settings.ALLOWED_EMAIL_DOMAIN} addresses can register. '
-                  'We will send an activation link there.',
+        label=_('Email'),
+        help_text=format_lazy(_('Only @{} addresses can register. We will send an activation link there.'), settings.ALLOWED_EMAIL_DOMAIN),
     )
-    campus = forms.ChoiceField(choices=Campus.choices)
+    campus = forms.ChoiceField(label=_('Campus'), choices=Campus.choices)
     whatsapp_number = forms.CharField(
-        label='WhatsApp number',
+        label=_('WhatsApp number'),
         max_length=25,
-        help_text='Shown on your listings so buyers can contact you. '
-                  'Include the country code, e.g. +996 555 123 456.',
+        help_text=_('Shown on your listings so buyers can contact you. '
+                    'Include the country code, e.g. +996 555 123 456.'),
     )
 
     field_order = ['username', 'email', 'campus', 'whatsapp_number', 'password1', 'password2']
@@ -38,10 +39,10 @@ class RegisterForm(BootstrapFormMixin, UserCreationForm):
         domain = settings.ALLOWED_EMAIL_DOMAIN.lower()
         if not email.endswith('@' + domain):
             raise forms.ValidationError(
-                f'Please use an email address ending in @{domain}.'
+                _('Please use an email address ending in @%(domain)s.') % {'domain': domain}
             )
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError('An account with this email already exists.')
+            raise forms.ValidationError(_('An account with this email already exists.'))
         return email
 
     def clean_whatsapp_number(self):
@@ -70,13 +71,13 @@ class RegisterForm(BootstrapFormMixin, UserCreationForm):
 class LoginForm(BootstrapFormMixin, AuthenticationForm):
     error_messages = {
         **AuthenticationForm.error_messages,
-        'invalid_login': 'Wrong username or password. If you just signed up, '
-                         'verify your email using the link we sent to your email first.',
+        'invalid_login': _('Wrong username or password. If you just signed up, '
+                           'verify your email using the link we sent to your email first.'),
     }
 
 
 class StyledPasswordResetForm(BootstrapFormMixin, PasswordResetForm):
-    email = forms.EmailField(label='Email', max_length=254)
+    email = forms.EmailField(label=_('Email'), max_length=254)
 
 
 class StyledSetPasswordForm(BootstrapFormMixin, SetPasswordForm):
@@ -84,10 +85,13 @@ class StyledSetPasswordForm(BootstrapFormMixin, SetPasswordForm):
 
 
 class ProfileForm(BootstrapFormMixin, forms.ModelForm):
+    remove_photo = forms.BooleanField(required=False, label=_('Remove photo'))
+
     class Meta:
         model = Profile
         fields = ['campus', 'whatsapp_number', 'image']
-        labels = {'whatsapp_number': 'WhatsApp number', 'image': 'Profile photo'}
+        labels = {'campus': _('Campus'), 'whatsapp_number': _('WhatsApp number'), 'image': _('Profile photo')}
+        widgets = {'image': forms.FileInput(attrs={'accept': 'image/*'})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -99,3 +103,12 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
 
     def clean_image(self):
         return validate_image_size(self.cleaned_data.get('image'))
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        # A newly chosen photo wins over "Remove photo".
+        if self.cleaned_data.get('remove_photo') and 'image' not in self.files:
+            profile.image = ''
+        if commit:
+            profile.save()
+        return profile
