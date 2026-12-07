@@ -1,16 +1,18 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from django.utils import timezone
+
 from users.models import Campus
 
 from .forms import ListingForm
-from .models import Listing
+from .models import CATEGORY_LOOK, FREE_LOOK, Listing
 
 
 class ListingListView(ListView):
@@ -21,7 +23,7 @@ class ListingListView(ListView):
 
     def get_queryset(self):
         params = self.request.GET
-        listings = Listing.objects.select_related('seller')
+        listings = Listing.objects.select_related('seller').with_reviewing_count()
 
         query = params.get('q', '').strip()
         if query:
@@ -41,6 +43,9 @@ class ListingListView(ListView):
         querystring = self.request.GET.copy()
         querystring.pop('page', None)
         context.update({
+            'category_tiles': self.category_tiles(),
+            'current_category': Listing.Category(self.request.GET['category']).label
+            if self.request.GET.get('category') in Listing.Category.values else '',
             'categories': Listing.Category.choices,
             'campuses': Campus.choices,
             'filters': self.request.GET,
@@ -50,6 +55,39 @@ class ListingListView(ListView):
         return context
 
 
+    def category_tiles(self):
+        """The coloured category tiles: each one filters by its category (or turns the filter off
+        if it's already on), keeping the search words and campus."""
+        params = self.request.GET
+        on_sale = Listing.objects.filter(status=Listing.Status.AVAILABLE)
+        counts = dict(on_sale.values_list('category').annotate(n=Count('id')).order_by())
+        keep = params.copy()
+        for key in ['page', 'category', 'free']:
+            keep.pop(key, None)
+
+        def link(**extra):
+            query = keep.copy()
+            query.update(extra)
+            return '?' + query.urlencode() if query else '?'
+
+        tiles = []
+        for value, label in Listing.Category.choices:
+            emoji, colour = CATEGORY_LOOK[value]
+            active = params.get('category') == value
+            tiles.append({
+                'label': label, 'emoji': emoji, 'colour': colour, 'count': counts.get(value, 0),
+                'active': active, 'url': link() if active else link(category=value),
+            })
+        emoji, colour = FREE_LOOK
+        active = bool(params.get('free'))
+        tiles.append({
+            'label': 'Free stuff', 'emoji': emoji, 'colour': colour,
+            'count': on_sale.filter(price=0).count(),
+            'active': active, 'url': link() if active else link(free='1'),
+        })
+        return tiles
+
+
 class ListingDetailView(DetailView):
     """Anyone can view a listing; only logged-in users see the seller's WhatsApp contact."""
     model = Listing
@@ -57,7 +95,7 @@ class ListingDetailView(DetailView):
     context_object_name = 'listing'
 
     def get_queryset(self):
-        return Listing.objects.select_related('seller__profile')
+        return Listing.objects.select_related('seller__profile').with_reviewing_count()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -125,7 +163,12 @@ def update_status(request, pk):
     listing = get_object_or_404(Listing, pk=pk, seller=request.user)
     status = request.POST.get('status')
     if status in Listing.Status.values:
+        fields = ['status', 'updated_at']
+        if status == Listing.Status.AVAILABLE and listing.status != status:
+            # Back on sale: students who saved it see "Available again" in their cart.
+            listing.available_again_at = timezone.now()
+            fields.append('available_again_at')
         listing.status = status
-        listing.save(update_fields=['status', 'updated_at'])
+        listing.save(update_fields=fields)
         messages.success(request, f'Marked as {listing.get_status_display().lower()}.')
     return redirect(listing)

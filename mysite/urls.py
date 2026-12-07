@@ -11,6 +11,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('listings.urls')),
     path('cart/', include('cart.urls')),
+    path('chat/', include('chat.urls')),
     path('register/', user_views.register, name='register'),
     path('activate/<str:token>/', user_views.activate, name='activate'),
     path('login/', auth_views.LoginView.as_view(

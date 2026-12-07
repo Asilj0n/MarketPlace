@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if active %}Chat with {{ other.username }}{% else %}Chats{% endif %} · MarketPlace{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+{% block body %}
+<div class="card chat-layout {% if active %}has-active{% endif %}">
+    {# Left: the list of chats. On phones it is hidden while a chat is open. #}
+    <aside class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <h1 class="h5 mb-0">Chats</h1>
+        </div>
+        {% if conversations %}
+            <ul class="list-unstyled mb-0 chat-list">
+                {% for conversation in conversations %}
+                    {% with person=conversation.other %}
+                    <li>
+                        <a href="{{ conversation.get_absolute_url }}" class="chat-list-item {% if conversation.pk == active.pk %}is-active{% endif %} {% if conversation.unread_count %}is-unread{% endif %}">
+                            {% if person.profile.image %}
+                                <img src="{{ person.profile.image.url }}" class="chat-avatar" alt="">
+                            {% else %}
+                                <span class="chat-avatar avatar-initial">{{ person.username|first|upper }}</span>
+                            {% endif %}
+                            <span class="chat-list-text">
+                                <span class="chat-list-top">
+                                    <span class="chat-list-name">{{ person.username }}</span>
+                                    {% if conversation.last_body %}<span class="chat-list-time">{{ conversation.updated_at|date:"M j" }}</span>{% endif %}
+                                </span>
+                                <span class="chat-list-preview">
+                                    {% if not conversation.last_body %}
+                                        <em>No messages yet</em>
+                                    {% else %}
+                                        {% if conversation.last_sender_id == user.pk %}You: {% endif %}
+                                        {% if conversation.last_kind == 'purchase_request' %}<i class="bi bi-bag-heart-fill text-warning"></i> Purchase request{% else %}{{ conversation.last_body|truncatechars:60 }}{% endif %}
+                                    {% endif %}
+                                </span>
+                            </span>
+                            {% if conversation.unread_count %}
+                                <span class="badge rounded-pill text-bg-warning chat-unread">{{ conversation.unread_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    {% endwith %}
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="chat-sidebar-empty">
+                <i class="bi bi-chat-dots fs-2 d-block mb-2"></i>
+                No chats yet. Press "I want to buy" in your cart or "Message seller" on a listing to start one.
+            </div>
+        {% endif %}
+    </aside>
+
+    {# Right: the open chat. #}
+    <section class="chat-main">
+        {% if active %}
+            <header class="chat-header">
+                <a href="{% url 'chat:inbox' %}" class="chat-back d-md-none" aria-label="Back to chats"><i class="bi bi-arrow-left"></i></a>
+                {% if other.profile.image %}
+                    <img src="{{ other.profile.image.url }}" class="chat-avatar" alt="">
+                {% else %}
+                    <span class="chat-avatar avatar-initial">{{ other.username|first|upper }}</span>
+                {% endif %}
+                <div>
+                    <div class="fw-semibold">{{ other.username }}</div>
+                    {% if other.profile.campus %}<div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ other.profile.get_campus_display }} campus</div>{% endif %}
+                </div>
+            </header>
+
+            <div class="chat-messages" id="chat-messages"
+                 data-poll-url="{% url 'chat:new_messages' active.pk %}"
+                 data-last-id="{{ last_id }}">
+                {% for message in chat_messages %}
+                    {% ifchanged message.created_at.date %}
+                        <div class="chat-day"><span>{{ message.created_at|date:"l, j F" }}</span></div>
+                    {% endifchanged %}
+                    {% include 'chat/_message.html' %}
+                {% empty %}
+                    <div class="chat-start-hint" id="chat-start-hint">
+                        <i class="bi bi-chat-heart fs-1 d-block mb-2"></i>
+                        Say hello to {{ other.username }}. Agree on the price, a place on campus and how you'll pay.
+                    </div>
+                {% endfor %}
+            </div>
+
+            <form method="post" action="{{ active.get_absolute_url }}" class="chat-composer" id="chat-form">
+                {% csrf_token %}
+                {{ form.body }}
+                <button type="submit" class="btn btn-warning chat-send" aria-label="Send"><i class="bi bi-send-fill"></i></button>
+            </form>
+            <div class="chat-safety small text-muted">
+                <i class="bi bi-shield-check"></i> Meet in a public place on campus and check the item before you pay.
+            </div>
+        {% else %}
+            <div class="chat-placeholder">
+                <span class="chat-placeholder-icon"><i class="bi bi-chat-square-text"></i></span>
+                <h2 class="h5">Your chats with buyers and sellers</h2>
+                <p class="text-muted mb-0">Pick a chat on the left. When you press "I want to buy" in your cart, we message the seller for you.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% if active %}<script src="{% static 'js/chat.js' %}"></script>{% endif %}
+{% endblock %}

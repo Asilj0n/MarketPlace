@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'users.apps.UsersConfig',
     'listings.apps.ListingsConfig',
     'cart.apps.CartConfig',
+    'chat.apps.ChatConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -85,6 +86,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'cart.context_processors.cart_count',
+                'chat.context_processors.chat_unread',
+                'mysite.context_processors.site_footer',
             ],
         },
     },
@@ -195,3 +198,12 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (
     f'MarketPlace <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'MarketPlace <noreply@localhost>'
 )
+
+
+# Contact icons shown in the footer of every page. Leave a value empty ('') to hide its icon.
+SITE_CONTACT = {
+    'email': 'mamajonovasiljon7@gmail.com',
+    'phone': '+992 98 865 2006',  # used for the WhatsApp button
+    'telegram': 'asilj0n',  # username without the @
+    'github': 'https://github.com/Asilj0n',
+}

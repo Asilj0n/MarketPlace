@@ -1,0 +1,8 @@
+{% if listing.is_free %}
+    <span class="wish-price-now text-success">Free</span>
+{% else %}
+    <span class="wish-price-now {% if item.price_drop %}text-success{% endif %}">{{ listing.price }} <small>{{ listing.currency }}</small></span>
+{% endif %}
+{% if item.price_drop %}
+    <span class="wish-price-was">{{ item.price_when_added }} {{ listing.currency }}</span>
+{% endif %}

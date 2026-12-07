@@ -7,6 +7,27 @@ from django.urls import reverse
 from users.models import CAMPUS_CURRENCY, Campus
 
 
+# How each category looks on the Browse page's tiles: (emoji, pastel background).
+CATEGORY_LOOK = {
+    'textbooks': ('📚', '#e6f2ff'),    # books
+    'electronics': ('💻', '#fdecea'),  # laptop
+    'furniture': ('🛋️', '#e7f6ec'),  # couch
+    'clothing': ('👕', '#efeafb'),     # t-shirt
+    'sports': ('⚽', '#fff6dc'),           # football
+    'other': ('📦', '#eef1f5'),        # package
+}
+FREE_LOOK = ('🎁', '#fde7f3')         # gift
+
+
+class ListingQuerySet(models.QuerySet):
+    def with_reviewing_count(self):
+        """Adds reviewing_count: how many students have the listing in their cart right now."""
+        # Querysets with Count() ignore Meta.ordering, so order them again.
+        return self.annotate(
+            reviewing_count=models.Count('cart_items', distinct=True)
+        ).order_by(*self.query.order_by or Listing._meta.ordering)
+
+
 class Listing(models.Model):
     class Category(models.TextChoices):
         TEXTBOOKS = 'textbooks', 'Textbooks & study materials'
@@ -44,6 +65,10 @@ class Listing(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # When it last went back on sale after being reserved or sold ("Available again" in carts).
+    available_again_at = models.DateTimeField(null=True, blank=True)
+
+    objects = ListingQuerySet.as_manager()
 
     class Meta:
         ordering = ['-created_at']
