@@ -16,7 +16,7 @@ TINY_GIF = (
 
 
 def make_user(username, whatsapp='+996555000111', campus='naryn'):
-    user = User.objects.create_user(username, f'{username}@ucentralasia.org', 'pw')
+    user = User.objects.create_user(username, f'{username}@gmail.com', 'pw')
     user.profile.whatsapp_number = whatsapp
     user.profile.campus = campus
     user.profile.save()
@@ -36,11 +36,36 @@ def make_listing(seller, **overrides):
 
 
 class AccessTests(TestCase):
-    def test_pages_require_login(self):
+    def test_visitors_can_browse_and_view_listings(self):
         listing = make_listing(make_user('seller'))
-        for url in [reverse('listings:index'), listing.get_absolute_url(), reverse('listings:create')]:
+        self.assertContains(self.client.get(reverse('listings:index')), 'Calculus textbook')
+        response = self.client.get(listing.get_absolute_url())
+        self.assertContains(response, 'Calculus textbook')
+        self.assertContains(response, 'Log in to contact the seller')
+        self.assertContains(response, f"{reverse('login')}?next={listing.get_absolute_url()}")
+        # The seller's number stays hidden from visitors.
+        self.assertNotContains(response, 'wa.me')
+        self.assertNotContains(response, '996555000111')
+
+    def test_posting_and_managing_require_login(self):
+        listing = make_listing(make_user('seller'))
+        for url in [reverse('listings:create'), reverse('listings:update', args=[listing.pk]),
+                    reverse('listings:delete', args=[listing.pk]), reverse('profile')]:
             response = self.client.get(url)
             self.assertRedirects(response, f"{reverse('login')}?next={url}")
+        response = self.client.post(reverse('listings:update_status', args=[listing.pk]), {'status': 'sold'})
+        self.assertEqual(response.status_code, 302)
+        listing.refresh_from_db()
+        self.assertEqual(listing.status, 'available')
+
+    def test_login_returns_to_the_listing(self):
+        listing = make_listing(make_user('seller'))
+        make_user('buyer')
+        response = self.client.post(
+            f"{reverse('login')}?next={listing.get_absolute_url()}", {'username': 'buyer', 'password': 'pw'}
+        )
+        self.assertRedirects(response, listing.get_absolute_url())
+        self.assertContains(self.client.get(listing.get_absolute_url()), 'wa.me/996555000111')
 
 
 class BrowseTests(TestCase):

@@ -47,6 +47,13 @@
                         <i class="bi bi-bag-check fs-5"></i>
                         <div>This item has been sold.</div>
                     </div>
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-whatsapp btn-lg w-100">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Log in to contact the seller
+                    </a>
+                    <p class="small text-muted mt-2 mb-3">
+                        New to MarketPlace? <a href="{% url 'register' %}">Create a free account</a> to message sellers and post your own items.
+                    </p>
                 {% elif whatsapp_url %}
                     {% if listing.status == 'reserved' %}
                         <div class="alert alert-warning d-flex gap-2 small mb-3">
@@ -62,6 +69,24 @@
                     </p>
                 {% else %}
                     <div class="alert alert-light border small mb-3">The seller hasn't added a WhatsApp number yet.</div>
+                {% endif %}
+
+                {% if user.is_authenticated and not is_owner %}
+                    {% if listing.pk in cart_listing_ids %}
+                        <form method="post" action="{% url 'cart:remove' listing.pk %}" class="cart-action mb-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <span class="small text-success fw-semibold"><i class="bi bi-cart-check me-1"></i>In your cart</span>
+                            <a href="{% url 'cart:detail' %}" class="small ms-2">View cart</a>
+                            <button type="submit" class="btn btn-link btn-sm text-danger ms-auto p-0">Remove</button>
+                        </form>
+                    {% elif listing.status == 'available' %}
+                        <form method="post" action="{% url 'cart:add' listing.pk %}" class="mb-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="btn btn-outline-dark w-100"><i class="bi bi-cart-plus me-2"></i>Add to cart</button>
+                        </form>
+                    {% endif %}
                 {% endif %}
 
                 <dl class="detail-facts mb-0">

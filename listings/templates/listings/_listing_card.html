@@ -2,10 +2,15 @@
     One listing card. Used on the browse page AND on the profile page
     (users/profile.html), so keep the "card" and "badge" classes:
     the profile page's CSS (static/css/profile.css) relies on them.
+    cart_listing_ids comes from the cart app (cart/context_processors.py).
 {% endcomment %}
-<article class="card h-100 listing-card {% if listing.status == 'sold' %}is-sold{% endif %}">
+<article class="card h-100 listing-card {% if listing.status == 'sold' %}is-sold{% endif %} {% if listing.pk in cart_listing_ids %}is-in-cart{% endif %}">
     {# Photo. tabindex="-1": keyboard users skip it and land on the title link instead (same page, no need to visit it twice) #}
     <a href="{{ listing.get_absolute_url }}" class="mp-card-photo" tabindex="-1" aria-hidden="true">
+        {# Top-left tag; the Free flag sits top-right, so they never overlap #}
+        {% if listing.pk in cart_listing_ids %}
+            <span class="in-cart-tag"><i class="bi bi-cart-check-fill me-1"></i>In your cart</span>
+        {% endif %}
         {% if listing.image %}
             <img src="{{ listing.image.url }}" class="listing-photo" alt="" loading="lazy">
         {% else %}

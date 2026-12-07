@@ -1,0 +1,301 @@
+MARKETPLACE KNOWLEDGE BASE
+For the MarketPlace help chatbot. Audience: students using the website.
+Answer only from this file. If a question is not covered here, say you don't know
+instead of guessing.
+
+======================================================================
+1. ABOUT MARKETPLACE
+======================================================================
+
+What is MarketPlace?
+MarketPlace is a website where University of Central Asia (UCA) students sell or
+give away things to other students: textbooks, electronics, dorm furniture,
+clothes, sports gear and more.
+
+How does a deal happen?
+1. A seller posts a listing with a photo, price and campus.
+2. A buyer finds it and taps "Message seller on WhatsApp".
+3. They agree on a time, meet on campus, and the buyer pays the seller in person.
+
+Can I pay online?
+No. MarketPlace has no online payment. All payment happens in person when you
+meet the seller.
+
+Which campuses are on MarketPlace, and in which currency are prices shown?
+- Naryn: KGS (Kyrgyz som)
+- Khorog: TJS (Tajik somoni)
+- Tekeli: KZT (Kazakh tenge)
+A listing's price is shown in the currency of the campus it is listed on.
+
+Does it cost anything to use MarketPlace?
+No. Creating an account and posting listings are free.
+
+======================================================================
+2. ACCOUNTS AND SIGN-UP
+======================================================================
+
+Do I need an account?
+You can browse listings and open listing pages without an account.
+You need an account to:
+- see a seller's WhatsApp number and contact them,
+- post, edit or delete your own listings,
+- see your profile.
+
+How do I sign up?
+1. Click "Sign up" in the top menu.
+2. Fill in: username, email, campus, WhatsApp number, password, and the
+   password again.
+3. Submit the form. We send a verification link to your email.
+4. Open the email and click the link.
+5. On the page that opens, press "Verify and create my account".
+6. Your account is now created. Log in with your username and password.
+
+Your account is NOT created until you press "Verify and create my account".
+Just opening the link is not enough.
+
+Which email addresses can sign up?
+Only Gmail addresses (ending in @gmail.com). Other addresses, including
+university addresses, are not accepted.
+Each email address can only have one account.
+
+How long does the verification link work?
+48 hours. After that it expires and you need to sign up again.
+
+I didn't get the verification email. What should I do?
+- Check your Spam and Promotions folders.
+- Make sure you typed your Gmail address correctly.
+- Wait a few minutes and check again.
+- If it still hasn't arrived, sign up again with the same email. Signing up
+  again replaces your earlier unfinished sign-up and sends a new link.
+
+The verification link says it is invalid or expired. Why?
+The link has expired (older than 48 hours), has already been used, or was
+replaced because you signed up again (only the newest link works). If you
+haven't finished verifying, sign up again to get a new link. If you already
+verified, just log in.
+
+It says "An account with this email already exists."
+That email is already registered. Log in instead. If you forgot the password,
+use "Forgot your password?" on the login page.
+
+It says my username was taken while I was verifying.
+Someone else created an account with that username before you pressed the
+verify button. Sign up again with a different username.
+
+What are the rules for the username?
+Up to 150 characters. Letters, numbers and the symbols @ . + - _ only (no spaces).
+Each username can only be used once.
+
+What are the rules for the password?
+- At least 8 characters.
+- Not too similar to your username or email.
+- Not a very common password (like "password123").
+- Not only numbers.
+
+What WhatsApp number format should I use?
+Include the country code, for example +996 555 123 456. Spaces, dashes,
+dots and brackets are fine; they are removed automatically. The number must
+have 9 to 15 digits. Buyers will see this number, so use the number you
+actually use on WhatsApp.
+
+======================================================================
+3. LOGGING IN AND PASSWORDS
+======================================================================
+
+How do I log in?
+Click "Log in" in the top menu and enter your USERNAME (not your email) and
+password.
+
+It says "Wrong username or password."
+- Check that you entered your username, not your email.
+- Passwords are case-sensitive; check Caps Lock.
+- If you just signed up, you must finish email verification first. Until then
+  your account doesn't exist yet.
+- If you forgot your password, reset it (see below).
+
+I forgot my password. How do I reset it?
+1. On the login page, click "Forgot your password?".
+2. Enter the email you signed up with and click "Send reset link".
+3. Open the email and click the link.
+4. Choose a new password and log in with it.
+The reset link works for 2 hours and only once. If it expired, request a new one.
+For privacy, the site shows the same message whether or not the email has an
+account, so if no email arrives, check that you used the email you signed up with.
+
+I forgot my username.
+There is no "forgot username" page. Use "Forgot your password?" on the login
+page: the reset email starts with "Hi <your username>", so it tells you your
+username. You don't have to change your password if you only needed the
+username. After logging in, your username is also shown on your profile page.
+
+How do I log out?
+Click "Log out" in the top menu.
+
+======================================================================
+4. YOUR PROFILE
+======================================================================
+
+Where is my profile?
+Log in and click "My profile" in the top menu.
+
+What can I change on my profile?
+- Campus
+- WhatsApp number (required)
+- Profile photo (optional)
+Click "Save profile" after making changes.
+
+Can I change my username or email?
+No, not from the website. Contact the site administrator if you need this.
+
+Can I change my password while logged in?
+There is no "change password" page. Log out and use "Forgot your password?" on
+the login page to set a new one.
+
+Can I delete my account?
+Not from the website. Contact the site administrator. Deleting an account also
+deletes all of that person's listings.
+
+What is the size limit for photos?
+5 MB per photo, for both profile photos and listing photos.
+
+======================================================================
+5. BUYING: BROWSING, SEARCHING AND CONTACTING SELLERS
+======================================================================
+
+How do I find items?
+Open the home page ("Browse" in the menu). You can:
+- Search: type a word and click "Search". It looks in listing titles and
+  descriptions.
+- Category: pick one category.
+- Campus: show items from one campus only.
+- "Free only": show only items being given away for free.
+- "Show sold": include items that are already sold (hidden by default).
+The newest listings are shown first, 12 per page. Use "Previous" and "Next" at
+the bottom to move between pages. Your filters are kept when you change pages.
+
+What categories are there?
+- Textbooks & study materials
+- Electronics
+- Dorm & furniture
+- Clothing & accessories
+- Sports & outdoors
+- Other
+
+What does the item condition mean?
+Sellers choose one of: New, Like new, Good, Fair.
+
+What do the status labels mean?
+- Available: the item is for sale.
+- Reserved: someone has agreed to take it, but the deal isn't finished. You can
+  still message the seller in case the deal falls through.
+- Sold: the item is gone. Sold items are hidden from browse unless you tick
+  "Show sold", and you can't contact the seller about them.
+
+An item shows "Free". What does that mean?
+The seller is giving it away for free (price 0).
+
+How do I contact a seller?
+1. Log in.
+2. Open the listing.
+3. Click "Message seller on WhatsApp".
+WhatsApp opens with a ready-made message that names the item and includes a
+link to the listing. You can edit it before sending. The seller's number is
+also shown under the button.
+
+Why can't I see the seller's WhatsApp number?
+- You are not logged in. Click "Log in to contact the seller".
+- The item is marked Sold.
+- The seller hasn't added a WhatsApp number yet.
+
+Can I message the seller inside MarketPlace?
+No. MarketPlace has no built-in chat. All contact is through WhatsApp.
+
+How do I pay?
+In person, when you meet the seller on campus. Agree on the price, time and
+place with the seller on WhatsApp.
+
+Can I negotiate the price?
+MarketPlace doesn't handle prices or offers. You can discuss the price with the
+seller on WhatsApp.
+
+Can I reserve an item?
+Only the seller can mark an item as Reserved. Message the seller and ask.
+
+======================================================================
+6. SELLING: POSTING AND MANAGING LISTINGS
+======================================================================
+
+How do I post an item?
+1. Log in.
+2. Click "+ Sell an item" in the top menu.
+3. Fill in the form:
+   - Title (up to 100 characters)
+   - Description
+   - Category
+   - Condition (New, Like new, Good, Fair)
+   - Price (whole number; enter 0 to give it away for free)
+   - Campus (where buyers can pick the item up; your profile campus is filled
+     in for you)
+   - Photo (optional, one photo, up to 5 MB)
+4. Submit. Your listing is live straight away.
+
+Why was I sent to my profile when I clicked "Sell an item"?
+You need a WhatsApp number on your profile before you can post, so buyers can
+contact you. Add it on your profile page, save, then click "+ Sell an item" again.
+
+What currency do I set the price in?
+Enter just the number. The currency is set by the campus you choose:
+Naryn = KGS, Khorog = TJS, Tekeli = KZT.
+
+Can I add more than one photo?
+No. Each listing has one photo.
+
+Does my listing need approval?
+No. It appears immediately after you post it.
+
+How do I mark my item as Reserved or Sold?
+1. Open your listing (from "My profile" > "My listings", or from browse).
+2. In the "Manage your listing" box, choose Available, Reserved or Sold.
+3. Click "Update status".
+You can change the status back at any time, for example from Reserved to
+Available if the buyer changes their mind.
+
+How do I edit my listing?
+Open your listing and click "Edit" in the "Manage your listing" box. Change what
+you need and save.
+
+How do I delete my listing?
+Open your listing, click "Delete", then confirm. Deleting cannot be undone.
+Tip: if the item was sold, you can mark it Sold instead of deleting it.
+
+Where can I see all my listings?
+On "My profile", under "My listings". It shows all of them, including sold ones.
+
+Can someone else edit or delete my listing?
+No. Only the seller who posted a listing can edit it, delete it or change its
+status.
+
+How long does a listing stay up?
+Until you delete it. Listings don't expire. Mark it Sold when the item is gone.
+
+======================================================================
+7. WHAT MARKETPLACE DOES NOT DO
+======================================================================
+
+The chatbot should not suggest these features; they don't exist:
+- No online payment, checkout, shopping cart or delivery.
+- No built-in chat or messaging (contact is only through WhatsApp).
+- No ratings, reviews or seller scores.
+- No "report listing" button.
+- No favourites, saved searches or notifications.
+- No sign-up with non-Gmail addresses.
+- No changing username or email, and no deleting your account, from the website.
+- No more than one photo per listing.
+
+======================================================================
+8. CONTACTING THE ADMINISTRATOR
+======================================================================
+
+For problems this file doesn't cover (changing your username or email,
+deleting your account, a listing that breaks the rules, or a bug), tell the
+student to contact the MarketPlace site administrator.

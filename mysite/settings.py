@@ -16,6 +16,22 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def load_env_file(path):
+    """Read KEY=value lines from a .env file into os.environ (real environment variables win)."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding='utf-8-sig').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+# Private settings such as the Gmail app password live in .env, which git ignores.
+load_env_file(BASE_DIR / '.env')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
@@ -25,7 +41,10 @@ SECRET_KEY = 'django-insecure-3#dgq8^kjlu(=hnxw+&(+6*)9_yk4u*q+by%58r!8_)1#3%n$$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Add your computer's IP address in .env to let teammates on the same Wi-Fi open the site.
+ALLOWED_HOSTS = ['localhost', '127.0.0.1'] + [
+    host.strip() for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host.strip()
+]
 
 
 # Application definition
@@ -33,6 +52,7 @@ ALLOWED_HOSTS = []
 INSTALLED_APPS = [
     'users.apps.UsersConfig',
     'listings.apps.ListingsConfig',
+    'cart.apps.CartConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -64,6 +84,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'cart.context_processors.cart_count',
             ],
         },
     },
@@ -119,6 +140,11 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    # Adds ?v=... to CSS/JS links so browsers never keep using an old copy (see mysite/storage.py).
+    'staticfiles': {'BACKEND': 'mysite.storage.VersionedStaticFilesStorage'},
+}
 
 # Uploaded files (profile photos, listing photos)
 MEDIA_ROOT = BASE_DIR / 'pictures'
@@ -131,7 +157,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'listings:index'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = 'listings:index'
 
 # Map Django's "error" message level to Bootstrap's "danger" alert class
 from django.contrib.messages import constants as message_constants  # noqa: E402
@@ -141,19 +167,31 @@ MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 # --- Campus marketplace ---
 
 # Only people with an email address on this domain can register.
-ALLOWED_EMAIL_DOMAIN = 'ucentralasia.org'
+ALLOWED_EMAIL_DOMAIN = 'gmail.com'
+
+# How long the email verification link stays valid. The account is only created once it is used.
+ACCOUNT_ACTIVATION_HOURS = 48
+
+# How long a "forgot password" link stays valid, in seconds.
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
 
 # Largest photo a user can upload, in megabytes.
 MAX_UPLOAD_SIZE_MB = 5
 
-# Email (used to send account activation links).
-# In development emails are printed to the terminal running `runserver`.
-# For real emails, set EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-# and the EMAIL_HOST / EMAIL_PORT / EMAIL_HOST_USER / EMAIL_HOST_PASSWORD variables.
-EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
-EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+# Email (verification and password reset links). See .env.example for the Gmail setup.
+# Once EMAIL_HOST_USER and EMAIL_HOST_PASSWORD are set (e.g. in .env), real emails are sent
+# through that account; until then they are printed in the terminal.
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND') or (
+    'django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_TIMEOUT = 15
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'MarketPlace <noreply@ucentralasia.org>')
+# Defaults to the account emails are sent from (Gmail requires the sender to be that account).
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (
+    f'MarketPlace <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'MarketPlace <noreply@localhost>'
+)

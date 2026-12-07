@@ -29,14 +29,25 @@
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
-            {% if user.is_authenticated %}
-                {# Page links, next to the logo #}
-                <div class="navbar-nav ms-md-4">
-                    <a href="{% url 'listings:index' %}" class="nav-link {% if current == 'listings:index' %}active{% endif %}">Browse</a>
+            {# Page links, next to the logo. Browsing is public, so everyone sees Browse #}
+            <div class="navbar-nav ms-md-4">
+                <a href="{% url 'listings:index' %}" class="nav-link {% if current == 'listings:index' %}active{% endif %}">Browse</a>
+                {% if user.is_authenticated %}
                     <a href="{% url 'profile' %}" class="nav-link {% if current == 'profile' %}active{% endif %}">My profile</a>
-                </div>
-                {# Actions, pushed to the right by ms-auto #}
-                <div class="navbar-nav ms-auto align-items-md-center gap-md-3">
+                {% else %}
+                    {# Visitors can see this link too; the page asks them to log in first #}
+                    <a href="{% url 'listings:create' %}" class="nav-link">List an item</a>
+                {% endif %}
+            </div>
+
+            {# Actions, pushed to the right by ms-auto #}
+            <div class="navbar-nav ms-auto align-items-md-center gap-md-3">
+                {% if user.is_authenticated %}
+                    {# Cart: an icon on wide screens, icon + the word "Cart" in the phone menu (d-md-none). cart_count comes from cart/context_processors.py #}
+                    <a href="{% url 'cart:detail' %}" class="nav-link mp-nav-action nav-cart {% if current == 'cart:detail' %}active{% endif %}" aria-label="Cart, {{ cart_count }} item{{ cart_count|pluralize }}">
+                        <i class="bi bi-cart3"></i><span class="d-md-none ms-1">Cart</span>
+                        {% if cart_count %}<span class="badge rounded-pill nav-cart-badge">{{ cart_count }}</span>{% endif %}
+                    </a>
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
                         <button type="submit" class="nav-link mp-nav-action">Log out</button>
@@ -44,13 +55,11 @@
                     <a href="{% url 'listings:create' %}" class="btn btn-mp-primary my-2 my-md-0">
                         <i class="bi bi-plus-lg"></i> List an item
                     </a>
-                </div>
-            {% else %}
-                <div class="navbar-nav ms-auto align-items-md-center gap-md-3">
+                {% else %}
                     <a href="{% url 'login' %}" class="nav-link mp-nav-action {% if current == 'login' %}active{% endif %}">Log in</a>
                     <a href="{% url 'register' %}" class="btn btn-mp-primary my-2 my-md-0">Sign up</a>
-                </div>
-            {% endif %}
+                {% endif %}
+            </div>
         </div>
     </div>
 </nav>
@@ -75,5 +84,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+
 </body>
 </html>

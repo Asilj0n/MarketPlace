@@ -13,8 +13,8 @@ from .forms import ListingForm
 from .models import Listing
 
 
-class ListingListView(LoginRequiredMixin, ListView):
-    """Browse listings, with search and filters taken from the query string."""
+class ListingListView(ListView):
+    """Browse listings (open to everyone), with search and filters taken from the query string."""
     template_name = 'listings/listing_list.html'
     context_object_name = 'listings'
     paginate_by = 12
@@ -50,7 +50,8 @@ class ListingListView(LoginRequiredMixin, ListView):
         return context
 
 
-class ListingDetailView(LoginRequiredMixin, DetailView):
+class ListingDetailView(DetailView):
+    """Anyone can view a listing; only logged-in users see the seller's WhatsApp contact."""
     model = Listing
     template_name = 'listings/listing_detail.html'
     context_object_name = 'listing'
@@ -61,9 +62,11 @@ class ListingDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         listing = self.object
+        logged_in = self.request.user.is_authenticated
         context.update({
             'is_owner': listing.seller == self.request.user,
-            'whatsapp_url': listing.whatsapp_url(self.request),
+            # The seller's phone number is never sent to visitors who aren't logged in.
+            'whatsapp_url': listing.whatsapp_url(self.request) if logged_in else None,
             'statuses': Listing.Status.choices,
         })
         return context
