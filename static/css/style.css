@@ -660,31 +660,47 @@ body {
     }
 }
 
-/* ---------- Footer ---------- */
+/* ==========================================================
+   Footer: dark green in both themes.
+   On a dark background we use white with transparency
+   (rgba(255,255,255,.7) = 70% white) instead of greys,
+   so the text always blends with the green behind it.
+   ========================================================== */
 .site-footer {
-    background: #16181c;
-    color: #adb5bd;
+    background: var(--mp-green-900);
+    color: rgba(255, 255, 255, .7);
     font-size: .925rem;
-    border-top: 3px solid #ffc107;
 }
-.site-footer a { color: #ced4da; text-decoration: none; transition: color .15s ease; }
-.site-footer a:hover { color: #ffc107; }
+.site-footer a { color: rgba(255, 255, 255, .85); text-decoration: none; transition: color .15s ease; }
+.site-footer a:hover { color: #fff; }
 
 .footer-main { padding-top: 2.75rem; padding-bottom: 2.25rem; }
-.footer-brand { font-size: 1.6rem; font-weight: 700; color: #fff !important; letter-spacing: -.02em; }
-.footer-brand span { color: #ffc107; }
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff !important;
+    letter-spacing: -.02em;
+}
+/* The navbar logo is green on light; here it's pale on dark green */
+.footer-brand .mp-logo {
+    background-color: var(--mp-green-100);
+    color: var(--mp-green-900);
+}
 .footer-about { margin: .75rem 0 1.25rem; max-width: 22rem; line-height: 1.6; }
 
 .footer-social { display: flex; gap: .5rem; flex-wrap: wrap; }
 .footer-social a {
     width: 2.4rem; height: 2.4rem;
     display: grid; place-items: center;
-    border-radius: .6rem;
-    background: #2a2e35;
+    border-radius: var(--mp-radius-sm);
+    background: rgba(255, 255, 255, .08);
     font-size: 1.1rem;
     transition: background .15s ease, color .15s ease, transform .15s ease;
 }
-.footer-social a:hover { background: #ffc107; color: #16181c; transform: translateY(-2px); }
+.footer-social a:hover { background: var(--mp-green-100); color: var(--mp-green-900); transform: translateY(-2px); }
 
 .footer-heading {
     color: #fff;
@@ -696,33 +712,39 @@ body {
 }
 .footer-links { list-style: none; padding: 0; margin: 0; }
 .footer-links li + li { margin-top: .5rem; }
-.footer-emoji { display: inline-block; width: 1.6rem; }
+/* flex: a long name that wraps stays lined up next to its emoji, not under it */
+.footer-links a { display: inline-flex; }
+.footer-emoji { flex-shrink: 0; width: 1.6rem; }
 
 .footer-campuses { display: flex; flex-wrap: wrap; gap: .4rem; }
 .footer-chip {
     display: inline-flex; align-items: center; gap: .3rem;
     padding: .25rem .7rem;
-    border: 1px solid #343a40;
-    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: var(--mp-radius-pill);
     font-size: .825rem;
 }
-.footer-chip:hover { border-color: #ffc107; }
+.footer-chip:hover { border-color: rgba(255, 255, 255, .6); }
 
 .footer-help {
     margin: 1.25rem 0 0;
     max-width: 20rem;
     padding: .75rem .9rem;
-    border-left: 3px solid #ffc107;
-    background: #1f2227;
-    border-radius: 0 .5rem .5rem 0;
+    border-left: 3px solid var(--mp-green-100);
+    background: rgba(255, 255, 255, .06);
+    border-radius: 0 var(--mp-radius-sm) var(--mp-radius-sm) 0;
     font-size: .825rem;
 }
 
 .footer-bottom {
-    border-top: 1px solid #2a2e35;
+    border-top: 1px solid rgba(255, 255, 255, .12);
     padding: 1rem 0;
     font-size: .825rem;
-    color: #868e96;
+    color: rgba(255, 255, 255, .55);
+}
+.footer-tagline {
+    color: rgba(255, 255, 255, .85);
+    font-weight: 600;
 }
 .footer-top { display: inline-flex; align-items: center; }
 .footer-top i { font-size: 1.3rem; }
