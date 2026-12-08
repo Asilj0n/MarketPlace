@@ -16,6 +16,8 @@
        (dark green text would be unreadable on a dark page). */
     --mp-accent: var(--mp-green-700);
     --mp-accent-hover: var(--mp-green-900);
+    --mp-heading: var(--mp-green-900);   /* section titles; light text in dark mode */
+    --mp-soft: var(--mp-green-100);      /* pale green boxes; deep green in dark mode */
 
     /* Page, surfaces and text */
     --mp-bg: #f7f8f3;          /* off-white page background */
@@ -497,66 +499,147 @@ body {
     color: #ffc107;
 }
 
-/* ---------- Browse: search bar and category tiles ---------- */
-.search-panel {
-    padding: 1rem;
-    border-radius: .9rem;
-    background-color: #e9ecef;
+/* ==========================================================
+   Homepage hero (big dark-green block). Dark green in both themes.
+   ========================================================== */
+.mp-hero {
+    background-color: var(--mp-green-900);
+    color: #fff;
+    border-radius: var(--mp-radius-lg);
+    /* clamp(min, preferred, max): padding grows with the screen
+       width (5vw = 5% of it) but never below 2rem or above 3.5rem */
+    padding: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 1.5rem;
 }
-.search-bar {
-    display: flex;
-    gap: .75rem;
+
+/* Small capital label above a heading ("THE CAMPUS. SHARED.") */
+.mp-eyebrow {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: .75rem;
 }
-.search-category,
-.search-input {
-    position: relative;
+
+.mp-hero-title {
+    font-weight: 800;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;   /* big text looks better slightly tighter */
+    margin-bottom: 1rem;
+}
+.mp-hero-lead {
+    color: rgba(255, 255, 255, .75);
+    font-size: 1.05rem;
+    margin-bottom: 1.75rem;
+}
+.mp-hero-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mp-hero-link:hover {
+    color: var(--mp-green-100);
+    text-decoration: underline;
+}
+
+/* The card on the right side of the hero */
+.mp-hero-card {
+    background-color: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: var(--mp-radius-md);
+    padding: 1.5rem;
+}
+.mp-hero-card-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: .75rem;
+}
+.mp-hero-card-text {
+    color: rgba(255, 255, 255, .75);
+    font-size: .9rem;
+}
+
+/* ==========================================================
+   Search bar
+   ========================================================== */
+.mp-search {
+    max-width: 720px;
+    margin: 0 auto 2.5rem;   /* auto left/right = centred */
+}
+.mp-search-box {
     display: flex;
     align-items: center;
+    gap: .85rem;
+    background-color: var(--mp-surface);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    padding: .6rem .6rem .6rem 1.1rem;
+    box-shadow: var(--mp-shadow);
+}
+/* :focus-within = "something inside me has focus". When you click
+   into the input, the whole box gets a green ring. */
+.mp-search-box:focus-within {
+    border-color: var(--mp-accent);
+    box-shadow: 0 0 0 .25rem rgba(47, 110, 82, .15);
+}
+.mp-search-icon {
+    color: var(--mp-muted);
+    font-size: 1.1rem;
+}
+.mp-search-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
     margin: 0;
 }
-.search-category > .bi,
-.search-input > .bi {
-    position: absolute;
-    left: 1rem;
-    color: #6c757d;
-    font-size: 1.1rem;
-    pointer-events: none;
-}
-.search-category {
-    flex: 0 0 260px;
-}
-.search-category .form-select {
-    height: 52px;
-    padding-left: 2.8rem;
+/* The input itself has no border; the box around it looks like the field */
+.mp-search-input {
+    width: 100%;
     border: 0;
-    border-radius: .65rem;
-    font-weight: 600;
-    cursor: pointer;
+    outline: none;
+    padding: 0;
+    background: transparent;
+    color: var(--mp-text);
+    font-size: .9rem;
 }
-.search-input {
-    flex: 1;
+.mp-search-input::placeholder {
+    color: var(--mp-muted);
 }
-.search-input .form-control {
-    height: 52px;
-    padding-left: 2.8rem;
-    border: 0;
-    border-radius: .65rem;
-}
-.search-button {
-    height: 52px;
-    padding: 0 2.25rem;
-    border-radius: .65rem;
-    font-weight: 700;
-}
-.search-extras {
+
+/* Row of small filters under the search box */
+.mp-filters {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: wrap;           /* go to the next line on small screens */
     align-items: center;
-    gap: .75rem 1.25rem;
-    margin-top: .75rem;
+    justify-content: center;
+    gap: .5rem 1rem;           /* .5rem between rows, 1rem between items */
+    margin-top: .85rem;
+    font-size: .875rem;
 }
-.search-extras .form-select {
+.mp-filters .form-select {
     width: auto;
+}
+.mp-filters .form-check-input:checked {
+    background-color: var(--mp-green-700);
+    border-color: var(--mp-green-700);
+}
+
+/* ==========================================================
+   Category tiles (Asiljon's): one row of pastel tiles,
+   each with its own colour (--tile-bg, set in the HTML).
+   ========================================================== */
+.mp-categories {
+    margin-bottom: 2rem;
+}
+/* Heading above homepage sections ("Browse by category") */
+.mp-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--mp-heading);
+    margin-bottom: .85rem;
 }
 
 .category-tiles {
@@ -571,19 +654,19 @@ body {
     padding: .85rem .9rem;
     overflow: hidden;
     border: 2px solid transparent;
-    border-radius: 1rem;
+    border-radius: var(--mp-radius-md);
     background-color: var(--tile-bg);
-    color: #212529;
+    color: var(--mp-text);
     text-decoration: none;
     transition: transform .15s ease, box-shadow .15s ease;
 }
 .category-tile:hover {
-    color: #212529;
+    color: var(--mp-text);
     transform: translateY(-3px);
-    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+    box-shadow: var(--mp-shadow);
 }
 .category-tile.is-active {
-    border-color: #212529;
+    border-color: var(--mp-green-700);
 }
 .category-tile-label {
     display: block;
@@ -593,7 +676,7 @@ body {
 .category-tile-count {
     display: block;
     margin-top: .15rem;
-    color: #6c757d;
+    color: var(--mp-muted);
     font-size: .75rem;
 }
 .category-tile-emoji {
@@ -608,6 +691,7 @@ body {
 .category-tile:hover .category-tile-emoji {
     transform: scale(1.12) rotate(-6deg);
 }
+/* Small "x" on the active tile: click it again to remove the filter */
 .category-tile-x {
     position: absolute;
     top: .5rem;
@@ -618,7 +702,7 @@ body {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background-color: #212529;
+    background-color: var(--mp-green-700);
     color: #fff;
     font-size: 1rem;
 }
@@ -628,26 +712,21 @@ body {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
-/* Phones: search box on its own row; tiles scroll sideways */
+/* Phones: the tiles become one row you swipe sideways */
 @media (max-width: 767.98px) {
-    .search-bar {
-        flex-wrap: wrap;
-    }
-    .search-category {
-        flex: 1 1 100%;
-        order: 2;
-    }
-    .search-input {
-        flex: 1 1 0;
-    }
-    .search-button {
-        padding: 0 1.25rem;
-    }
     .category-tiles {
         display: flex;
         overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        padding-bottom: .25rem;
+        scroll-snap-type: x mandatory;   /* swiping stops neatly at a tile */
+        scrollbar-width: none;           /* hide the grey scrollbar (Firefox) */
+        /* Let the row run to the screen edges, so the next tile
+           peeks in and people can see there's more to swipe. */
+        margin-inline: calc(var(--bs-gutter-x, 1.5rem) * -.5);
+        padding-inline: calc(var(--bs-gutter-x, 1.5rem) * .5);
+        scroll-padding-inline: calc(var(--bs-gutter-x, 1.5rem) * .5);
+    }
+    .category-tiles::-webkit-scrollbar {
+        display: none;                   /* hide the scrollbar (Chrome, Safari, Edge) */
     }
     .category-tile {
         flex: 0 0 128px;
@@ -658,6 +737,85 @@ body {
     .category-tile-emoji {
         font-size: 2.4rem;
     }
+}
+
+/* ==========================================================
+   Listings section: heading, empty state, pagination
+   ========================================================== */
+.mp-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    scroll-margin-top: 1rem;   /* small gap when "Explore listings" jumps here */
+}
+.mp-section-sub {
+    font-size: .875rem;
+    color: var(--mp-muted);
+    margin: 0;
+}
+/* The search word next to the heading: Electronics · "lamp" */
+.mp-section-query {
+    color: var(--mp-muted);
+    font-weight: 400;
+}
+
+.mp-empty {
+    max-width: 420px;
+    margin: 1rem auto 0;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--mp-muted);
+}
+.mp-empty h3 {
+    color: var(--mp-text);
+    font-weight: 700;
+}
+.mp-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background-color: var(--mp-soft);
+    color: var(--mp-accent);
+    font-size: 1.5rem;
+}
+
+.mp-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+.mp-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem 1rem;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-pill);
+    background-color: var(--mp-surface);
+    color: var(--mp-heading);
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mp-page-btn:hover {
+    border-color: var(--mp-accent);
+    color: var(--mp-accent);
+}
+.mp-page-btn.disabled {
+    opacity: .45;
+    pointer-events: none;      /* not clickable */
+}
+.mp-page-info {
+    font-size: .875rem;
+    color: var(--mp-muted);
 }
 
 /* ==========================================================

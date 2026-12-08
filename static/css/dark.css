@@ -14,6 +14,8 @@
     --mp-muted: #9aa8a0;
     --mp-accent: #7cc9a1;        /* lighter green: readable on dark */
     --mp-accent-hover: #a6dcbf;
+    --mp-heading: var(--mp-text);
+    --mp-soft: #1d3328;
     --bs-body-bg: var(--mp-surface);
     --bs-border-color: var(--mp-border);
     --bs-link-color-rgb: 124, 201, 161;        /* = #7cc9a1 */
@@ -62,13 +64,11 @@
 [data-bs-theme="dark"] .chat-placeholder-icon { background-color: rgba(255, 193, 7, .15); color: #ffc107; }
 [data-bs-theme="dark"] .danger-icon { background-color: rgba(220, 53, 69, .18); }
 
-/* Browse: search panel and category tiles (pastel tiles are dimmed) */
-[data-bs-theme="dark"] .search-panel { background-color: var(--mp-surface); border: 1px solid var(--mp-border); }
-[data-bs-theme="dark"] .category-tile { color: var(--mp-text); background-color: color-mix(in srgb, var(--tile-bg, #eef1f5) 30%, #1e2a3a 20%, var(--mp-surface)); }
-[data-bs-theme="dark"] .category-tile-count { color: var(--mp-muted); }
+/* Browse: category tiles. The pastel colours would glow on a dark page,
+   so color-mix() blends 30% of the tile's colour into the dark surface. */
+[data-bs-theme="dark"] .category-tile { background-color: color-mix(in srgb, var(--tile-bg, #eef1f5) 30%, var(--mp-surface)); }
 [data-bs-theme="dark"] .category-tile:hover { color: #fff; }
-[data-bs-theme="dark"] .category-tile.is-active { border-color: #ffc107; }
-[data-bs-theme="dark"] .category-tile-x { background-color: #ffc107; color: #16181c; }
+[data-bs-theme="dark"] .category-tile.is-active { border-color: var(--mp-accent); }
 
 /* Chat */
 [data-bs-theme="dark"] .chat-sidebar,
