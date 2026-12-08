@@ -43,19 +43,18 @@
 /* Listing cards */
 [data-bs-theme="dark"] .listing-card,
 [data-bs-theme="dark"] .pf-bought { border-color: var(--mp-border); }
-[data-bs-theme="dark"] .listing-frame { background: linear-gradient(135deg, var(--mp-surface-2), var(--mp-surface-3)); }
-[data-bs-theme="dark"] .listing-photo,
-[data-bs-theme="dark"] .listing-photo-placeholder,
+/* (Card photos and their frame use --mp-soft, which is already dark here.) */
 [data-bs-theme="dark"] .listing-detail-photo,
 [data-bs-theme="dark"] .detail-photo-wrap,
 [data-bs-theme="dark"] .delete-thumb-placeholder,
 [data-bs-theme="dark"] .photo-preview { background-color: var(--mp-surface-2); }
 [data-bs-theme="dark"] .listing-frame .listing-photo-placeholder { background: transparent; }
-[data-bs-theme="dark"] .listing-hover-pill { background: rgba(27, 30, 35, .92); color: var(--mp-text); }
+[data-bs-theme="dark"] .listing-hover-pill { background: rgba(23, 31, 27, .92); color: var(--mp-text); }
 @media (hover: hover) and (pointer: fine) {
-    [data-bs-theme="dark"] .listing-card:hover { border-color: #3a4049; box-shadow: 0 1.25rem 2.5rem -1rem rgba(0, 0, 0, .7); }
-    [data-bs-theme="dark"] .listing-card:hover .card-title a { color: #fff !important; }
+    [data-bs-theme="dark"] .listing-card:hover { border-color: var(--mp-surface-3); box-shadow: 0 1.25rem 2.5rem -1rem rgba(0, 0, 0, .7); }
 }
+/* The pale amber "Reserved" badge would glow on a dark card */
+[data-bs-theme="dark"] .mp-status-reserved { background-color: rgba(245, 196, 81, .15); color: #f5c451; }
 [data-bs-theme="dark"] .avatar-initial { background-color: var(--mp-surface-3); color: #ffc107; }
 [data-bs-theme="dark"] .reviewing-badge { background-color: var(--mp-surface-3); }
 [data-bs-theme="dark"] .cart-action { background-color: rgba(25, 135, 84, .15); }
@@ -118,10 +117,9 @@
 [data-bs-theme="dark"] .pf-tabs .nav-link:not(.active) .pf-tab-count { background: #5c636a; color: #fff; }
 
 [data-bs-theme="dark"] .listing-action { background: var(--mp-surface-2); color: var(--mp-text); box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .5); }
-[data-bs-theme="dark"] .listing-action:hover { background: #ffc107; color: #16181c; }
-[data-bs-theme="dark"] .save-toggle.is-saved .bi-bookmark-fill { color: #ffc107; }
-[data-bs-theme="dark"] .mp-toast { background: #e9ecef; color: #16181c; }
-[data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: #b8860b; }
+/* On a dark page the "Saved" toast flips to light, so it stands out */
+[data-bs-theme="dark"] .mp-toast { background: var(--mp-text); color: var(--mp-bg); }
+[data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: var(--mp-green-700); }
 
 /* Theme switch: moon in light mode, sun in dark mode (button styles are in style.css) */
 .theme-toggle .bi-sun-fill { display: none; }
