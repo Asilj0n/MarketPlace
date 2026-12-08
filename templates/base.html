@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Marketplace{% endblock %}</title>
+    <title>{% block title %}MarketPlace{% endblock %}</title>
     <script>
         // Apply the saved theme before the page is drawn, so it never flashes white.
         (function () {
@@ -37,7 +37,7 @@
         {# Logo: green square with "M", then the site name (a name, so not translated) #}
         <a href="{% url 'listings:index' %}" class="navbar-brand mp-brand">
             <span class="mp-logo" aria-hidden="true">M</span>
-            Marketplace
+            MarketPlace
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">

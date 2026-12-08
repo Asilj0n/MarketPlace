@@ -846,7 +846,7 @@ msgstr "Почти готово, %(username)s! Мы отправили ссыл�
 msgid "Email sending is not set up yet, so the link was printed in the server terminal instead. Add a Gmail app password to the .env file to send real emails."
 msgstr "Отправка писем ещё не настроена, поэтому ссылка выведена в терминал сервера. Добавьте пароль приложения Gmail в файл .env, чтобы отправлять настоящие письма."
 
-# Marketplace redesign: browse page, navbar, footer and listing card
+# MarketPlace redesign: browse page, navbar, footer and listing card
 
 msgid "List an item"
 msgstr "Разместить вещь"

@@ -4,7 +4,7 @@
 [data-bs-theme="dark"] {
     /* Same token names as style.css, dark values.
        The darks have a little green in them, so dark mode
-       still feels like the Marketplace design. */
+       still feels like the MarketPlace design. */
     --mp-bg: #0f1512;
     --mp-surface: #171f1b;
     --mp-surface-2: #1e2823;
