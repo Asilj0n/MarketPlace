@@ -359,16 +359,107 @@ body {
     font-size: 1.75rem;
 }
 
-/* Cart icon in the navbar */
-.nav-cart {
+/* ==========================================================
+   Navbar
+   ========================================================== */
+.mp-navbar {
+    background-color: var(--mp-bg);
+    border-bottom: 1px solid var(--mp-border);
+    padding-block: .85rem;
+}
+
+/* Logo: "M" in a green rounded square + the site name */
+.mp-brand,
+.mp-brand:hover {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-weight: 700;
+    color: var(--mp-text);
+}
+.mp-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--mp-radius-sm);
+    background-color: var(--mp-green-700);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+/* Page links: grey, green when hovered or on that page */
+.mp-navbar .nav-link {
+    color: var(--mp-muted);
+    font-weight: 500;
+}
+.mp-navbar .nav-link:hover,
+.mp-navbar .nav-link:focus-visible,
+.mp-navbar .nav-link.active {
+    color: var(--mp-accent);
+}
+.mp-navbar .nav-link.active {
+    font-weight: 600;
+}
+
+/* "Log in" / "Log out": dark and bold, like in Figma.
+   Log out is a <button> (it sends a form): remove the button look. */
+.mp-navbar .mp-nav-action {
+    color: var(--mp-text);
+    font-weight: 600;
+    background: none;
+    border: 0;
+}
+
+/* Chat and Wishlist icons, with a small unread badge */
+.mp-nav-icon {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
 }
-.nav-cart .bi-cart3 {
-    font-size: 1.15rem;
+.mp-nav-icon .bi {
+    font-size: 1.2rem;
 }
-.nav-cart-badge {
+.mp-nav-badge {
+    background-color: var(--mp-green-700);
+    color: #fff;
     font-size: .65rem;
-    vertical-align: top;
+}
+@media (min-width: 992px) {
+    /* Wide screens: the badge sits on the icon's top-right corner */
+    .mp-nav-badge {
+        position: absolute;
+        top: .1rem;
+        right: -.2rem;
+    }
+}
+
+/* Theme and language switches: small round outlined buttons */
+.nav-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    height: 2.1rem;
+    min-width: 2.1rem;
+    padding: 0 .55rem;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-pill);
+    background: transparent;
+    color: var(--mp-muted);
+    font-size: .85rem;
+    font-weight: 600;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.nav-tool:hover {
+    background: var(--mp-surface-2);
+    color: var(--mp-text);
+}
+.nav-tool .bi {
+    font-size: 1rem;
 }
 
 /* "In your cart · View cart · Remove" row on the listing page */

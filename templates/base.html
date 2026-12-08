@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}MarketPlace{% endblock %}</title>
+    <title>{% block title %}Marketplace{% endblock %}</title>
     <script>
         // Apply the saved theme before the page is drawn, so it never flashes white.
         (function () {
@@ -25,36 +25,53 @@
     <link rel="stylesheet" href="{% static 'css/dark.css' %}">
 </head>
 <body class="d-flex flex-column min-vh-100" id="top"{% if user.is_authenticated %} data-wishlist-url="{% url 'cart:detail' %}" data-wishlist-label="{% translate 'Open wishlist' %}"{% endif %}>
-<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+{% comment %}
+    Navbar. "current" = the name of the page we're on (e.g. "profile"),
+    "section" = its app (e.g. "chat"), used to highlight the active link.
+    navbar-expand-lg: full menu from 992px; below that it folds into the
+    hamburger button (there are too many items for a tablet-width row).
+{% endcomment %}
+{% with current=request.resolver_match.view_name section=request.resolver_match.app_name %}
+<nav class="navbar navbar-expand-lg mp-navbar">
     <div class="container">
-        <a href="{% url 'listings:index' %}" class="navbar-brand fw-semibold">MarketPlace</a>
+        {# Logo: green square with "M", then the site name (a name, so not translated) #}
+        <a href="{% url 'listings:index' %}" class="navbar-brand mp-brand">
+            <span class="mp-logo" aria-hidden="true">M</span>
+            Marketplace
+        </a>
+
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="mainNav">
-            <div class="navbar-nav ms-auto align-items-md-center gap-md-2">
+            {# Page links, next to the logo. Browsing is public, so everyone sees Browse #}
+            <div class="navbar-nav ms-lg-4">
+                <a href="{% url 'listings:index' %}" class="nav-link {% if current == 'listings:index' %}active{% endif %}">{% translate "Browse" %}</a>
                 {% if user.is_authenticated %}
-                    <a href="{% url 'listings:index' %}" class="nav-link">{% translate "Browse" %}</a>
-                    <a href="{% url 'profile' %}" class="nav-link">{% translate "My profile" %}</a>
-                    <a href="{% url 'chat:inbox' %}" class="nav-link nav-cart" aria-label="{% translate 'Chat' %}{% if chat_unread_count %}, {{ chat_unread_count }}{% endif %}">
-                        <i class="bi bi-chat-dots"></i><span class="ms-1">{% translate "Chat" %}</span>
-                        {% if chat_unread_count %}<span class="badge rounded-pill text-bg-warning nav-cart-badge">{{ chat_unread_count }}</span>{% endif %}
+                    <a href="{% url 'profile' %}" class="nav-link {% if current == 'profile' %}active{% endif %}">{% translate "My profile" %}</a>
+                {% endif %}
+            </div>
+
+            {# Actions, pushed to the right by ms-auto #}
+            <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                {% if user.is_authenticated %}
+                    {# Chat and Wishlist: icons on wide screens; in the phone menu the name shows too (d-lg-none) #}
+                    <a href="{% url 'chat:inbox' %}" class="nav-link mp-nav-icon {% if section == 'chat' %}active{% endif %}" title="{% translate 'Chat' %}" aria-label="{% translate 'Chat' %}{% if chat_unread_count %}, {{ chat_unread_count }}{% endif %}">
+                        <i class="bi bi-chat-dots"></i><span class="d-lg-none">{% translate "Chat" %}</span>
+                        {% if chat_unread_count %}<span class="badge rounded-pill mp-nav-badge">{{ chat_unread_count }}</span>{% endif %}
                     </a>
-                    <a href="{% url 'cart:detail' %}" class="nav-link">
-                        <i class="bi bi-bookmark-heart"></i><span class="ms-1">{% translate "Wishlist" %}</span>
+                    <a href="{% url 'cart:detail' %}" class="nav-link mp-nav-icon {% if section == 'cart' %}active{% endif %}" title="{% translate 'Wishlist' %}" aria-label="{% translate 'Wishlist' %}">
+                        <i class="bi bi-bookmark-heart"></i><span class="d-lg-none">{% translate "Wishlist" %}</span>
                     </a>
-                    <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm my-2 my-md-0">+ {% translate "Sell an item" %}</a>
-                {% else %}
-                    <a href="{% url 'listings:index' %}" class="nav-link">{% translate "Browse" %}</a>
-                    <a href="{% url 'listings:create' %}" class="nav-link">{% translate "Sell an item" %}</a>
                 {% endif %}
 
-                {# Theme and language buttons #}
-                <div class="d-flex align-items-center gap-2 my-2 my-md-0">
+                {# Theme and language switches #}
+                <div class="d-flex align-items-center gap-2 my-2 my-lg-0">
                     <button type="button" class="nav-tool theme-toggle" id="theme-toggle" title="{% translate 'Dark / light theme' %}" aria-label="{% translate 'Dark / light theme' %}">
                         <i class="bi bi-moon-stars-fill"></i><i class="bi bi-sun-fill"></i>
                     </button>
-                    <form action="{% url 'set_language' %}" method="post" class="d-inline">
+                    <form action="{% url 'set_language' %}" method="post">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
                         <input type="hidden" name="language" value="{% if LANGUAGE_CODE == 'ru' %}en{% else %}ru{% endif %}">
@@ -65,18 +82,22 @@
                 </div>
 
                 {% if user.is_authenticated %}
-                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
-                        <button type="submit" class="nav-link btn btn-link">{% translate "Log out" %}</button>
+                        <button type="submit" class="nav-link mp-nav-action">{% translate "Log out" %}</button>
                     </form>
+                    <a href="{% url 'listings:create' %}" class="btn btn-mp-primary my-2 my-lg-0">
+                        <i class="bi bi-plus-lg"></i> {% translate "List an item" %}
+                    </a>
                 {% else %}
-                    <a href="{% url 'login' %}" class="nav-link">{% translate "Log in" %}</a>
-                    <a href="{% url 'register' %}" class="btn btn-warning btn-sm my-2 my-md-0">{% translate "Sign up" %}</a>
+                    <a href="{% url 'login' %}" class="nav-link mp-nav-action {% if current == 'login' %}active{% endif %}">{% translate "Log in" %}</a>
+                    <a href="{% url 'register' %}" class="btn btn-mp-primary my-2 my-lg-0">{% translate "Sign up" %}</a>
                 {% endif %}
             </div>
         </div>
     </div>
 </nav>
+{% endwith %}
 
 <main class="container py-4 flex-grow-1">
     {% for message in messages %}

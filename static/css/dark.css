@@ -123,25 +123,7 @@
 [data-bs-theme="dark"] .mp-toast { background: #e9ecef; color: #16181c; }
 [data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: #b8860b; }
 
-/* Navbar buttons: theme and language */
-.nav-tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .3rem;
-    height: 2.1rem;
-    min-width: 2.1rem;
-    padding: 0 .55rem;
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 2rem;
-    background: transparent;
-    color: rgba(255, 255, 255, .8);
-    font-size: .85rem;
-    font-weight: 600;
-    transition: background .15s ease, color .15s ease, border-color .15s ease;
-}
-.nav-tool:hover { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .35); }
-.nav-tool .bi { font-size: 1rem; }
+/* Theme switch: moon in light mode, sun in dark mode (button styles are in style.css) */
 .theme-toggle .bi-sun-fill { display: none; }
-[data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #ffc107; }
+[data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #f5c451; }
 [data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill { display: none; }
