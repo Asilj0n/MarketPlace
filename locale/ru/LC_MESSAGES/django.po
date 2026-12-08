@@ -437,9 +437,6 @@ msgstr "Опубликовать"
 msgid "Cancel"
 msgstr "Отмена"
 
-msgid "All categories"
-msgstr "Все категории"
-
 msgid "Search"
 msgstr "Найти"
 
@@ -481,12 +478,6 @@ msgid_plural "%(counter)s results"
 msgstr[0] "%(counter)s результат"
 msgstr[1] "%(counter)s результата"
 msgstr[2] "%(counter)s результатов"
-
-msgid "No listings match your search yet."
-msgstr "По вашему запросу пока ничего нет."
-
-msgid "Be the first to sell something"
-msgstr "Станьте первым продавцом"
 
 msgid "Pages"
 msgstr "Страницы"
@@ -899,3 +890,77 @@ msgstr "Почти готово, %(username)s! Мы отправили ссыл�
 
 msgid "Email sending is not set up yet, so the link was printed in the server terminal instead. Add a Gmail app password to the .env file to send real emails."
 msgstr "Отправка писем ещё не настроена, поэтому ссылка выведена в терминал сервера. Добавьте пароль приложения Gmail в файл .env, чтобы отправлять настоящие письма."
+
+# MarketPlace redesign: browse page, navbar, footer and listing card
+
+msgid "List an item"
+msgstr "Разместить вещь"
+
+msgid "Buy less new. Share more."
+msgstr "Покупайте меньше нового. Делитесь больше."
+
+msgid "The campus. Shared."
+msgstr "Кампус. Вместе."
+
+msgid "Find what you need."
+msgstr "Найдите то, что нужно."
+
+msgid "Pass on what you don’t."
+msgstr "Отдайте то, что не нужно."
+
+msgid "Buy, sell and give away things with students in your university community."
+msgstr "Покупайте, продавайте и отдавайте вещи студентам вашего университета."
+
+msgid "Explore listings"
+msgstr "Смотреть объявления"
+
+msgid "Made for students"
+msgstr "Сделано для студентов"
+
+msgid "Good things"
+msgstr "Хорошие вещи"
+
+msgid "get shared."
+msgstr "находят новых хозяев."
+
+msgid "A more affordable, sustainable way to get what you need."
+msgstr "Доступный и экологичный способ получить нужное."
+
+msgid "Your campus community"
+msgstr "Сообщество вашего кампуса"
+
+msgid "What are you looking for?"
+msgstr "Что вы ищете?"
+
+msgid "Try “textbook”, “lamp” or “jacket”"
+msgstr "Например, «учебник», «лампа» или «куртка»"
+
+msgid "Browse by category"
+msgstr "Категории"
+
+msgid "Search results"
+msgstr "Результаты поиска"
+
+msgid "Good finds around campus"
+msgstr "Находки в кампусе"
+
+msgid "Useful things, shared by students like you."
+msgstr "Полезные вещи от таких же студентов, как вы."
+
+msgid "Nothing matches that search"
+msgstr "Ничего не найдено"
+
+msgid "Try another word, pick a different category, or clear the filters."
+msgstr "Попробуйте другое слово, выберите другую категорию или сбросьте фильтры."
+
+msgid "Clear filters"
+msgstr "Сбросить фильтры"
+
+msgid "Nothing here yet"
+msgstr "Здесь пока пусто"
+
+msgid "List the first item"
+msgstr "Разместить первую вещь"
+
+msgid "Listed by %(name)s · %(campus)s"
+msgstr "Продавец: %(name)s · %(campus)s"

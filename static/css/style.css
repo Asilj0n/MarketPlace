@@ -1,10 +1,110 @@
+/* ==========================================================
+   Design tokens
+   Every colour, font and size from the Figma design lives here,
+   once. The rest of the CSS uses var(--mp-...) instead of a raw
+   value, so changing a token restyles the whole site.
+   These are the LIGHT values; dark.css gives the same names
+   dark values, so anything built with tokens works in both themes.
+   ========================================================== */
+:root {
+    /* Greens, darkest to lightest */
+    --mp-green-900: #173c2b;   /* hero, footer, headings */
+    --mp-green-700: #2f6e52;   /* buttons */
+    --mp-green-100: #e6efe8;   /* pale green: placeholders, soft buttons */
+
+    /* Accent: links, prices. Green here, a lighter green in dark mode
+       (dark green text would be unreadable on a dark page). */
+    --mp-accent: var(--mp-green-700);
+    --mp-accent-hover: var(--mp-green-900);
+    --mp-heading: var(--mp-green-900);   /* section titles; light text in dark mode */
+    --mp-soft: var(--mp-green-100);      /* pale green boxes; deep green in dark mode */
+
+    /* Page, surfaces and text */
+    --mp-bg: #f7f8f3;          /* off-white page background */
+    --mp-surface: #ffffff;     /* cards, search bar, menus */
+    --mp-surface-2: #f1f3ee;   /* slightly darker boxes inside cards */
+    --mp-surface-3: #e8ebe5;   /* hover states, thumbnails */
+    --mp-text: #1c2420;        /* main text, almost black */
+    --mp-muted: #6b7570;       /* small grey text */
+    --mp-border: #e3e7e1;      /* thin lines around cards */
+
+    /* Typography */
+    --mp-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Rounded corners */
+    --mp-radius-sm: .5rem;     /* inputs, small buttons */
+    --mp-radius-md: .75rem;    /* cards */
+    --mp-radius-lg: 1.25rem;   /* big hero block */
+    --mp-radius-pill: 999px;   /* fully round */
+
+    --mp-shadow: 0 .25rem 1rem rgba(23, 60, 43, .06);
+
+    /* Hand the tokens to Bootstrap, so its own components
+       (text, links, forms, cards) pick up the look too.
+       body-bg is the SURFACE colour: Bootstrap paints cards and
+       inputs with it. The page itself uses --mp-bg (see body below). */
+    --bs-body-bg: var(--mp-surface);
+    --bs-body-color: var(--mp-text);
+    --bs-body-font-family: var(--mp-font);
+    --bs-secondary-color: var(--mp-muted);
+    --bs-border-color: var(--mp-border);
+    /* Links: Bootstrap uses the "-rgb" versions (three numbers, no #)
+       so it can add transparency. dark.css sets the dark ones. */
+    --bs-link-color: var(--mp-accent);
+    --bs-link-color-rgb: 47, 110, 82;        /* = #2f6e52 */
+    --bs-link-hover-color: var(--mp-accent-hover);
+    --bs-link-hover-color-rgb: 23, 60, 43;   /* = #173c2b */
+}
+
 body {
-    background-color: #f5f6f8;
+    background-color: var(--mp-bg);
+}
+
+/* ==========================================================
+   Buttons
+   Bootstrap buttons read --bs-btn-* variables, so we only set
+   those and Bootstrap handles hover, focus and disabled states.
+   ========================================================== */
+/* Main green button ("List an item", "Sign up", "Search") */
+.btn-mp-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--mp-green-700);
+    --bs-btn-border-color: var(--mp-green-700);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--mp-green-900);
+    --bs-btn-hover-border-color: var(--mp-green-900);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--mp-green-900);
+    --bs-btn-active-border-color: var(--mp-green-900);
+    --bs-btn-disabled-bg: var(--mp-green-700);
+    --bs-btn-disabled-border-color: var(--mp-green-700);
+    --bs-btn-focus-shadow-rgb: 47, 110, 82;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-border-radius: var(--mp-radius-sm);
+}
+
+/* Pale green button (on the dark hero, "Clear filters") */
+.btn-mp-light {
+    --bs-btn-color: var(--mp-green-900);
+    --bs-btn-bg: var(--mp-green-100);
+    --bs-btn-border-color: var(--mp-green-100);
+    --bs-btn-hover-color: var(--mp-green-900);
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-border-color: #fff;
+    --bs-btn-active-color: var(--mp-green-900);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-border-color: #fff;
+    --bs-btn-focus-shadow-rgb: 230, 239, 232;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-border-radius: var(--mp-radius-sm);
 }
 
 /* ---------- Listing cards ---------- */
 .listing-card {
-    border: 1px solid #e6e8eb;
+    background-color: var(--mp-surface);
+    border: 1px solid var(--mp-border);
     border-radius: 1rem;
     overflow: hidden;
     transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, border-color .35s ease;
@@ -18,7 +118,7 @@ body {
     aspect-ratio: 4 / 3;
     border-radius: .75rem;
     overflow: hidden;  /* keeps the zoomed photo inside the frame */
-    background: linear-gradient(135deg, #f1f3f5, #e9ecef);
+    background-color: var(--mp-soft);   /* pale green behind photos and the "no photo" box */
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
 }
 .listing-frame .listing-photo {
@@ -64,8 +164,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
     .listing-card:hover {
         transform: translateY(-6px);
-        border-color: #dfe2e6;
-        box-shadow: 0 1.25rem 2.5rem -1rem rgba(17, 19, 23, .25), 0 .25rem .75rem rgba(17, 19, 23, .06);
+        box-shadow: 0 1.25rem 2.5rem -1rem rgba(23, 60, 43, .25), 0 .25rem .75rem rgba(23, 60, 43, .06);
     }
     .listing-card:hover .listing-photo {
         transform: scale(1.07);
@@ -75,7 +174,7 @@ body {
     .listing-card:hover .listing-hover { opacity: 1; }
     .listing-card:hover .listing-hover-pill { transform: translateY(0); opacity: 1; }
     .listing-card:hover .listing-hover-pill i { transform: translateX(3px); }
-    .listing-card:hover .card-title a { color: #000 !important; }
+    .listing-card:hover .mp-card-title a { color: var(--mp-accent); }
     .listing-card.is-sold:hover .listing-photo { filter: grayscale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -87,15 +186,15 @@ body {
     aspect-ratio: 4 / 3;
     object-fit: cover;
     width: 100%;
-    background-color: #e9ecef;
+    background-color: var(--mp-soft);
 }
 .listing-photo-placeholder {
     aspect-ratio: 4 / 3;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #e9ecef;
-    color: #6c757d;
+    background-color: var(--mp-soft);
+    color: var(--mp-accent);
     font-size: 2.5rem;
 }
 .listing-frame .listing-photo-placeholder { aspect-ratio: auto; background: transparent; }
@@ -262,16 +361,107 @@ body {
     font-size: 1.75rem;
 }
 
-/* Cart icon in the navbar */
-.nav-cart {
+/* ==========================================================
+   Navbar
+   ========================================================== */
+.mp-navbar {
+    background-color: var(--mp-bg);
+    border-bottom: 1px solid var(--mp-border);
+    padding-block: .85rem;
+}
+
+/* Logo: "M" in a green rounded square + the site name */
+.mp-brand,
+.mp-brand:hover {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-weight: 700;
+    color: var(--mp-text);
+}
+.mp-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--mp-radius-sm);
+    background-color: var(--mp-green-700);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+/* Page links: grey, green when hovered or on that page */
+.mp-navbar .nav-link {
+    color: var(--mp-muted);
+    font-weight: 500;
+}
+.mp-navbar .nav-link:hover,
+.mp-navbar .nav-link:focus-visible,
+.mp-navbar .nav-link.active {
+    color: var(--mp-accent);
+}
+.mp-navbar .nav-link.active {
+    font-weight: 600;
+}
+
+/* "Log in" / "Log out": dark and bold, like in Figma.
+   Log out is a <button> (it sends a form): remove the button look. */
+.mp-navbar .mp-nav-action {
+    color: var(--mp-text);
+    font-weight: 600;
+    background: none;
+    border: 0;
+}
+
+/* Chat and Wishlist icons, with a small unread badge */
+.mp-nav-icon {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
 }
-.nav-cart .bi-cart3 {
-    font-size: 1.15rem;
+.mp-nav-icon .bi {
+    font-size: 1.2rem;
 }
-.nav-cart-badge {
+.mp-nav-badge {
+    background-color: var(--mp-green-700);
+    color: #fff;
     font-size: .65rem;
-    vertical-align: top;
+}
+@media (min-width: 992px) {
+    /* Wide screens: the badge sits on the icon's top-right corner */
+    .mp-nav-badge {
+        position: absolute;
+        top: .1rem;
+        right: -.2rem;
+    }
+}
+
+/* Theme and language switches: small round outlined buttons */
+.nav-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    height: 2.1rem;
+    min-width: 2.1rem;
+    padding: 0 .55rem;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-pill);
+    background: transparent;
+    color: var(--mp-muted);
+    font-size: .85rem;
+    font-weight: 600;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.nav-tool:hover {
+    background: var(--mp-surface-2);
+    color: var(--mp-text);
+}
+.nav-tool .bi {
+    font-size: 1rem;
 }
 
 /* "In your cart · View cart · Remove" row on the listing page */
@@ -297,78 +487,230 @@ body {
     top: 1.1rem;
     z-index: 2;
     padding: .25rem .6rem;
-    border-radius: 999px;
-    background-color: rgba(33, 37, 41, .85);
-    color: #ffc107;
+    border-radius: var(--mp-radius-pill);
+    background-color: rgba(23, 60, 43, .85);   /* see-through dark green */
+    color: #fff;
     font-size: .75rem;
     font-weight: 600;
     backdrop-filter: blur(2px);
 }
 .reviewing-badge {
-    background-color: #212529;
-    color: #ffc107;
+    background-color: var(--mp-green-900);
+    color: #fff;
 }
 
-/* ---------- Browse: search bar and category tiles ---------- */
-.search-panel {
-    padding: 1rem;
-    border-radius: .9rem;
-    background-color: #e9ecef;
-}
-.search-bar {
-    display: flex;
-    gap: .75rem;
-}
-.search-category,
-.search-input {
-    position: relative;
-    display: flex;
-    align-items: center;
-    margin: 0;
-}
-.search-category > .bi,
-.search-input > .bi {
+/* "Free" flag: bottom-left of the photo (the other corners are taken:
+   status on the profile page, "reviewing", and the chat/save buttons) */
+.mp-card-flag {
     position: absolute;
-    left: 1rem;
-    color: #6c757d;
-    font-size: 1.1rem;
-    pointer-events: none;
-}
-.search-category {
-    flex: 0 0 260px;
-}
-.search-category .form-select {
-    height: 52px;
-    padding-left: 2.8rem;
-    border: 0;
-    border-radius: .65rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-.search-input {
-    flex: 1;
-}
-.search-input .form-control {
-    height: 52px;
-    padding-left: 2.8rem;
-    border: 0;
-    border-radius: .65rem;
-}
-.search-button {
-    height: 52px;
-    padding: 0 2.25rem;
-    border-radius: .65rem;
+    left: .6rem;
+    bottom: .6rem;
+    padding: .25rem .7rem;
+    border-radius: var(--mp-radius-pill);
+    background-color: var(--mp-green-700);
+    color: #fff;
+    font-size: .75rem;
     font-weight: 700;
 }
-.search-extras {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .75rem 1.25rem;
-    margin-top: .75rem;
+
+/* ---------- Listing card: text part (MarketPlace design) ---------- */
+.listing-card .card-body {
+    padding: .9rem 1.1rem 1.1rem;
 }
-.search-extras .form-select {
+/* "ELECTRONICS · LIKE NEW" */
+.mp-card-meta {
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--mp-muted);
+    margin-bottom: .3rem;
+}
+.mp-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: .4rem;
+}
+.mp-card-title a {
+    color: var(--mp-text);
+    text-decoration: none;
+    transition: color .2s ease;
+}
+.mp-card-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--mp-accent);
+    margin: 0;
+}
+.mp-card-seller {
+    font-size: .8rem;
+    color: var(--mp-muted);
+    margin: auto 0 0;          /* auto top margin pushes it to the card's bottom */
+    padding-top: .6rem;
+}
+
+/* Reserved / Sold badges: soft colours, easy to tell apart */
+.mp-status {
+    font-size: .7rem;
+    font-weight: 600;
+    border-radius: var(--mp-radius-pill);
+    padding: .35em .75em;
+}
+.mp-status-reserved {
+    background-color: #fdf0d5;
+    color: #8a5a00;
+}
+.mp-status-sold {
+    background-color: var(--mp-surface-3);
+    color: var(--mp-muted);
+}
+/* Sold: fade the text too (the photo turns grey, see .is-sold) */
+.listing-card.is-sold .card-body {
+    opacity: .65;
+}
+
+/* ==========================================================
+   Homepage hero (big dark-green block). Dark green in both themes.
+   ========================================================== */
+.mp-hero {
+    background-color: var(--mp-green-900);
+    color: #fff;
+    border-radius: var(--mp-radius-lg);
+    /* clamp(min, preferred, max): padding grows with the screen
+       width (5vw = 5% of it) but never below 2rem or above 3.5rem */
+    padding: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 1.5rem;
+}
+
+/* Small capital label above a heading ("THE CAMPUS. SHARED.") */
+.mp-eyebrow {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: .75rem;
+}
+
+.mp-hero-title {
+    font-weight: 800;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;   /* big text looks better slightly tighter */
+    margin-bottom: 1rem;
+}
+.mp-hero-lead {
+    color: rgba(255, 255, 255, .75);
+    font-size: 1.05rem;
+    margin-bottom: 1.75rem;
+}
+.mp-hero-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mp-hero-link:hover {
+    color: var(--mp-green-100);
+    text-decoration: underline;
+}
+
+/* The card on the right side of the hero */
+.mp-hero-card {
+    background-color: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: var(--mp-radius-md);
+    padding: 1.5rem;
+}
+.mp-hero-card-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: .75rem;
+}
+.mp-hero-card-text {
+    color: rgba(255, 255, 255, .75);
+    font-size: .9rem;
+}
+
+/* ==========================================================
+   Search bar
+   ========================================================== */
+.mp-search {
+    max-width: 720px;
+    margin: 0 auto 2.5rem;   /* auto left/right = centred */
+}
+.mp-search-box {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    background-color: var(--mp-surface);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    padding: .6rem .6rem .6rem 1.1rem;
+    box-shadow: var(--mp-shadow);
+}
+/* :focus-within = "something inside me has focus". When you click
+   into the input, the whole box gets a green ring. */
+.mp-search-box:focus-within {
+    border-color: var(--mp-accent);
+    box-shadow: 0 0 0 .25rem rgba(47, 110, 82, .15);
+}
+.mp-search-icon {
+    color: var(--mp-muted);
+    font-size: 1.1rem;
+}
+.mp-search-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    margin: 0;
+}
+/* The input itself has no border; the box around it looks like the field */
+.mp-search-input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    padding: 0;
+    background: transparent;
+    color: var(--mp-text);
+    font-size: .9rem;
+}
+.mp-search-input::placeholder {
+    color: var(--mp-muted);
+}
+
+/* Row of small filters under the search box */
+.mp-filters {
+    display: flex;
+    flex-wrap: wrap;           /* go to the next line on small screens */
+    align-items: center;
+    justify-content: center;
+    gap: .5rem 1rem;           /* .5rem between rows, 1rem between items */
+    margin-top: .85rem;
+    font-size: .875rem;
+}
+.mp-filters .form-select {
     width: auto;
+}
+.mp-filters .form-check-input:checked {
+    background-color: var(--mp-green-700);
+    border-color: var(--mp-green-700);
+}
+
+/* ==========================================================
+   Category tiles (Asiljon's): one row of pastel tiles,
+   each with its own colour (--tile-bg, set in the HTML).
+   ========================================================== */
+.mp-categories {
+    margin-bottom: 2rem;
+}
+/* Heading above homepage sections ("Browse by category") */
+.mp-section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--mp-heading);
+    margin-bottom: .85rem;
 }
 
 .category-tiles {
@@ -383,19 +725,19 @@ body {
     padding: .85rem .9rem;
     overflow: hidden;
     border: 2px solid transparent;
-    border-radius: 1rem;
+    border-radius: var(--mp-radius-md);
     background-color: var(--tile-bg);
-    color: #212529;
+    color: var(--mp-text);
     text-decoration: none;
     transition: transform .15s ease, box-shadow .15s ease;
 }
 .category-tile:hover {
-    color: #212529;
+    color: var(--mp-text);
     transform: translateY(-3px);
-    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+    box-shadow: var(--mp-shadow);
 }
 .category-tile.is-active {
-    border-color: #212529;
+    border-color: var(--mp-green-700);
 }
 .category-tile-label {
     display: block;
@@ -405,7 +747,7 @@ body {
 .category-tile-count {
     display: block;
     margin-top: .15rem;
-    color: #6c757d;
+    color: var(--mp-muted);
     font-size: .75rem;
 }
 .category-tile-emoji {
@@ -420,6 +762,7 @@ body {
 .category-tile:hover .category-tile-emoji {
     transform: scale(1.12) rotate(-6deg);
 }
+/* Small "x" on the active tile: click it again to remove the filter */
 .category-tile-x {
     position: absolute;
     top: .5rem;
@@ -430,7 +773,7 @@ body {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background-color: #212529;
+    background-color: var(--mp-green-700);
     color: #fff;
     font-size: 1rem;
 }
@@ -440,26 +783,21 @@ body {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
-/* Phones: search box on its own row; tiles scroll sideways */
+/* Phones: the tiles become one row you swipe sideways */
 @media (max-width: 767.98px) {
-    .search-bar {
-        flex-wrap: wrap;
-    }
-    .search-category {
-        flex: 1 1 100%;
-        order: 2;
-    }
-    .search-input {
-        flex: 1 1 0;
-    }
-    .search-button {
-        padding: 0 1.25rem;
-    }
     .category-tiles {
         display: flex;
         overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        padding-bottom: .25rem;
+        scroll-snap-type: x mandatory;   /* swiping stops neatly at a tile */
+        scrollbar-width: none;           /* hide the grey scrollbar (Firefox) */
+        /* Let the row run to the screen edges, so the next tile
+           peeks in and people can see there's more to swipe. */
+        margin-inline: calc(var(--bs-gutter-x, 1.5rem) * -.5);
+        padding-inline: calc(var(--bs-gutter-x, 1.5rem) * .5);
+        scroll-padding-inline: calc(var(--bs-gutter-x, 1.5rem) * .5);
+    }
+    .category-tiles::-webkit-scrollbar {
+        display: none;                   /* hide the scrollbar (Chrome, Safari, Edge) */
     }
     .category-tile {
         flex: 0 0 128px;
@@ -472,31 +810,126 @@ body {
     }
 }
 
-/* ---------- Footer ---------- */
-.site-footer {
-    background: #16181c;
-    color: #adb5bd;
-    font-size: .925rem;
-    border-top: 3px solid #ffc107;
+/* ==========================================================
+   Listings section: heading, empty state, pagination
+   ========================================================== */
+.mp-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    scroll-margin-top: 1rem;   /* small gap when "Explore listings" jumps here */
 }
-.site-footer a { color: #ced4da; text-decoration: none; transition: color .15s ease; }
-.site-footer a:hover { color: #ffc107; }
+.mp-section-sub {
+    font-size: .875rem;
+    color: var(--mp-muted);
+    margin: 0;
+}
+/* The search word next to the heading: Electronics · "lamp" */
+.mp-section-query {
+    color: var(--mp-muted);
+    font-weight: 400;
+}
+
+.mp-empty {
+    max-width: 420px;
+    margin: 1rem auto 0;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--mp-muted);
+}
+.mp-empty h3 {
+    color: var(--mp-text);
+    font-weight: 700;
+}
+.mp-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background-color: var(--mp-soft);
+    color: var(--mp-accent);
+    font-size: 1.5rem;
+}
+
+.mp-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+.mp-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem 1rem;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-pill);
+    background-color: var(--mp-surface);
+    color: var(--mp-heading);
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mp-page-btn:hover {
+    border-color: var(--mp-accent);
+    color: var(--mp-accent);
+}
+.mp-page-btn.disabled {
+    opacity: .45;
+    pointer-events: none;      /* not clickable */
+}
+.mp-page-info {
+    font-size: .875rem;
+    color: var(--mp-muted);
+}
+
+/* ==========================================================
+   Footer: dark green in both themes.
+   On a dark background we use white with transparency
+   (rgba(255,255,255,.7) = 70% white) instead of greys,
+   so the text always blends with the green behind it.
+   ========================================================== */
+.site-footer {
+    background: var(--mp-green-900);
+    color: rgba(255, 255, 255, .7);
+    font-size: .925rem;
+}
+.site-footer a { color: rgba(255, 255, 255, .85); text-decoration: none; transition: color .15s ease; }
+.site-footer a:hover { color: #fff; }
 
 .footer-main { padding-top: 2.75rem; padding-bottom: 2.25rem; }
-.footer-brand { font-size: 1.6rem; font-weight: 700; color: #fff !important; letter-spacing: -.02em; }
-.footer-brand span { color: #ffc107; }
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff !important;
+    letter-spacing: -.02em;
+}
+/* The navbar logo is green on light; here it's pale on dark green */
+.footer-brand .mp-logo {
+    background-color: var(--mp-green-100);
+    color: var(--mp-green-900);
+}
 .footer-about { margin: .75rem 0 1.25rem; max-width: 22rem; line-height: 1.6; }
 
 .footer-social { display: flex; gap: .5rem; flex-wrap: wrap; }
 .footer-social a {
     width: 2.4rem; height: 2.4rem;
     display: grid; place-items: center;
-    border-radius: .6rem;
-    background: #2a2e35;
+    border-radius: var(--mp-radius-sm);
+    background: rgba(255, 255, 255, .08);
     font-size: 1.1rem;
     transition: background .15s ease, color .15s ease, transform .15s ease;
 }
-.footer-social a:hover { background: #ffc107; color: #16181c; transform: translateY(-2px); }
+.footer-social a:hover { background: var(--mp-green-100); color: var(--mp-green-900); transform: translateY(-2px); }
 
 .footer-heading {
     color: #fff;
@@ -508,33 +941,39 @@ body {
 }
 .footer-links { list-style: none; padding: 0; margin: 0; }
 .footer-links li + li { margin-top: .5rem; }
-.footer-emoji { display: inline-block; width: 1.6rem; }
+/* flex: a long name that wraps stays lined up next to its emoji, not under it */
+.footer-links a { display: inline-flex; }
+.footer-emoji { flex-shrink: 0; width: 1.6rem; }
 
 .footer-campuses { display: flex; flex-wrap: wrap; gap: .4rem; }
 .footer-chip {
     display: inline-flex; align-items: center; gap: .3rem;
     padding: .25rem .7rem;
-    border: 1px solid #343a40;
-    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: var(--mp-radius-pill);
     font-size: .825rem;
 }
-.footer-chip:hover { border-color: #ffc107; }
+.footer-chip:hover { border-color: rgba(255, 255, 255, .6); }
 
 .footer-help {
     margin: 1.25rem 0 0;
     max-width: 20rem;
     padding: .75rem .9rem;
-    border-left: 3px solid #ffc107;
-    background: #1f2227;
-    border-radius: 0 .5rem .5rem 0;
+    border-left: 3px solid var(--mp-green-100);
+    background: rgba(255, 255, 255, .06);
+    border-radius: 0 var(--mp-radius-sm) var(--mp-radius-sm) 0;
     font-size: .825rem;
 }
 
 .footer-bottom {
-    border-top: 1px solid #2a2e35;
+    border-top: 1px solid rgba(255, 255, 255, .12);
     padding: 1rem 0;
     font-size: .825rem;
-    color: #868e96;
+    color: rgba(255, 255, 255, .55);
+}
+.footer-tagline {
+    color: rgba(255, 255, 255, .85);
+    font-weight: 600;
 }
 .footer-top { display: inline-flex; align-items: center; }
 .footer-top i { font-size: 1.3rem; }
@@ -558,19 +997,19 @@ body {
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: #fff;
-    color: #212529;
+    background: var(--mp-surface);
+    color: var(--mp-text);
     font-size: 1.1rem;
     text-decoration: none;
     box-shadow: 0 .35rem 1rem rgba(17, 19, 23, .2);
     transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, background .2s ease, color .2s ease;
 }
-.listing-action:hover { background: #ffc107; color: #212529; transform: scale(1.08); }
+.listing-action:hover { background: var(--mp-green-700); color: #fff; transform: scale(1.08); }
 .listing-action:active { transform: scale(.94); }
 .save-toggle .bi-bookmark-fill { display: none; }
 .save-toggle.is-saved .bi-bookmark { display: none; }
-.save-toggle.is-saved .bi-bookmark-fill { display: inline-block; color: #e0a800; }
-.save-toggle.is-saved:hover .bi-bookmark-fill { color: #212529; }
+.save-toggle.is-saved .bi-bookmark-fill { display: inline-block; color: var(--mp-accent); }
+.save-toggle.is-saved:hover .bi-bookmark-fill { color: #fff; }
 .save-toggle.pop { animation: save-pop .35s ease; }
 @keyframes save-pop { 50% { transform: scale(1.25); } }
 
@@ -597,7 +1036,7 @@ body {
     max-width: calc(100% - 2rem);
     padding: .65rem 1.1rem;
     border-radius: 2rem;
-    background: #212529;
+    background: var(--mp-green-900);
     color: #fff;
     font-size: .9rem;
     box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .25);
@@ -606,8 +1045,8 @@ body {
     transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease;
 }
 .mp-toast.show { transform: translate(-50%, 0); opacity: 1; }
-.mp-toast .bi { color: #ffc107; }
-.mp-toast a { color: #ffc107; font-weight: 600; margin-left: .25rem; }
+.mp-toast .bi { color: #a6dcbf; }
+.mp-toast a { color: #a6dcbf; font-weight: 600; margin-left: .25rem; }
 
 /* Listing form: up to three photos side by side, the first one is the main photo */
 .photo-grid {
@@ -630,7 +1069,7 @@ body {
     cursor: pointer;
     transition: border-color .2s ease, background-color .2s ease;
 }
-.photo-slot .photo-preview:hover { border-color: #ffc107; background-color: #fffbea; }
+.photo-slot .photo-preview:hover { border-color: var(--mp-accent); background-color: var(--mp-soft); }
 .photo-slot:first-child .photo-preview { border-style: solid; }
 .photo-slot .photo-preview-empty { text-align: center; padding: .25rem; }
 .photo-slot .photo-preview-empty .bi { font-size: 1.5rem; }
@@ -642,7 +1081,7 @@ body {
     pointer-events: none;
 }
 .photo-slot input[type="file"]:focus-visible + .photo-remove,
-.photo-slot:focus-within .photo-preview { border-color: #ffc107; }
+.photo-slot:focus-within .photo-preview { border-color: var(--mp-accent); }
 .photo-slot.has-error .photo-preview { border-color: var(--bs-danger); }
 .photo-main-tag {
     position: absolute;
@@ -650,8 +1089,8 @@ body {
     top: .4rem;
     padding: .1rem .5rem;
     border-radius: 999px;
-    background: #ffc107;
-    color: #212529;
+    background: var(--mp-green-700);
+    color: #fff;
     font-size: .7rem;
     font-weight: 600;
 }
@@ -706,6 +1145,8 @@ body {
     font-weight: 600;
     transition: opacity .3s ease;
 }
+/* Free items have a "Free" tag in that corner: sit just above it */
+.listing-frame:has(.mp-card-flag) .listing-photo-count { bottom: 2.6rem; }
 @media (hover: hover) and (pointer: fine) {
     .listing-card:hover .listing-dots { opacity: 1; }
     .listing-card:hover .listing-photo-count { opacity: 0; }

@@ -1,7 +1,15 @@
 {% load i18n %}
+{% comment %}
+    One listing card. Used on the browse page, the wishlist page ("You might
+    also like") and the profile page. The profile page's CSS relies on the
+    "card" and "badge" classes and puts its own status badge on the photo's
+    top-left corner, so: "reviewing" sits top-right, Free bottom-left and the
+    chat/save buttons bottom-right.
+{% endcomment %}
 <div class="card h-100 listing-card {% if listing.status == 'sold' %}is-sold{% endif %}">
     <div class="listing-media">
-        <a href="{{ listing.get_absolute_url }}" class="listing-photo-link">
+        {# Photo. tabindex="-1": keyboard users skip it and land on the title link instead (same page, no need to visit it twice) #}
+        <a href="{{ listing.get_absolute_url }}" class="listing-photo-link" tabindex="-1" aria-hidden="true">
             {% if listing.reviewing_count %}
                 <span class="reviewing-tag" title="{% blocktranslate count counter=listing.reviewing_count %}{{ counter }} student saved this{% plural %}{{ counter }} students saved this{% endblocktranslate %}">
                     <i class="bi bi-eye-fill me-1"></i>{% blocktranslate count counter=listing.reviewing_count %}{{ counter }} reviewing{% plural %}{{ counter }} reviewing{% endblocktranslate %}
@@ -13,16 +21,19 @@
                     {# Extra photos sit on top of the main one and fade in, one after another, on hover. #}
                     {% for photo in photos %}
                         <img src="{{ photo.url }}" class="listing-photo{% if forloop.first %} is-active{% else %} listing-photo-extra{% endif %}"
-                             alt="{% if forloop.first %}{{ listing.title }}{% endif %}" loading="lazy">
+                             alt="" loading="lazy">
                     {% endfor %}
                     {% if photos|length > 1 %}
                         <span class="listing-dots" aria-hidden="true">{% for photo in photos %}<span class="{% if forloop.first %}is-active{% endif %}"></span>{% endfor %}</span>
                         <span class="listing-photo-count" title="{% blocktranslate count counter=photos|length %}{{ counter }} photo{% plural %}{{ counter }} photos{% endblocktranslate %}"><i class="bi bi-images"></i> {{ photos|length }}</span>
                     {% endif %}
                 {% else %}
-                    <span class="listing-photo-placeholder" aria-hidden="true">&#128230;</span>
+                    <span class="listing-photo-placeholder">&#128230;</span>
                 {% endif %}
-                <span class="listing-hover" aria-hidden="true"><span class="listing-hover-pill">{% translate "View details" %} <i class="bi bi-arrow-right"></i></span></span>
+                <span class="listing-hover"><span class="listing-hover-pill">{% translate "View details" %} <i class="bi bi-arrow-right"></i></span></span>
+                {% if listing.is_free %}
+                    <span class="mp-card-flag">{% translate "Free" %}</span>
+                {% endif %}
             </span>
             {% endwith %}
         </a>
@@ -54,20 +65,30 @@
             </div>
         {% endif %}
     </div>
+
     <div class="card-body d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-            <h2 class="h6 card-title mb-0">
-                <a href="{{ listing.get_absolute_url }}" class="stretched-link text-decoration-none text-dark">{{ listing.title }}</a>
-            </h2>
+        {# "ELECTRONICS · LIKE NEW" #}
+        <p class="mp-card-meta">{{ listing.get_category_display }} · {{ listing.get_condition_display }}</p>
+
+        {# stretched-link (Bootstrap) makes the whole card clickable #}
+        <h3 class="mp-card-title">
+            <a href="{{ listing.get_absolute_url }}" class="stretched-link">{{ listing.title }}</a>
+        </h3>
+
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            {# floatformat:"0g" = no decimals, with a thousands comma: 2500 -> 2,500 #}
+            <p class="mp-card-price">
+                {% if listing.is_free %}{% translate "Free" %}{% else %}{{ listing.price|floatformat:"0g" }} {{ listing.currency }}{% endif %}
+            </p>
             {% if listing.status != 'available' %}
-                <span class="badge text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
+                <span class="badge mp-status mp-status-{{ listing.status }}">{{ listing.get_status_display }}</span>
             {% endif %}
         </div>
-        <div class="fw-bold fs-5 {% if listing.is_free %}text-success{% endif %}">
-            {% if listing.is_free %}{% translate "Free" %}{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
-        </div>
-        <div class="small text-muted mt-auto">
-            {{ listing.get_category_display }} · {{ listing.get_campus_display }}
-        </div>
+
+        <p class="mp-card-seller">
+            {% blocktranslate trimmed with name=listing.seller.first_name|default:listing.seller.username campus=listing.get_campus_display %}
+                Listed by {{ name }} · {{ campus }}
+            {% endblocktranslate %}
+        </p>
     </div>
 </div>

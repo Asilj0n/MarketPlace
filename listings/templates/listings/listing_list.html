@@ -2,90 +2,159 @@
 {% load i18n %}
 {% block title %}{% translate "Browse listings" %} · MarketPlace{% endblock %}
 {% block body %}
-<form method="get" class="search-panel mb-4" role="search">
-    <div class="search-bar">
-        <label class="search-category">
-            <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>
-            <span class="visually-hidden">{% translate "Category" %}</span>
-            <select name="category" class="form-select" onchange="this.form.submit()">
-                <option value="">{% translate "All categories" %}</option>
-                {% for value, label in categories %}
-                    <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-        </label>
-        <label class="search-input">
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <span class="visually-hidden">{% translate "Search" %}</span>
-            <input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="{% translate 'I’m looking for… (textbook, lamp, jacket)' %}">
-        </label>
-        <button type="submit" class="btn btn-warning search-button">{% translate "Search" %}</button>
+
+{% comment %}
+    ---------- Hero ----------
+    Only on the plain homepage. Once someone searches or filters,
+    the URL has ?q=... etc., "filters" is no longer empty, and we
+    hide the hero so the results move up where people can see them.
+{% endcomment %}
+{% if not filters %}
+<section class="mp-hero">
+    <div class="row align-items-center g-4">
+        {# Left: 8 of 12 columns on large screens, full width on small #}
+        <div class="col-lg-8">
+            <p class="mp-eyebrow">{% translate "The campus. Shared." %}</p>
+            <h1 class="mp-hero-title">{% translate "Find what you need." %}<br>{% translate "Pass on what you don’t." %}</h1>
+            <p class="mp-hero-lead">{% translate "Buy, sell and give away things with students in your university community." %}</p>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a href="#listings" class="btn btn-mp-light">{% translate "Explore listings" %} <i class="bi bi-arrow-right"></i></a>
+                <a href="{% url 'listings:create' %}" class="mp-hero-link"><i class="bi bi-plus-lg"></i> {% translate "List an item" %}</a>
+            </div>
+        </div>
+        {# Right: small card, hidden on phones and tablets (d-none d-lg-block) #}
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="mp-hero-card">
+                <p class="mp-eyebrow">{% translate "Made for students" %}</p>
+                <p class="mp-hero-card-title">{% translate "Good things" %}<br>{% translate "get shared." %}</p>
+                <p class="mp-hero-card-text">{% translate "A more affordable, sustainable way to get what you need." %}</p>
+                <span class="mp-hero-card-text"><i class="bi bi-arrow-up-right"></i> {% translate "Your campus community" %}</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% comment %}
+    ---------- Search ----------
+    method="get" puts the answers in the URL: /?q=lamp&campus=naryn
+    The view (ListingListView.get_queryset) reads them from there.
+    The campus and checkboxes send the form as soon as they change
+    (onchange="this.form.submit()"), so there's no need to press Search.
+{% endcomment %}
+<form method="get" class="mp-search" role="search">
+    <div class="mp-search-box">
+        <i class="bi bi-search mp-search-icon" aria-hidden="true"></i>
+        <div class="flex-grow-1">
+            <label for="q" class="mp-search-label">{% translate "What are you looking for?" %}</label>
+            <input type="search" id="q" name="q" value="{{ filters.q }}" class="mp-search-input" placeholder="{% translate 'Try “textbook”, “lamp” or “jacket”' %}">
+        </div>
+        <button type="submit" class="btn btn-mp-primary">{% translate "Search" %}</button>
     </div>
 
-    <div class="search-extras">
-        <select name="campus" class="form-select form-select-sm" aria-label="{% translate "Campus" %}" onchange="this.form.submit()">
+    {# The category is picked with the tiles below. This hidden field remembers the chosen tile, so searching inside "Electronics" stays inside "Electronics". #}
+    {% if filters.category %}
+        <input type="hidden" name="category" value="{{ filters.category }}">
+    {% endif %}
+
+    {# Extra filters, small and centred under the search box #}
+    <div class="mp-filters">
+        <select name="campus" class="form-select form-select-sm" aria-label="{% translate 'Campus' %}" onchange="this.form.submit()">
             <option value="">{% translate "All campuses" %}</option>
             {% for value, label in campuses %}
                 <option value="{{ value }}" {% if filters.campus == value %}selected{% endif %}>{% blocktranslate %}{{ label }} campus{% endblocktranslate %}</option>
             {% endfor %}
         </select>
-        <div class="form-check form-check-inline mb-0">
+        <div class="form-check mb-0">
             <input class="form-check-input" type="checkbox" id="free" name="free" value="1" {% if filters.free %}checked{% endif %} onchange="this.form.submit()">
-            <label class="form-check-label small" for="free">{% translate "Free only" %}</label>
+            <label class="form-check-label" for="free">{% translate "Free only" %}</label>
         </div>
-        <div class="form-check form-check-inline mb-0">
+        <div class="form-check mb-0">
             <input class="form-check-input" type="checkbox" id="show_sold" name="show_sold" value="1" {% if filters.show_sold %}checked{% endif %} onchange="this.form.submit()">
-            <label class="form-check-label small" for="show_sold">{% translate "Show sold" %}</label>
+            <label class="form-check-label" for="show_sold">{% translate "Show sold" %}</label>
         </div>
-        {% if filters.q or filters.category or filters.campus or filters.free or filters.show_sold %}
-            <a href="{% url 'listings:index' %}" class="small ms-auto">{% translate "Clear all" %}</a>
+        {% if filters %}
+            <a href="{% url 'listings:index' %}">{% translate "Clear all" %}</a>
         {% endif %}
     </div>
 </form>
 
-<nav class="category-tiles mb-4" aria-label="{% translate "Categories" %}">
-    {% for tile in category_tiles %}
-        <a href="{{ tile.url }}" class="category-tile {% if tile.active %}is-active{% endif %}" style="--tile-bg: {{ tile.colour }}" {% if tile.active %}aria-current="true"{% endif %}>
-            <span class="category-tile-label">{{ tile.label }}</span>
-            <span class="category-tile-count">{% blocktranslate count counter=tile.count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</span>
-            <span class="category-tile-emoji" aria-hidden="true">{{ tile.emoji }}</span>
-            {% if tile.active %}<span class="category-tile-x" title="{% translate "Remove this filter" %}"><i class="bi bi-x"></i></span>{% endif %}
-        </a>
-    {% endfor %}
-</nav>
+{% comment %}
+    ---------- Category tiles (Asiljon's) ----------
+    The view builds category_tiles: label, emoji, colour, item count,
+    whether it's the active filter, and the link. Clicking the active
+    tile again removes the filter. --tile-bg passes each tile's colour
+    to the CSS.
+{% endcomment %}
+<section class="mp-categories" aria-labelledby="categories-title">
+    <h2 id="categories-title" class="mp-section-title">{% translate "Browse by category" %}</h2>
+    <nav class="category-tiles" aria-label="{% translate 'Categories' %}">
+        {% for tile in category_tiles %}
+            <a href="{{ tile.url }}" class="category-tile {% if tile.active %}is-active{% endif %}" style="--tile-bg: {{ tile.colour }}" {% if tile.active %}aria-current="true"{% endif %}>
+                <span class="category-tile-label">{{ tile.label }}</span>
+                <span class="category-tile-count">{% blocktranslate count counter=tile.count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</span>
+                <span class="category-tile-emoji" aria-hidden="true">{{ tile.emoji }}</span>
+                {% if tile.active %}<span class="category-tile-x" title="{% translate 'Remove this filter' %}"><i class="bi bi-x"></i></span>{% endif %}
+            </a>
+        {% endfor %}
+    </nav>
+</section>
 
-<div class="d-flex justify-content-between align-items-baseline mb-3">
-    <h1 class="h4 mb-0">
-        {% if current_category %}{{ current_category }}{% elif filters.free %}{% translate "Free stuff" %}{% else %}{% translate "All listings" %}{% endif %}
-        {% if filters.q %}<span class="text-muted fw-normal">· “{{ filters.q }}”</span>{% endif %}
-    </h1>
-    <span class="text-muted small">{% blocktranslate count counter=paginator.count %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktranslate %}</span>
+{# id="listings" is the target of the hero's "Explore listings" link #}
+<div id="listings" class="mp-section-head">
+    <div>
+        <h2 class="mp-section-title mb-1">
+            {% if current_category %}{{ current_category }}{% elif filters.free %}{% translate "Free stuff" %}{% elif filters %}{% translate "Search results" %}{% else %}{% translate "Good finds around campus" %}{% endif %}
+            {% if filters.q %}<span class="mp-section-query">· “{{ filters.q }}”</span>{% endif %}
+        </h2>
+        <p class="mp-section-sub">{% translate "Useful things, shared by students like you." %}</p>
+    </div>
+    <span class="mp-section-sub">{% blocktranslate count counter=paginator.count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</span>
 </div>
 
-<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
-    {% for listing in listings %}
-        <div class="col">{% include 'listings/_listing_card.html' %}</div>
-    {% empty %}
-        <div class="col-12">
-            <div class="text-center text-muted py-5">
-                <p class="mb-3">{% translate "No listings match your search yet." %}</p>
-                <a href="{% url 'listings:create' %}" class="btn btn-warning">{% translate "Be the first to sell something" %}</a>
-            </div>
-        </div>
-    {% endfor %}
-</div>
+{% comment %}
+    Grid: row-cols-* = how many cards per row at each screen size.
+    1 on phones, 2 from "sm" (576px), 3 from "md" (768px), 4 from "lg" (992px).
+    The empty message lives OUTSIDE this row: inside it, row-cols-lg-4
+    would squeeze the message into a quarter-width column.
+{% endcomment %}
+{% if listings %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+        {% for listing in listings %}
+            <div class="col">{% include 'listings/_listing_card.html' %}</div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mp-empty">
+        <div class="mp-empty-icon"><i class="bi bi-search"></i></div>
+        {% if filters %}
+            <h3 class="h5">{% translate "Nothing matches that search" %}</h3>
+            <p>{% translate "Try another word, pick a different category, or clear the filters." %}</p>
+            <a href="{% url 'listings:index' %}" class="btn btn-mp-light">{% translate "Clear filters" %}</a>
+        {% else %}
+            <h3 class="h5">{% translate "Nothing here yet" %}</h3>
+            <p>{% translate "Old textbooks, a lamp, a jacket you never wear? Someone on campus probably needs it." %}</p>
+            <a href="{% url 'listings:create' %}" class="btn btn-mp-primary"><i class="bi bi-plus-lg"></i> {% translate "List the first item" %}</a>
+        {% endif %}
+    </div>
+{% endif %}
 
+{# Pagination. "querystring" comes from the view: the current filters without the page number, so changing page keeps the filters #}
 {% if is_paginated %}
-<nav class="mt-4" aria-label="{% translate "Pages" %}">
-    <ul class="pagination justify-content-center">
-        {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">{% translate "Previous" %}</a></li>
-        {% endif %}
-        <li class="page-item disabled"><span class="page-link">{% blocktranslate with number=page_obj.number total=paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span></li>
-        {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">{% translate "Next" %}</a></li>
-        {% endif %}
-    </ul>
+<nav class="mp-pagination" aria-label="{% translate 'Pages' %}">
+    {% if page_obj.has_previous %}
+        <a class="mp-page-btn" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-arrow-left"></i> {% translate "Previous" %}</a>
+    {% else %}
+        <span class="mp-page-btn disabled" aria-disabled="true"><i class="bi bi-arrow-left"></i> {% translate "Previous" %}</span>
+    {% endif %}
+
+    <span class="mp-page-info">{% blocktranslate with number=page_obj.number total=paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+
+    {% if page_obj.has_next %}
+        <a class="mp-page-btn" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% translate "Next" %} <i class="bi bi-arrow-right"></i></a>
+    {% else %}
+        <span class="mp-page-btn disabled" aria-disabled="true">{% translate "Next" %} <i class="bi bi-arrow-right"></i></span>
+    {% endif %}
 </nav>
 {% endif %}
 {% endblock %}

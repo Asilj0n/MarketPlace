@@ -292,7 +292,10 @@ class CategoryTileTests(TestCase):
         response, tiles = self.tiles(category='furniture', q='lamp')
         self.assertTrue(tiles['Dorm & furniture']['active'])
         self.assertNotIn('category=', tiles['Dorm & furniture']['url'])
-        self.assertContains(response, '<h1 class="h4 mb-0">\n        Dorm &amp; furniture', html=False)
+        # The heading names the chosen category (checked via the context, not the exact HTML,
+        # so restyling the page doesn't break the test).
+        self.assertEqual(response.context['current_category'], 'Dorm & furniture')
+        self.assertContains(response, 'Dorm &amp; furniture')
 
     def test_free_tile(self):
         _, tiles = self.tiles()

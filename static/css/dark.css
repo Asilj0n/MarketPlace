@@ -2,15 +2,24 @@
    Bootstrap 5.3 recolours its own components when <html data-bs-theme="dark">.
    These rules recolour our own components, which use fixed light colours. */
 [data-bs-theme="dark"] {
-    --mp-bg: #121417;
-    --mp-surface: #1b1e23;
-    --mp-surface-2: #23272e;
-    --mp-surface-3: #2c313a;
-    --mp-border: #30353d;
-    --mp-text: #e9ecef;
-    --mp-muted: #9aa1a9;
+    /* Same token names as style.css, dark values.
+       The darks have a little green in them, so dark mode
+       still feels like the MarketPlace design. */
+    --mp-bg: #0f1512;
+    --mp-surface: #171f1b;
+    --mp-surface-2: #1e2823;
+    --mp-surface-3: #27332d;
+    --mp-border: #2d3a33;
+    --mp-text: #e6ece8;
+    --mp-muted: #9aa8a0;
+    --mp-accent: #7cc9a1;        /* lighter green: readable on dark */
+    --mp-accent-hover: #a6dcbf;
+    --mp-heading: var(--mp-text);
+    --mp-soft: #1d3328;
     --bs-body-bg: var(--mp-surface);
     --bs-border-color: var(--mp-border);
+    --bs-link-color-rgb: 124, 201, 161;        /* = #7cc9a1 */
+    --bs-link-hover-color-rgb: 166, 220, 191;  /* = #a6dcbf */
     color-scheme: dark;
 }
 
@@ -34,19 +43,18 @@
 /* Listing cards */
 [data-bs-theme="dark"] .listing-card,
 [data-bs-theme="dark"] .pf-bought { border-color: var(--mp-border); }
-[data-bs-theme="dark"] .listing-frame { background: linear-gradient(135deg, var(--mp-surface-2), var(--mp-surface-3)); }
-[data-bs-theme="dark"] .listing-photo,
-[data-bs-theme="dark"] .listing-photo-placeholder,
+/* (Card photos and their frame use --mp-soft, which is already dark here.) */
 [data-bs-theme="dark"] .listing-detail-photo,
 [data-bs-theme="dark"] .detail-photo-wrap,
 [data-bs-theme="dark"] .delete-thumb-placeholder,
 [data-bs-theme="dark"] .photo-preview { background-color: var(--mp-surface-2); }
 [data-bs-theme="dark"] .listing-frame .listing-photo-placeholder { background: transparent; }
-[data-bs-theme="dark"] .listing-hover-pill { background: rgba(27, 30, 35, .92); color: var(--mp-text); }
+[data-bs-theme="dark"] .listing-hover-pill { background: rgba(23, 31, 27, .92); color: var(--mp-text); }
 @media (hover: hover) and (pointer: fine) {
-    [data-bs-theme="dark"] .listing-card:hover { border-color: #3a4049; box-shadow: 0 1.25rem 2.5rem -1rem rgba(0, 0, 0, .7); }
-    [data-bs-theme="dark"] .listing-card:hover .card-title a { color: #fff !important; }
+    [data-bs-theme="dark"] .listing-card:hover { border-color: var(--mp-surface-3); box-shadow: 0 1.25rem 2.5rem -1rem rgba(0, 0, 0, .7); }
 }
+/* The pale amber "Reserved" badge would glow on a dark card */
+[data-bs-theme="dark"] .mp-status-reserved { background-color: rgba(245, 196, 81, .15); color: #f5c451; }
 [data-bs-theme="dark"] .avatar-initial { background-color: var(--mp-surface-3); color: #ffc107; }
 [data-bs-theme="dark"] .reviewing-badge { background-color: var(--mp-surface-3); }
 [data-bs-theme="dark"] .cart-action { background-color: rgba(25, 135, 84, .15); }
@@ -55,13 +63,11 @@
 [data-bs-theme="dark"] .chat-placeholder-icon { background-color: rgba(255, 193, 7, .15); color: #ffc107; }
 [data-bs-theme="dark"] .danger-icon { background-color: rgba(220, 53, 69, .18); }
 
-/* Browse: search panel and category tiles (pastel tiles are dimmed) */
-[data-bs-theme="dark"] .search-panel { background-color: var(--mp-surface); border: 1px solid var(--mp-border); }
-[data-bs-theme="dark"] .category-tile { color: var(--mp-text); background-color: color-mix(in srgb, var(--tile-bg, #eef1f5) 30%, #1e2a3a 20%, var(--mp-surface)); }
-[data-bs-theme="dark"] .category-tile-count { color: var(--mp-muted); }
+/* Browse: category tiles. The pastel colours would glow on a dark page,
+   so color-mix() blends 30% of the tile's colour into the dark surface. */
+[data-bs-theme="dark"] .category-tile { background-color: color-mix(in srgb, var(--tile-bg, #eef1f5) 30%, var(--mp-surface)); }
 [data-bs-theme="dark"] .category-tile:hover { color: #fff; }
-[data-bs-theme="dark"] .category-tile.is-active { border-color: #ffc107; }
-[data-bs-theme="dark"] .category-tile-x { background-color: #ffc107; color: #16181c; }
+[data-bs-theme="dark"] .category-tile.is-active { border-color: var(--mp-accent); }
 
 /* Chat */
 [data-bs-theme="dark"] .chat-sidebar,
@@ -111,32 +117,13 @@
 [data-bs-theme="dark"] .pf-tabs .nav-link:not(.active) .pf-tab-count { background: #5c636a; color: #fff; }
 
 [data-bs-theme="dark"] .listing-action { background: var(--mp-surface-2); color: var(--mp-text); box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .5); }
-[data-bs-theme="dark"] .listing-action:hover { background: #ffc107; color: #16181c; }
-[data-bs-theme="dark"] .save-toggle.is-saved .bi-bookmark-fill { color: #ffc107; }
-[data-bs-theme="dark"] .mp-toast { background: #e9ecef; color: #16181c; }
-[data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: #b8860b; }
+/* On a dark page the "Saved" toast flips to light, so it stands out */
+[data-bs-theme="dark"] .mp-toast { background: var(--mp-text); color: var(--mp-bg); }
+[data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: var(--mp-green-700); }
 
-/* Navbar buttons: theme and language */
-.nav-tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .3rem;
-    height: 2.1rem;
-    min-width: 2.1rem;
-    padding: 0 .55rem;
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 2rem;
-    background: transparent;
-    color: rgba(255, 255, 255, .8);
-    font-size: .85rem;
-    font-weight: 600;
-    transition: background .15s ease, color .15s ease, border-color .15s ease;
-}
-.nav-tool:hover { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .35); }
-.nav-tool .bi { font-size: 1rem; }
+/* Theme switch: moon in light mode, sun in dark mode (button styles are in style.css) */
 .theme-toggle .bi-sun-fill { display: none; }
-[data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #ffc107; }
+[data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #f5c451; }
 [data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill { display: none; }
 [data-bs-theme="dark"] .photo-slot .photo-preview:hover { background-color: rgba(255, 193, 7, .08); }
 [data-bs-theme="dark"] .gallery-thumb { background: var(--mp-surface-2); }

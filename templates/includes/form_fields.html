@@ -51,10 +51,10 @@
                         <img src="{% if field.value and field.value.url %}{{ field.value.url }}{% endif %}" alt="{% translate "Photo preview" %}"
                              {% if not field.value or not field.value.url %}hidden{% endif %}>
                         <span class="photo-preview-empty" {% if field.value and field.value.url %}hidden{% endif %}>
-                            <i class="bi {% if forloop.first %}bi-camera{% else %}bi-plus-lg{% endif %}"></i>
+                            <i class="bi {% if field.name == 'image' %}bi-camera{% else %}bi-plus-lg{% endif %}"></i>
                             <span>{{ field.label }}</span>
                         </span>
-                        {% if forloop.first %}<span class="photo-main-tag">{% translate "Main" %}</span>{% endif %}
+                        {% if field.name == 'image' %}<span class="photo-main-tag">{% translate "Main" %}</span>{% endif %}
                     </label>
                     {{ field }}
                     {% for error in field.errors %}

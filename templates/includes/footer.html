@@ -3,7 +3,8 @@
     <div class="container footer-main">
         <div class="row g-4">
             <div class="col-lg-3">
-                <a href="{% url 'listings:index' %}" class="footer-brand">Market<span>Place</span></a>
+                {# Same logo as the navbar; the site name is not translated #}
+                <a href="{% url 'listings:index' %}" class="footer-brand"><span class="mp-logo" aria-hidden="true">M</span>MarketPlace</a>
                 <p class="footer-about">
                     {% blocktranslate trimmed %}
                         Buy, sell and give away things between students of the University of Central Asia.
@@ -26,7 +27,7 @@
                 <h2 class="footer-heading">{% translate "Marketplace" %}</h2>
                 <ul class="footer-links">
                     <li><a href="{% url 'listings:index' %}">{% translate "Browse all listings" %}</a></li>
-                    <li><a href="{% url 'listings:create' %}">{% translate "Sell an item" %}</a></li>
+                    <li><a href="{% url 'listings:create' %}">{% translate "List an item" %}</a></li>
                     {% if user.is_authenticated %}
                         <li><a href="{% url 'cart:detail' %}">{% translate "My wishlist" %}</a></li>
                         <li><a href="{% url 'chat:inbox' %}">{% translate "Chat" %}</a></li>
@@ -61,6 +62,7 @@
     <div class="footer-bottom">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
             <span>&copy; {{ footer_year }} MarketPlace · {% translate "for UCA students" %}</span>
+            <span class="footer-tagline">{% translate "Buy less new. Share more." %}</span>
             <a href="#top" class="footer-top" aria-label="{% translate "Back to top" %}"><i class="bi bi-arrow-up-short"></i>{% translate "Back to top" %}</a>
         </div>
     </div>
