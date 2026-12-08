@@ -138,3 +138,5 @@
 .theme-toggle .bi-sun-fill { display: none; }
 [data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #ffc107; }
 [data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill { display: none; }
+[data-bs-theme="dark"] .photo-slot .photo-preview:hover { background-color: rgba(255, 193, 7, .08); }
+[data-bs-theme="dark"] .gallery-thumb { background: var(--mp-surface-2); }

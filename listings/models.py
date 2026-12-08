@@ -62,7 +62,10 @@ class Listing(models.Model):
     campus = models.CharField(
         _('campus'), max_length=20, choices=Campus.choices, help_text=_('Where buyers can pick the item up.')
     )
-    image = models.ImageField(upload_to='listings', blank=True)
+    image = models.ImageField(_('main photo'), upload_to='listings', blank=True)
+    # Up to two extra photos, shown when the card is hovered and in the gallery on the listing page.
+    image_2 = models.ImageField(_('photo 2'), upload_to='listings', blank=True)
+    image_3 = models.ImageField(_('photo 3'), upload_to='listings', blank=True)
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.AVAILABLE, db_index=True
     )
@@ -85,6 +88,23 @@ class Listing(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        # Close the gaps between photos, so the main photo is always filled when there is any photo
+        # (other pages only show the main one).
+        photos = [photo for photo in (self.image, self.image_2, self.image_3) if photo]
+        photos += [None] * (3 - len(photos))
+        for name, photo in zip(('image', 'image_2', 'image_3'), photos):
+            setattr(self, name, photo)
+            if photo:
+                # A moved photo still points at its old field; a new upload would be saved there too.
+                photo.field = self._meta.get_field(name)
+        super().save(*args, **kwargs)
+
+    @property
+    def photos(self):
+        """The listing's photos, main photo first."""
+        return [photo for photo in (self.image, self.image_2, self.image_3) if photo]
 
     def get_absolute_url(self):
         return reverse('listings:detail', kwargs={'pk': self.pk})

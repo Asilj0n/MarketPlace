@@ -108,6 +108,23 @@ class BrowseTests(TestCase):
         listing = make_listing(self.seller, price=0)
         self.assertContains(self.client.get(listing.get_absolute_url()), 'Free')
 
+    def test_own_listings_are_not_in_the_browse_list(self):
+        me = User.objects.get(username='buyer')
+        make_listing(me, title='My lamp')
+        make_listing(me, title='My free mug', category='other', price=0)
+        make_listing(self.seller, title='Their desk', category='furniture')
+
+        response = self.client.get(reverse('listings:index'))
+        self.assertEqual([listing.title for listing in response.context['listings']], ['Their desk'])
+        tiles = {tile['label']: tile['count'] for tile in response.context['category_tiles']}
+        self.assertEqual(tiles['Textbooks & study materials'], 0)
+        self.assertEqual(tiles['Free stuff'], 0)
+        self.assertEqual(tiles['Dorm & furniture'], 1)
+
+        # Visitors who aren't logged in see everything; the seller still opens their own listing.
+        self.client.logout()
+        self.assertEqual(len(self.client.get(reverse('listings:index')).context['listings']), 3)
+
 
 @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
 class SellTests(TestCase):
@@ -135,6 +152,50 @@ class SellTests(TestCase):
         self.assertEqual(listing.status, Listing.Status.AVAILABLE)
         self.assertTrue(listing.is_free)
         self.assertTrue(listing.image.name.startswith('listings/'))
+
+    def photo(self, name):
+        return SimpleUploadedFile(name, TINY_GIF, content_type='image/gif')
+
+    def test_listing_with_three_photos_has_a_gallery(self):
+        self.client.force_login(make_user('seller'))
+        self.client.post(reverse('listings:create'), {
+            'title': 'Desk lamp', 'description': 'Works fine', 'category': 'furniture',
+            'condition': 'good', 'price': 100, 'campus': 'naryn',
+            'image': self.photo('a.gif'), 'image_2': self.photo('b.gif'), 'image_3': self.photo('c.gif'),
+        })
+        listing = Listing.objects.get()
+        self.assertEqual(len(listing.photos), 3)
+
+        response = self.client.get(listing.get_absolute_url())
+        self.assertContains(response, 'data-gallery-next')
+        self.assertContains(response, 'class="gallery-thumb ', count=1)  # the active one
+        self.assertContains(response, 'data-index=', count=3)
+
+        self.client.force_login(make_user('buyer'))
+        response = self.client.get(reverse('listings:index'))
+        self.assertContains(response, 'data-photo-cycle')
+        self.assertContains(response, 'listing-photo-extra', count=2)
+
+    def test_extra_photo_moves_up_when_main_photo_is_removed(self):
+        user = make_user('seller')
+        self.client.force_login(user)
+        listing = make_listing(user, image=self.photo('a.gif'), image_2=self.photo('b.gif'))
+        second = listing.image_2.name
+
+        self.client.post(reverse('listings:update', args=[listing.pk]), {
+            'title': listing.title, 'description': 'x', 'category': listing.category,
+            'condition': 'good', 'price': 100, 'campus': 'naryn', 'image-clear': 'on',
+        })
+        listing.refresh_from_db()
+        self.assertEqual(listing.image.name, second)
+        self.assertFalse(listing.image_2)
+
+    def test_single_photo_has_no_arrows(self):
+        user = make_user('seller')
+        listing = make_listing(user, image_3=self.photo('only.gif'))
+        self.assertTrue(listing.image)  # the lone photo became the main one
+        response = self.client.get(listing.get_absolute_url())
+        self.assertNotContains(response, 'data-gallery-next')
 
     def test_negative_price_rejected(self):
         self.client.force_login(make_user('seller'))

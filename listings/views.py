@@ -23,7 +23,7 @@ class ListingListView(ListView):
 
     def get_queryset(self):
         params = self.request.GET
-        listings = Listing.objects.select_related('seller').with_reviewing_count()
+        listings = self.for_sale_to_user(Listing.objects.select_related('seller').with_reviewing_count())
 
         query = params.get('q', '').strip()
         if query:
@@ -36,6 +36,12 @@ class ListingListView(ListView):
             listings = listings.filter(price=0)
         if not params.get('show_sold'):
             listings = listings.exclude(status=Listing.Status.SOLD)
+        return listings
+
+    def for_sale_to_user(self, listings):
+        """Students only browse what they can buy: their own listings are left out (they're on the profile page)."""
+        if self.request.user.is_authenticated:
+            listings = listings.exclude(seller=self.request.user)
         return listings
 
     def get_context_data(self, **kwargs):
@@ -59,7 +65,7 @@ class ListingListView(ListView):
         """The coloured category tiles: each one filters by its category (or turns the filter off
         if it's already on), keeping the search words and campus."""
         params = self.request.GET
-        on_sale = Listing.objects.filter(status=Listing.Status.AVAILABLE)
+        on_sale = self.for_sale_to_user(Listing.objects.filter(status=Listing.Status.AVAILABLE))
         counts = dict(on_sale.values_list('category').annotate(n=Count('id')).order_by())
         keep = params.copy()
         for key in ['page', 'category', 'free']:
