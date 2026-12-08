@@ -1,0 +1,5 @@
+{# One photo slot on the listing form: a hidden file input (its label is the preview) and a "Remove" tick box. #}
+<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+{% if widget.is_initial and not widget.required %}
+    <label class="photo-remove"><input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}> {{ widget.clear_checkbox_label }}</label>
+{% endif %}

@@ -44,7 +44,6 @@
 [data-bs-theme="dark"] .listing-card,
 [data-bs-theme="dark"] .pf-bought { border-color: var(--mp-border); }
 /* (Card photos and their frame use --mp-soft, which is already dark here.) */
-[data-bs-theme="dark"] .listing-detail-photo,
 [data-bs-theme="dark"] .detail-photo-wrap,
 [data-bs-theme="dark"] .delete-thumb-placeholder,
 [data-bs-theme="dark"] .photo-preview { background-color: var(--mp-surface-2); }
@@ -125,3 +124,5 @@
 .theme-toggle .bi-sun-fill { display: none; }
 [data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #f5c451; }
 [data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill { display: none; }
+[data-bs-theme="dark"] .photo-slot .photo-preview:hover { background-color: rgba(255, 193, 7, .08); }
+[data-bs-theme="dark"] .gallery-thumb { background: var(--mp-surface-2); }

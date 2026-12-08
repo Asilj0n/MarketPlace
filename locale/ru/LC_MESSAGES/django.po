@@ -93,6 +93,15 @@ msgstr "Предпросмотр фото"
 msgid "No photo chosen"
 msgstr "Фото не выбрано"
 
+msgid "Photos"
+msgstr "Фотографии"
+
+msgid "Main"
+msgstr "Главное"
+
+msgid "Add up to 3 photos. The first one is shown on the listings page; buyers see the others when they hover over the item or open it."
+msgstr "Добавьте до 3 фотографий. Первая показывается в списке объявлений, остальные покупатели увидят, наведя курсор на товар или открыв его."
+
 msgid "Items you like, kept here until you’re ready. Sellers only hear from you when you press <strong>I want to buy</strong>."
 msgstr "Понравившиеся вещи хранятся здесь, пока вы не решите. Продавец узнает о вас, только когда вы нажмёте <strong>Хочу купить</strong>."
 
@@ -296,6 +305,20 @@ msgstr "Отмена, оставить"
 msgid "Back to listings"
 msgstr "Назад к объявлениям"
 
+#, python-format
+msgid "photo %(number)s of %(total)s"
+msgstr "фото %(number)s из %(total)s"
+
+msgid "Previous photo"
+msgstr "Предыдущее фото"
+
+msgid "Next photo"
+msgstr "Следующее фото"
+
+#, python-format
+msgid "Show photo %(number)s"
+msgstr "Показать фото %(number)s"
+
 msgid "Description"
 msgstr "Описание"
 
@@ -468,6 +491,13 @@ msgstr "Страница %(number)s из %(total)s"
 
 msgid "Next"
 msgstr "Вперёд"
+
+#, python-format
+msgid "%(counter)s photo"
+msgid_plural "%(counter)s photos"
+msgstr[0] "%(counter)s фото"
+msgstr[1] "%(counter)s фото"
+msgstr[2] "%(counter)s фото"
 
 msgid "View details"
 msgstr "Подробнее"
@@ -699,8 +729,14 @@ msgstr "Здравствуйте! Меня интересует «%(title)s» (%
 msgid "That’s your own listing."
 msgstr "Это ваше собственное объявление."
 
-msgid "Photo"
-msgstr "Фото"
+msgid "Main photo"
+msgstr "Главное фото"
+
+msgid "Photo 2"
+msgstr "Фото 2"
+
+msgid "Photo 3"
+msgstr "Фото 3"
 
 msgid "title"
 msgstr "название"
@@ -719,6 +755,15 @@ msgstr "цена"
 
 msgid "campus"
 msgstr "кампус"
+
+msgid "main photo"
+msgstr "главное фото"
+
+msgid "photo 2"
+msgstr "фото 2"
+
+msgid "photo 3"
+msgstr "фото 3"
 
 msgid "Textbooks & study materials"
 msgstr "Учебники и материалы"
@@ -919,3 +964,6 @@ msgstr "Разместить первую вещь"
 
 msgid "Listed by %(name)s · %(campus)s"
 msgstr "Продавец: %(name)s · %(campus)s"
+
+msgid "Click to see the photo full screen"
+msgstr "Нажмите, чтобы открыть фото на весь экран"
