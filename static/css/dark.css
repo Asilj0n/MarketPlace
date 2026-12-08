@@ -44,7 +44,6 @@
 [data-bs-theme="dark"] .listing-card,
 [data-bs-theme="dark"] .pf-bought { border-color: var(--mp-border); }
 /* (Card photos and their frame use --mp-soft, which is already dark here.) */
-[data-bs-theme="dark"] .listing-detail-photo,
 [data-bs-theme="dark"] .detail-photo-wrap,
 [data-bs-theme="dark"] .delete-thumb-placeholder,
 [data-bs-theme="dark"] .photo-preview { background-color: var(--mp-surface-2); }

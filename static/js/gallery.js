@@ -1,10 +1,17 @@
-// Photo gallery on the listing page: < and > buttons, the thumbnails, arrow keys and swiping on phones.
-document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
-    var track = gallery.querySelector('.gallery-track');
-    var slides = gallery.querySelectorAll('.gallery-slide');
-    var counter = gallery.querySelector('[data-gallery-current]');
-    var thumbs = gallery.parentElement.querySelectorAll('[data-gallery-thumbs] .gallery-thumb');
+// Photos on the listing page.
+// - Several photos: < and > buttons, the thumbnails, arrow keys and swiping on phones.
+// - Clicking a photo opens it full screen; there the arrows (and arrow keys) move through the photos too.
+document.querySelectorAll('[data-photo-stage]').forEach(function (stage) {
+    var track = stage.querySelector('.gallery-track');
+    var slides = stage.querySelectorAll('.gallery-slide');
+    var photos = stage.querySelectorAll('.listing-detail-photo');
+    var counter = stage.querySelector('[data-gallery-current]');
+    var thumbs = stage.parentElement.querySelectorAll('[data-gallery-thumbs] .gallery-thumb');
     var current = 0;
+
+    if (!photos.length) {
+        return;
+    }
 
     function show(index) {
         current = (index + slides.length) % slides.length;  // wraps around at both ends
@@ -14,22 +21,67 @@ document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
         if (counter) {
             counter.textContent = current + 1;
         }
+        showInLightbox();
     }
 
-    gallery.querySelector('[data-gallery-prev]').addEventListener('click', function () { show(current - 1); });
-    gallery.querySelector('[data-gallery-next]').addEventListener('click', function () { show(current + 1); });
+    // ---- Full-screen view ----
+    var lightbox = stage.parentElement.querySelector('[data-lightbox]');
+    var bigImg = lightbox && lightbox.querySelector('[data-lightbox-img]');
+    var bigCounter = lightbox && lightbox.querySelector('[data-lightbox-current]');
+
+    function showInLightbox() {
+        if (!bigImg) {
+            return;
+        }
+        bigImg.src = photos[current].getAttribute('src');
+        if (bigCounter) {
+            bigCounter.textContent = current + 1;
+        }
+    }
+
+    if (lightbox && typeof lightbox.showModal === 'function') {
+        photos.forEach(function (photo) {
+            photo.addEventListener('click', function () {
+                showInLightbox();
+                lightbox.showModal();
+            });
+        });
+        lightbox.querySelector('[data-lightbox-close]').addEventListener('click', function () { lightbox.close(); });
+        // A click on the dark area around the photo closes it.
+        lightbox.addEventListener('click', function (event) {
+            if (event.target === lightbox) {
+                lightbox.close();
+            }
+        });
+        var prev = lightbox.querySelector('[data-lightbox-prev]');
+        var next = lightbox.querySelector('[data-lightbox-next]');
+        if (prev && next) {
+            prev.addEventListener('click', function () { show(current - 1); });
+            next.addEventListener('click', function () { show(current + 1); });
+            lightbox.addEventListener('keydown', function (event) {
+                if (event.key === 'ArrowLeft') { show(current - 1); event.preventDefault(); }
+                if (event.key === 'ArrowRight') { show(current + 1); event.preventDefault(); }
+            });
+        }
+    }
+
+    // ---- Several photos: arrows, thumbnails, keys, swipe ----
+    if (!stage.hasAttribute('data-gallery')) {
+        return;
+    }
+    stage.querySelector('[data-gallery-prev]').addEventListener('click', function () { show(current - 1); });
+    stage.querySelector('[data-gallery-next]').addEventListener('click', function () { show(current + 1); });
     thumbs.forEach(function (thumb) {
         thumb.addEventListener('click', function () { show(Number(thumb.dataset.index)); });
     });
-    gallery.addEventListener('keydown', function (event) {
+    stage.addEventListener('keydown', function (event) {
         if (event.key === 'ArrowLeft') { show(current - 1); event.preventDefault(); }
         if (event.key === 'ArrowRight') { show(current + 1); event.preventDefault(); }
     });
 
-    // Swipe left or right on touch screens.
     var startX = null;
-    gallery.addEventListener('touchstart', function (event) { startX = event.touches[0].clientX; }, { passive: true });
-    gallery.addEventListener('touchend', function (event) {
+    stage.addEventListener('touchstart', function (event) { startX = event.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', function (event) {
         if (startX === null) {
             return;
         }

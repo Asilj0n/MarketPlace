@@ -964,3 +964,6 @@ msgstr "Разместить первую вещь"
 
 msgid "Listed by %(name)s · %(campus)s"
 msgstr "Продавец: %(name)s · %(campus)s"
+
+msgid "Click to see the photo full screen"
+msgstr "Нажмите, чтобы открыть фото на весь экран"
