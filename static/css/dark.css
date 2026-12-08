@@ -2,15 +2,22 @@
    Bootstrap 5.3 recolours its own components when <html data-bs-theme="dark">.
    These rules recolour our own components, which use fixed light colours. */
 [data-bs-theme="dark"] {
-    --mp-bg: #121417;
-    --mp-surface: #1b1e23;
-    --mp-surface-2: #23272e;
-    --mp-surface-3: #2c313a;
-    --mp-border: #30353d;
-    --mp-text: #e9ecef;
-    --mp-muted: #9aa1a9;
+    /* Same token names as style.css, dark values.
+       The darks have a little green in them, so dark mode
+       still feels like the Marketplace design. */
+    --mp-bg: #0f1512;
+    --mp-surface: #171f1b;
+    --mp-surface-2: #1e2823;
+    --mp-surface-3: #27332d;
+    --mp-border: #2d3a33;
+    --mp-text: #e6ece8;
+    --mp-muted: #9aa8a0;
+    --mp-accent: #7cc9a1;        /* lighter green: readable on dark */
+    --mp-accent-hover: #a6dcbf;
     --bs-body-bg: var(--mp-surface);
     --bs-border-color: var(--mp-border);
+    --bs-link-color-rgb: 124, 201, 161;        /* = #7cc9a1 */
+    --bs-link-hover-color-rgb: 166, 220, 191;  /* = #a6dcbf */
     color-scheme: dark;
 }
 
