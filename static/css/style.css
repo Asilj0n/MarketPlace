@@ -1051,3 +1051,107 @@ body {
 .mp-toast.show { transform: translate(-50%, 0); opacity: 1; }
 .mp-toast .bi { color: #a6dcbf; }
 .mp-toast a { color: #a6dcbf; font-weight: 600; margin-left: .25rem; }
+
+/* Listing form: up to three photos side by side, the first one is the main photo */
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+}
+.photo-slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    font-size: .8rem;
+}
+.photo-slot .photo-preview {
+    position: relative;
+    display: block;
+    max-width: none;
+    margin: 0;
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+.photo-slot .photo-preview:hover { border-color: var(--mp-accent); background-color: var(--mp-soft); }
+.photo-slot:first-child .photo-preview { border-style: solid; }
+.photo-slot .photo-preview-empty { text-align: center; padding: .25rem; }
+.photo-slot .photo-preview-empty .bi { font-size: 1.5rem; }
+.photo-slot input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.photo-slot input[type="file"]:focus-visible + .photo-remove,
+.photo-slot:focus-within .photo-preview { border-color: var(--mp-accent); }
+.photo-slot.has-error .photo-preview { border-color: var(--bs-danger); }
+.photo-main-tag {
+    position: absolute;
+    left: .4rem;
+    top: .4rem;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    background: var(--mp-green-700);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 600;
+}
+.photo-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    color: var(--bs-secondary-color);
+    cursor: pointer;
+}
+.photo-remove input { margin: 0; }
+
+/* Cards with several photos: the extra ones are stacked on the main photo and take turns on hover */
+.listing-frame .listing-photo-extra {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .5s ease, opacity .45s ease;
+}
+.listing-frame .listing-photo-extra.is-active { opacity: 1; }
+.listing-dots {
+    position: absolute;
+    left: 50%;
+    top: .7rem;
+    z-index: 1;
+    display: flex;
+    gap: .3rem;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+.listing-dots span {
+    width: .45rem;
+    height: .45rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .6);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);
+    transition: width .3s ease, background-color .3s ease;
+}
+.listing-dots span.is-active { width: 1.1rem; background: #fff; }
+/* Small "3 photos" tag in the corner, so people know there is more to see */
+.listing-photo-count {
+    position: absolute;
+    left: .5rem;
+    bottom: .5rem;
+    z-index: 1;
+    padding: .1rem .45rem;
+    border-radius: 999px;
+    background: rgba(17, 19, 23, .6);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 600;
+    transition: opacity .3s ease;
+}
+/* Free items have a "Free" tag in that corner: sit just above it */
+.listing-frame:has(.mp-card-flag) .listing-photo-count { bottom: 2.6rem; }
+@media (hover: hover) and (pointer: fine) {
+    .listing-card:hover .listing-dots { opacity: 1; }
+    .listing-card:hover .listing-photo-count { opacity: 0; }
+}

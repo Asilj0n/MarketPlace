@@ -8,10 +8,24 @@
 <a href="{% url 'listings:index' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> {% translate "Back to listings" %}</a>
 
 <div class="row g-4 mt-1">
-    <div class="col-lg-7">
+    <div class="col-md-6 col-lg-5 col-xl-6 detail-photo-col">
+        {% with photos=listing.photos %}
+        {# The frame plus the < > buttons: on wide screens the buttons sit outside the photo, in the gap next to it. #}
+        <div class="detail-photo-area" data-photo-stage{% if photos|length > 1 %} data-gallery tabindex="0" aria-roledescription="carousel" aria-label="{% translate "Photos" %}"{% endif %}>
         <div class="detail-photo-wrap {% if listing.status == 'sold' %}is-sold{% endif %}">
-            {% if listing.image %}
-                <img src="{{ listing.image.url }}" class="listing-detail-photo" alt="{{ listing.title }}">
+            {% if photos %}
+                <div class="gallery-track">
+                    {% for photo in photos %}
+                        <div class="gallery-slide" {% if not forloop.first %}aria-hidden="true"{% endif %}>
+                            <img src="{{ photo.url }}" class="listing-detail-photo" data-zoom-index="{{ forloop.counter0 }}"
+                                 title="{% translate "Click to see the photo full screen" %}"
+                                 alt="{{ listing.title }}{% if photos|length > 1 %} · {% blocktranslate with number=forloop.counter total=photos|length %}photo {{ number }} of {{ total }}{% endblocktranslate %}{% endif %}">
+                        </div>
+                    {% endfor %}
+                </div>
+                {% if photos|length > 1 %}
+                    <span class="gallery-counter" aria-live="polite"><span data-gallery-current>1</span> / {{ photos|length }}</span>
+                {% endif %}
             {% else %}
                 <div class="listing-photo-placeholder" aria-hidden="true">&#128230;</div>
             {% endif %}
@@ -19,6 +33,34 @@
                 <span class="detail-status-ribbon text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
             {% endif %}
         </div>
+        {% if photos|length > 1 %}
+            <button type="button" class="gallery-arrow is-prev" data-gallery-prev aria-label="{% translate "Previous photo" %}"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="gallery-arrow is-next" data-gallery-next aria-label="{% translate "Next photo" %}"><i class="bi bi-chevron-right"></i></button>
+        {% endif %}
+        </div>
+        {% if photos %}
+            {# Full-screen view: opens when the photo is clicked. Esc, the × button or a click outside closes it. #}
+            <dialog class="photo-lightbox" data-lightbox aria-label="{{ listing.title }}">
+                <button type="button" class="lightbox-close" data-lightbox-close aria-label="{% translate "Close" %}"><i class="bi bi-x-lg"></i></button>
+                <img src="" alt="{{ listing.title }}" data-lightbox-img>
+                {% if photos|length > 1 %}
+                    <button type="button" class="gallery-arrow is-prev" data-lightbox-prev aria-label="{% translate "Previous photo" %}"><i class="bi bi-chevron-left"></i></button>
+                    <button type="button" class="gallery-arrow is-next" data-lightbox-next aria-label="{% translate "Next photo" %}"><i class="bi bi-chevron-right"></i></button>
+                    <span class="gallery-counter"><span data-lightbox-current>1</span> / {{ photos|length }}</span>
+                {% endif %}
+            </dialog>
+        {% endif %}
+        {% if photos|length > 1 %}
+            <div class="gallery-thumbs" data-gallery-thumbs>
+                {% for photo in photos %}
+                    <button type="button" class="gallery-thumb{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}"
+                            aria-label="{% blocktranslate with number=forloop.counter %}Show photo {{ number }}{% endblocktranslate %}">
+                        <img src="{{ photo.url }}" alt="" loading="lazy">
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
 
         <section class="card detail-description mt-4 d-none d-lg-block">
             <div class="card-body">
@@ -28,7 +70,7 @@
         </section>
     </div>
 
-    <div class="col-lg-5">
+    <div class="col-md-6 col-lg-7 col-xl-6">
         <div class="card detail-info">
             <div class="card-body p-4">
                 <div class="d-flex flex-wrap gap-2 mb-2">
@@ -173,4 +215,5 @@
         </section>
     </div>
 </div>
+<script src="{% static 'js/gallery.js' %}" defer></script>
 {% endblock %}
