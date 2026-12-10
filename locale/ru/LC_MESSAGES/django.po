@@ -888,7 +888,7 @@ msgid "What are you looking for?"
 msgstr "Что вы ищете?"
 
 msgid "Try “textbook”, “lamp” or “jacket”"
-msgstr "Например, «учебник», «лампа» или «куртка»"
+msgstr "Например: учебник, лампа, куртка"
 
 msgid "Browse by category"
 msgstr "Категории"

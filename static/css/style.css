@@ -826,6 +826,10 @@ body {
     color: var(--mp-muted);
     margin: 0;
 }
+/* "2 items" stays on one line; the subtitle next to it wraps instead */
+.mp-section-count {
+    white-space: nowrap;
+}
 /* The search word next to the heading: Electronics · "lamp" */
 .mp-section-query {
     color: var(--mp-muted);
