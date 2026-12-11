@@ -44,12 +44,16 @@
 {% endcomment %}
 <form method="get" class="mp-search" role="search">
     <div class="mp-search-box">
-        <i class="bi bi-search mp-search-icon" aria-hidden="true"></i>
+        <i class="bi bi-search mp-search-icon d-none d-sm-block" aria-hidden="true"></i>
         <div class="flex-grow-1">
             <label for="q" class="mp-search-label">{% translate "What are you looking for?" %}</label>
             <input type="search" id="q" name="q" value="{{ filters.q }}" class="mp-search-input" placeholder="{% translate 'Try “textbook”, “lamp” or “jacket”' %}">
         </div>
-        <button type="submit" class="btn btn-mp-primary">{% translate "Search" %}</button>
+        {# On phones the button is just an icon, so the hint text has room #}
+        <button type="submit" class="btn btn-mp-primary" aria-label="{% translate 'Search' %}">
+            <i class="bi bi-search d-sm-none" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">{% translate "Search" %}</span>
+        </button>
     </div>
 
     {# The category is picked with the tiles below. This hidden field remembers the chosen tile, so searching inside "Electronics" stays inside "Electronics". #}
@@ -109,7 +113,7 @@
         </h2>
         <p class="mp-section-sub">{% translate "Useful things, shared by students like you." %}</p>
     </div>
-    <span class="mp-section-sub">{% blocktranslate count counter=paginator.count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</span>
+    <span class="mp-section-sub mp-section-count">{% blocktranslate count counter=paginator.count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</span>
 </div>
 
 {% comment %}

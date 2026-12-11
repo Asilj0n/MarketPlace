@@ -291,7 +291,8 @@ a.msg-request-item:hover {
 /* Phones: one column. The chat list shows until a chat is opened. */
 @media (max-width: 767.98px) {
     .chat-layout {
-        grid-template-columns: 1fr;
+        /* minmax(0, ...) lets the column shrink below long one-line previews */
+        grid-template-columns: minmax(0, 1fr);
         height: calc(100vh - 150px);
     }
     .chat-layout.has-active .chat-sidebar,
