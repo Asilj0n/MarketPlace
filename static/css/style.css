@@ -406,13 +406,10 @@ body {
     font-weight: 600;
 }
 
-/* "Log in" / "Log out": dark and bold, like in Figma.
-   Log out is a <button> (it sends a form): remove the button look. */
+/* "Log in": dark and bold, like in Figma */
 .mp-navbar .mp-nav-action {
     color: var(--mp-text);
     font-weight: 600;
-    background: none;
-    border: 0;
 }
 
 /* Chat and Wishlist icons, with a small unread badge */
@@ -439,29 +436,92 @@ body {
     }
 }
 
-/* Theme and language switches: small round outlined buttons */
-.nav-tool {
-    display: inline-flex;
+/* Profile menu: the photo button and the list it opens */
+.mp-user-btn {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: .3rem;
-    height: 2.1rem;
-    min-width: 2.1rem;
-    padding: 0 .55rem;
-    border: 1px solid var(--mp-border);
+    gap: .35rem;
+    padding: .2rem;
+    border: 0;
     border-radius: var(--mp-radius-pill);
-    background: transparent;
+    background: none;
     color: var(--mp-muted);
-    font-size: .85rem;
-    font-weight: 600;
-    transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
-.nav-tool:hover {
-    background: var(--mp-surface-2);
-    color: var(--mp-text);
+.mp-user-btn:hover,
+.mp-user-btn.show {
+    color: var(--mp-accent);
 }
-.nav-tool .bi {
+.mp-user-btn:focus-visible {
+    outline: 2px solid var(--mp-accent);
+    outline-offset: 2px;
+}
+.mp-user-btn .bi {
+    font-size: .75rem;
+}
+.mp-user-photo {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.mp-navbar .mp-user-photo.avatar-initial {
+    background-color: var(--mp-soft);
+    color: var(--mp-accent);
     font-size: 1rem;
+    font-weight: 700;
+}
+.mp-user-menu {
+    --bs-dropdown-bg: var(--mp-surface);
+    --bs-dropdown-border-color: var(--mp-border);
+    --bs-dropdown-border-radius: var(--mp-radius-md);
+    --bs-dropdown-link-color: var(--mp-text);
+    --bs-dropdown-link-hover-color: var(--mp-text);
+    --bs-dropdown-link-hover-bg: var(--mp-surface-2);
+    --bs-dropdown-link-active-color: var(--mp-accent);
+    --bs-dropdown-link-active-bg: var(--mp-soft);
+    --bs-dropdown-min-width: 14rem;
+}
+.mp-user-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding-block: .5rem;
+}
+.mp-user-menu .dropdown-item .bi {
+    font-size: 1.05rem;
+}
+.mp-user-name {
+    padding: .35rem 1rem .5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+@media (min-width: 992px) {
+    .mp-user-menu {
+        margin-top: .6rem !important;   /* Bootstrap sets its own small gap */
+        box-shadow: 0 .75rem 2rem rgba(23, 60, 43, .14);
+    }
+}
+@media (max-width: 991.98px) {
+    /* Inside the hamburger menu: no photo button, the items are simply listed */
+    .mp-user-btn {
+        display: none;
+    }
+    .mp-user-menu {
+        display: block;
+        margin-top: .5rem;
+        padding: .5rem 0 0;
+        border: 0;
+        border-top: 1px solid var(--mp-border);
+        border-radius: 0;
+        background: none;
+    }
+    .mp-user-menu .dropdown-item,
+    .mp-user-name {
+        padding-inline: 0;
+    }
+    .mp-user-menu .dropdown-item.active {
+        background: none;
+    }
 }
 
 /* "In your cart · View cart · Remove" row on the listing page */

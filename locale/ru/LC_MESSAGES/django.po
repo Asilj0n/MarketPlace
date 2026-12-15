@@ -30,6 +30,9 @@ msgstr "Продать вещь"
 msgid "Dark / light theme"
 msgstr "Тёмная / светлая тема"
 
+msgid "Account menu"
+msgstr "Меню профиля"
+
 msgid "Log out"
 msgstr "Выйти"
 
