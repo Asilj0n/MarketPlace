@@ -2,8 +2,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.generic import RedirectView
+from django.views.static import serve
 
 from users import views as user_views
 from users.forms import LoginForm, StyledPasswordResetForm, StyledSetPasswordForm
@@ -43,4 +44,10 @@ urlpatterns = [
         template_name='users/password_reset_complete.html',
     ), name='password_reset_complete'),
     path('profile/', user_views.profilepage, name='profile'),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)  # only adds a route when DEBUG is on
+
+if not settings.DEBUG:
+    # Uploaded photos on the real website. They are public: listings show them to every visitor.
+    urlpatterns.append(re_path(
+        r'^%s(?P<path>.*)$' % settings.MEDIA_URL.lstrip('/'), serve, {'document_root': settings.MEDIA_ROOT},
+    ))
