@@ -63,8 +63,13 @@
 [data-bs-theme="dark"] .danger-icon { background-color: rgba(220, 53, 69, .18); }
 
 /* Browse: category tiles. The pastel colours would glow on a dark page,
-   so color-mix() blends 30% of the tile's colour into the dark surface. */
+   so each tile keeps its own hue but gets a deep, calm version of it.
+   Older browsers don't know "hsl(from ...)" and use the color-mix() line. */
 [data-bs-theme="dark"] .category-tile { background-color: color-mix(in srgb, var(--tile-bg, #eef1f5) 30%, var(--mp-surface)); }
+@supports (color: hsl(from red h s l)) {
+    [data-bs-theme="dark"] .category-tile { background-color: hsl(from var(--tile-bg, #eef1f5) h calc(s * .45) 21%); }
+}
+[data-bs-theme="dark"] .category-tile-count { color: #b4c0b9; }
 [data-bs-theme="dark"] .category-tile:hover { color: #fff; }
 [data-bs-theme="dark"] .category-tile.is-active { border-color: var(--mp-accent); }
 
