@@ -9,3 +9,4 @@ venv/
 media/
 profile_pictures/
 pictures/
+staticfiles/

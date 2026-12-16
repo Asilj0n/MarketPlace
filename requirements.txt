@@ -1,2 +1,9 @@
-Django>=4.2
+# Install with: pip install -r requirements.txt
+Django>=5.2,<6.1
 Pillow>=10.0
+
+# For the real website (Azure)
+gunicorn>=23.0
+whitenoise>=6.7
+dj-database-url>=2.3
+psycopg[binary]>=3.2

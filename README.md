@@ -40,6 +40,7 @@ python -m venv venv
 venv\Scripts\activate            # Windows
 # source venv/bin/activate       # macOS / Linux
 pip install -r requirements.txt
+copy .env.example .env           # Windows (macOS / Linux: cp .env.example .env)
 python manage.py migrate
 python manage.py createsuperuser # optional, for /admin/
 python manage.py runserver
