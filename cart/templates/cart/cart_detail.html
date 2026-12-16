@@ -171,7 +171,7 @@
 {% if suggestions %}
     <section class="mt-5">
         <h2 class="h4 mb-3">{% if items %}{% translate "You might also like" %}{% else %}{% translate "Popular right now" %}{% endif %}</h2>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        <div class="row row-cols-2 row-cols-lg-4 g-2 g-sm-3 mp-grid">
             {% for listing in suggestions %}
                 <div class="col">{% include 'listings/_listing_card.html' %}</div>
             {% endfor %}

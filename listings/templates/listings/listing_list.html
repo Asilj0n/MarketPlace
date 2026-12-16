@@ -11,25 +11,16 @@
 {% endcomment %}
 {% if not filters %}
 <section class="mp-hero">
-    <div class="row align-items-center g-4">
-        {# Left: 8 of 12 columns on large screens, full width on small #}
-        <div class="col-lg-8">
+    {# Text, with the buttons on the right on wide screens (xl, 1200px) and below the text on smaller ones #}
+    <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-xl-between gap-4">
+        <div>
             <p class="mp-eyebrow">{% translate "The campus. Shared." %}</p>
             <h1 class="mp-hero-title">{% translate "Find what you need." %}<br>{% translate "Pass on what you don’t." %}</h1>
             <p class="mp-hero-lead">{% translate "Buy, sell and give away things with students in your university community." %}</p>
-            <div class="d-flex flex-wrap align-items-center gap-3">
-                <a href="#listings" class="btn btn-mp-light">{% translate "Explore listings" %} <i class="bi bi-arrow-right"></i></a>
-                <a href="{% url 'listings:create' %}" class="mp-hero-link"><i class="bi bi-plus-lg"></i> {% translate "List an item" %}</a>
-            </div>
         </div>
-        {# Right: small card, hidden on phones and tablets (d-none d-lg-block) #}
-        <div class="col-lg-4 d-none d-lg-block">
-            <div class="mp-hero-card">
-                <p class="mp-eyebrow">{% translate "Made for students" %}</p>
-                <p class="mp-hero-card-title">{% translate "Good things" %}<br>{% translate "get shared." %}</p>
-                <p class="mp-hero-card-text">{% translate "A more affordable, sustainable way to get what you need." %}</p>
-                <span class="mp-hero-card-text"><i class="bi bi-arrow-up-right"></i> {% translate "Your campus community" %}</span>
-            </div>
+        <div class="d-flex flex-wrap align-items-center gap-3 flex-xl-shrink-0">
+            <a href="#listings" class="btn btn-mp-light">{% translate "Explore listings" %} <i class="bi bi-arrow-right"></i></a>
+            <a href="{% url 'listings:create' %}" class="mp-hero-link"><i class="bi bi-plus-lg"></i> {% translate "List an item" %}</a>
         </div>
     </div>
 </section>
@@ -95,7 +86,7 @@
     <nav class="category-tiles" aria-label="{% translate 'Categories' %}">
         {% for tile in category_tiles %}
             <a href="{{ tile.url }}" class="category-tile {% if tile.active %}is-active{% endif %}" style="--tile-bg: {{ tile.colour }}" {% if tile.active %}aria-current="true"{% endif %}>
-                <span class="category-tile-label">{{ tile.label }}</span>
+                <span class="category-tile-label">{{ tile.short_label }}</span>
                 <span class="category-tile-count">{% blocktranslate count counter=tile.count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}</span>
                 <span class="category-tile-emoji" aria-hidden="true">{{ tile.emoji }}</span>
                 {% if tile.active %}<span class="category-tile-x" title="{% translate 'Remove this filter' %}"><i class="bi bi-x"></i></span>{% endif %}
@@ -118,12 +109,12 @@
 
 {% comment %}
     Grid: row-cols-* = how many cards per row at each screen size.
-    1 on phones, 2 from "sm" (576px), 3 from "md" (768px), 4 from "lg" (992px).
+    2 on phones and up, 3 from "md" (768px), 4 from "lg" (992px).
     The empty message lives OUTSIDE this row: inside it, row-cols-lg-4
     would squeeze the message into a quarter-width column.
 {% endcomment %}
 {% if listings %}
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-sm-3 mp-grid">
         {% for listing in listings %}
             <div class="col">{% include 'listings/_listing_card.html' %}</div>
         {% endfor %}

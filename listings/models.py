@@ -19,6 +19,8 @@ CATEGORY_LOOK = {
     'sports': ('⚽', '#fff6dc'),           # football
     'other': ('📦', '#eef1f5'),        # package
 }
+# Shorter names for the tiles, where the full one would take three lines.
+CATEGORY_TILE_LABEL = {'textbooks': _('Textbooks')}
 FREE_LOOK = ('🎁', '#fde7f3')         # gift
 
 
