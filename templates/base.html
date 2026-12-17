@@ -10,15 +10,16 @@
         // Apply the saved theme before the page is drawn, so it never flashes white.
         (function () {
             var theme = localStorage.getItem('theme');
-            if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            // No choice saved yet: start in dark mode (black is the heart of this design)
+            if (!theme) theme = 'dark';
             document.documentElement.setAttribute('data-bs-theme', theme);
         })();
     </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    {# Inter font (Figma design). preconnect opens the connection to Google early, so the font loads faster #}
+    {# Fonts: Inter (text), Unbounded (headings), IBM Plex Mono (buttons, labels). preconnect opens the connection to Google early, so they load faster #}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     {% block extra_head %}{% endblock %}
@@ -31,14 +32,36 @@
     navbar-expand-lg: full menu from 992px; below that it folds into the
     hamburger button (there are too many items for a tablet-width row).
 {% endcomment %}
+{# Thin strip above the navbar with the site's one rule of thumb (it scrolls away; the navbar stays) #}
+<div class="mp-announce">{% translate "Buy and sell on campus. Meet in person, no online payment." %}</div>
+
+{% comment %}
+    data-bs-theme="dark": the navbar is black in BOTH themes, so everything
+    inside it uses the dark colours. sticky-top keeps it on screen while scrolling.
+{% endcomment %}
 {% with current=request.resolver_match.view_name section=request.resolver_match.app_name %}
-<nav class="navbar navbar-expand-lg mp-navbar">
+<nav class="navbar navbar-expand-lg mp-navbar sticky-top" data-bs-theme="dark">
     <div class="container">
-        {# Logo: green square with "M", then the site name (a name, so not translated) #}
+        {# Logo: white square with "M", then the site name (a name, so not translated) #}
         <a href="{% url 'listings:index' %}" class="navbar-brand mp-brand">
             <span class="mp-logo" aria-hidden="true">M</span>
             MarketPlace
         </a>
+
+        {% comment %}
+            Search, always visible (on phones it gets its own row under the logo).
+            It searches the browse page (name="q"). On the browse page, the
+            hidden fields keep the chosen category, campus and filters, so
+            searching inside "Electronics" stays inside "Electronics".
+        {% endcomment %}
+        <form method="get" action="{% url 'listings:index' %}" class="mp-nav-search" role="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'What are you looking for?' %}" aria-label="{% translate 'Search' %}">
+            {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+            {% if filters.campus %}<input type="hidden" name="campus" value="{{ filters.campus }}">{% endif %}
+            {% if filters.free %}<input type="hidden" name="free" value="1">{% endif %}
+            {% if filters.show_sold %}<input type="hidden" name="show_sold" value="1">{% endif %}
+        </form>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
             <span class="navbar-toggler-icon"></span>
@@ -86,7 +109,7 @@
                         {% csrf_token %}
                         <button type="submit" class="nav-link mp-nav-action">{% translate "Log out" %}</button>
                     </form>
-                    <a href="{% url 'listings:create' %}" class="btn btn-mp-primary my-2 my-lg-0">
+                    <a href="{% url 'listings:create' %}" class="btn btn-mp-outline my-2 my-lg-0">
                         <i class="bi bi-plus-lg"></i> {% translate "List an item" %}
                     </a>
                 {% else %}

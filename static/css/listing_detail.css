@@ -9,7 +9,7 @@
     .detail-photo-area .gallery-arrow.is-prev,
     .detail-photo-area .gallery-arrow.is-next {
         border: 1px solid var(--mp-border, #e3e7e1);
-        box-shadow: var(--mp-shadow, 0 .25rem 1rem rgba(23, 60, 43, .06));
+        box-shadow: var(--mp-shadow, 0 .25rem 1rem rgba(10, 10, 10, .06));
     }
     .detail-photo-area .gallery-arrow.is-prev { left: -3.75rem; right: auto; }
     .detail-photo-area .gallery-arrow.is-next { right: -3.75rem; left: auto; }
@@ -175,7 +175,7 @@
 }
 .gallery-arrow.is-prev { left: 1rem; }
 .gallery-arrow.is-next { right: 1rem; }
-.gallery-arrow:hover { background: var(--mp-green-700); color: #fff; transform: translateY(-50%) scale(1.08); }
+.gallery-arrow:hover { background: var(--mp-ink-700); color: #fff; transform: translateY(-50%) scale(1.08); }
 .gallery-arrow:focus-visible { outline: 3px solid var(--mp-accent); outline-offset: 2px; }
 .gallery-counter {
     backdrop-filter: blur(6px);

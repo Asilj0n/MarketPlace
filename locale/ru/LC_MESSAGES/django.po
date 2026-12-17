@@ -967,3 +967,23 @@ msgstr "Продавец: %(name)s · %(campus)s"
 
 msgid "Click to see the photo full screen"
 msgstr "Нажмите, чтобы открыть фото на весь экран"
+
+#: Zellerfeld-style browse page
+msgid "Buy and sell on campus. Meet in person, no online payment."
+msgstr "Покупайте и продавайте в кампусе. Встреча лично, без онлайн-оплаты."
+
+#: Zellerfeld-style browse page
+msgid "Just listed"
+msgstr "Только что добавлено"
+
+#: Zellerfeld-style browse page
+msgid "Shop by category"
+msgstr "Категории"
+
+#: Zellerfeld-style browse page
+msgid "Filters"
+msgstr "Фильтры"
+
+#: Zellerfeld-style browse page
+msgid "New in"
+msgstr "Новинки"

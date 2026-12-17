@@ -7,29 +7,42 @@
    dark values, so anything built with tokens works in both themes.
    ========================================================== */
 :root {
-    /* Greens, darkest to lightest */
-    --mp-green-900: #173c2b;   /* hero, footer, headings */
-    --mp-green-700: #2f6e52;   /* buttons */
-    --mp-green-100: #e6efe8;   /* pale green: placeholders, soft buttons */
+    /* Inks, darkest to lightest (Zellerfeld-style: black, white, greys) */
+    --mp-ink-900: #0a0a0a;   /* footer, headings */
+    --mp-ink-700: #141414;   /* dark buttons */
+    --mp-ink-100: #efefef;   /* pale grey: placeholders, soft buttons */
 
-    /* Accent: links, prices. Green here, a lighter green in dark mode
-       (dark green text would be unreadable on a dark page). */
-    --mp-accent: var(--mp-green-700);
-    --mp-accent-hover: var(--mp-green-900);
-    --mp-heading: var(--mp-green-900);   /* section titles; light text in dark mode */
-    --mp-soft: var(--mp-green-100);      /* pale green boxes; deep green in dark mode */
+    /* The one bright colour ("pop"): acid lime, only for main buttons
+       and things you've selected. Text ON it is black.
+       --mp-pop-ink is for lime used AS text or an icon: bright lime is
+       unreadable on white, so light mode uses a darker lime (dark.css
+       switches it back to the bright one on black). */
+    --mp-pop: #c8f031;
+    --mp-pop-hover: #d7f75f;
+    --mp-on-pop: #0a0a0a;
+    --mp-pop-ink: #4d7c0f;
+
+    /* Accent: links, prices. Black here, white in dark mode. */
+    --mp-accent: var(--mp-ink-700);
+    --mp-accent-hover: var(--mp-ink-900);
+    --mp-heading: var(--mp-ink-900);   /* section titles; light text in dark mode */
+    --mp-soft: var(--mp-ink-100);      /* pale grey boxes; dark grey in dark mode */
 
     /* Page, surfaces and text */
-    --mp-bg: #f7f8f3;          /* off-white page background */
+    --mp-bg: #f4f4f4;          /* light grey page background */
     --mp-surface: #ffffff;     /* cards, search bar, menus */
-    --mp-surface-2: #f1f3ee;   /* slightly darker boxes inside cards */
-    --mp-surface-3: #e8ebe5;   /* hover states, thumbnails */
-    --mp-text: #1c2420;        /* main text, almost black */
-    --mp-muted: #6b7570;       /* small grey text */
-    --mp-border: #e3e7e1;      /* thin lines around cards */
+    --mp-surface-2: #efefef;   /* slightly darker boxes inside cards */
+    --mp-surface-3: #e4e4e4;   /* hover states, thumbnails */
+    --mp-text: #0a0a0a;        /* main text, almost black */
+    --mp-muted: #6b6b6b;       /* small grey text */
+    --mp-border: #e2e2e2;      /* thin lines around cards */
 
-    /* Typography */
+    /* Typography: three fonts, each with one job (all support Russian).
+       Inter for reading, Unbounded (wide and heavy) for headings,
+       IBM Plex Mono (every letter the same width) for buttons and labels. */
     --mp-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mp-display: "Unbounded", "Inter", system-ui, sans-serif;
+    --mp-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
 
     /* Rounded corners */
     --mp-radius-sm: .5rem;     /* inputs, small buttons */
@@ -37,7 +50,7 @@
     --mp-radius-lg: 1.25rem;   /* big hero block */
     --mp-radius-pill: 999px;   /* fully round */
 
-    --mp-shadow: 0 .25rem 1rem rgba(23, 60, 43, .06);
+    --mp-shadow: 0 .25rem 1rem rgba(10, 10, 10, .06);
 
     /* Hand the tokens to Bootstrap, so its own components
        (text, links, forms, cards) pick up the look too.
@@ -51,9 +64,9 @@
     /* Links: Bootstrap uses the "-rgb" versions (three numbers, no #)
        so it can add transparency. dark.css sets the dark ones. */
     --bs-link-color: var(--mp-accent);
-    --bs-link-color-rgb: 47, 110, 82;        /* = #2f6e52 */
+    --bs-link-color-rgb: 10, 10, 10;         /* = #0a0a0a */
     --bs-link-hover-color: var(--mp-accent-hover);
-    --bs-link-hover-color-rgb: 23, 60, 43;   /* = #173c2b */
+    --bs-link-hover-color-rgb: 77, 124, 15;  /* = dark lime (--mp-pop-ink) */
 }
 
 body {
@@ -65,37 +78,64 @@ body {
    Bootstrap buttons read --bs-btn-* variables, so we only set
    those and Bootstrap handles hover, focus and disabled states.
    ========================================================== */
-/* Main green button ("List an item", "Sign up", "Search") */
+/* Every button: small uppercase mono letters, like Zellerfeld's "SHOP NOW →" */
+.btn {
+    font-family: var(--mp-mono);
+    font-size: .78rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+/* Headings: wide and heavy */
+.mp-display,
+main h1,
+main h2 {
+    font-family: var(--mp-display);
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+/* Small uppercase labels ("ELECTRONICS", "10 ITEMS") */
+.mp-label {
+    font-family: var(--mp-mono);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+/* Main button: lime with black text ("List an item", "Sign up", "Search") */
 .btn-mp-primary {
-    --bs-btn-color: #fff;
-    --bs-btn-bg: var(--mp-green-700);
-    --bs-btn-border-color: var(--mp-green-700);
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--mp-green-900);
-    --bs-btn-hover-border-color: var(--mp-green-900);
-    --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: var(--mp-green-900);
-    --bs-btn-active-border-color: var(--mp-green-900);
-    --bs-btn-disabled-bg: var(--mp-green-700);
-    --bs-btn-disabled-border-color: var(--mp-green-700);
-    --bs-btn-focus-shadow-rgb: 47, 110, 82;
+    --bs-btn-color: var(--mp-on-pop);
+    --bs-btn-bg: var(--mp-pop);
+    --bs-btn-border-color: var(--mp-pop);
+    --bs-btn-hover-color: var(--mp-on-pop);
+    --bs-btn-hover-bg: var(--mp-pop-hover);
+    --bs-btn-hover-border-color: var(--mp-pop-hover);
+    --bs-btn-active-color: var(--mp-on-pop);
+    --bs-btn-active-bg: var(--mp-pop-hover);
+    --bs-btn-active-border-color: var(--mp-pop-hover);
+    --bs-btn-disabled-color: var(--mp-on-pop);
+    --bs-btn-disabled-bg: var(--mp-pop);
+    --bs-btn-disabled-border-color: var(--mp-pop);
+    --bs-btn-focus-shadow-rgb: 200, 240, 49;
     --bs-btn-font-weight: 600;
     --bs-btn-padding-x: 1.1rem;
     --bs-btn-border-radius: var(--mp-radius-sm);
 }
 
-/* Pale green button (on the dark hero, "Clear filters") */
+/* Light grey button ("Clear filters"); dark grey in dark mode (dark.css) */
 .btn-mp-light {
-    --bs-btn-color: var(--mp-green-900);
-    --bs-btn-bg: var(--mp-green-100);
-    --bs-btn-border-color: var(--mp-green-100);
-    --bs-btn-hover-color: var(--mp-green-900);
+    --bs-btn-color: var(--mp-ink-900);
+    --bs-btn-bg: var(--mp-ink-100);
+    --bs-btn-border-color: var(--mp-ink-100);
+    --bs-btn-hover-color: var(--mp-ink-900);
     --bs-btn-hover-bg: #fff;
     --bs-btn-hover-border-color: #fff;
-    --bs-btn-active-color: var(--mp-green-900);
+    --bs-btn-active-color: var(--mp-ink-900);
     --bs-btn-active-bg: #fff;
     --bs-btn-active-border-color: #fff;
-    --bs-btn-focus-shadow-rgb: 230, 239, 232;
+    --bs-btn-focus-shadow-rgb: 239, 239, 239;
     --bs-btn-font-weight: 600;
     --bs-btn-padding-x: 1.1rem;
     --bs-btn-border-radius: var(--mp-radius-sm);
@@ -104,21 +144,19 @@ body {
 /* ---------- Listing cards ---------- */
 .listing-card {
     background-color: var(--mp-surface);
-    border: 1px solid var(--mp-border);
-    border-radius: 1rem;
+    border: 1px solid transparent;
+    border-radius: .75rem;
     overflow: hidden;
     transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, border-color .35s ease;
 }
 
-/* The photo sits in a frame: a little white space around it and rounded corners */
+/* The photo fills the top of the card, edge to edge */
 .listing-frame {
     position: relative;
     display: block;
-    margin: .6rem .6rem 0;
     aspect-ratio: 4 / 3;
-    border-radius: .75rem;
     overflow: hidden;  /* keeps the zoomed photo inside the frame */
-    background-color: var(--mp-soft);   /* pale green behind photos and the "no photo" box */
+    background-color: var(--mp-soft);   /* grey behind photos and the "no photo" box */
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
 }
 .listing-frame .listing-photo {
@@ -164,7 +202,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
     .listing-card:hover {
         transform: translateY(-6px);
-        box-shadow: 0 1.25rem 2.5rem -1rem rgba(23, 60, 43, .25), 0 .25rem .75rem rgba(23, 60, 43, .06);
+        box-shadow: 0 1.25rem 2.5rem -1rem rgba(10, 10, 10, .25), 0 .25rem .75rem rgba(10, 10, 10, .06);
     }
     .listing-card:hover .listing-photo {
         transform: scale(1.07);
@@ -364,19 +402,36 @@ body {
 /* ==========================================================
    Navbar
    ========================================================== */
-.mp-navbar {
-    background-color: var(--mp-bg);
-    border-bottom: 1px solid var(--mp-border);
-    padding-block: .85rem;
+/* Thin strip above the navbar ("Buy and sell on campus...") */
+.mp-announce {
+    padding: .45rem 1rem;
+    background: #141414;
+    color: #fff;
+    font-family: var(--mp-mono);
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-align: center;
+    text-transform: uppercase;
 }
 
-/* Logo: "M" in a green rounded square + the site name */
+/* Black in both themes (base.html gives it data-bs-theme="dark") */
+.mp-navbar {
+    background-color: #000;
+    border-bottom: 1px solid #1c1c1c;
+    padding-block: .7rem;
+}
+
+/* Logo: "M" in a white square + the site name in the heading font */
 .mp-brand,
 .mp-brand:hover {
     display: flex;
     align-items: center;
     gap: .55rem;
+    font-family: var(--mp-display);
+    font-size: 1.05rem;
     font-weight: 700;
+    letter-spacing: -.03em;
     color: var(--mp-text);
 }
 .mp-logo {
@@ -385,32 +440,87 @@ body {
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    border-radius: var(--mp-radius-sm);
-    background-color: var(--mp-green-700);
-    color: #fff;
-    font-size: 1rem;
+    border-radius: .45rem;
+    background-color: var(--mp-text);
+    color: var(--mp-bg);
+    font-family: var(--mp-display);
+    font-size: .95rem;
     font-weight: 800;
 }
 
-/* Page links: grey, green when hovered or on that page */
+/* Search in the navbar. Phones: its own full-width row under the logo
+   (order: 3 puts it after the logo and menu button). Computers: in the
+   middle of the bar, taking the free space (flex: 1), up to 30rem. */
+.mp-nav-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 100%;
+    order: 3;
+    margin-top: .65rem;
+}
+.mp-nav-search .bi {
+    position: absolute;
+    left: .85rem;
+    color: var(--mp-muted);
+    font-size: .85rem;
+    pointer-events: none;
+}
+.mp-nav-search input {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 .9rem 0 2.25rem;
+    border: 1px solid #2a2a2a;
+    border-radius: .5rem;
+    background: #111;
+    color: #fff;
+    font-family: var(--mp-mono);
+    font-size: .78rem;
+    letter-spacing: .04em;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.mp-nav-search input::placeholder {
+    color: #8a8a8a;
+    text-transform: uppercase;
+}
+.mp-nav-search input:focus {
+    border-color: var(--mp-pop);
+    box-shadow: 0 0 0 .2rem rgba(200, 240, 49, .25);
+}
+@media (max-width: 991.98px) {
+    /* The opened phone menu comes after the search row */
+    .mp-navbar .navbar-collapse { order: 4; }
+}
+@media (min-width: 992px) {
+    .mp-nav-search {
+        flex: 1 1 0;
+        order: 0;
+        max-width: 30rem;
+        margin: 0 auto 0 1.75rem;
+    }
+    .mp-navbar .navbar-collapse { flex-grow: 0; }
+}
+
+/* Page links: small grey capitals, white when hovered or on that page */
 .mp-navbar .nav-link {
     color: var(--mp-muted);
+    font-family: var(--mp-mono);
+    font-size: .75rem;
     font-weight: 500;
+    letter-spacing: .05em;
+    text-transform: uppercase;
 }
 .mp-navbar .nav-link:hover,
 .mp-navbar .nav-link:focus-visible,
 .mp-navbar .nav-link.active {
-    color: var(--mp-accent);
-}
-.mp-navbar .nav-link.active {
-    font-weight: 600;
+    color: var(--mp-text);
 }
 
-/* "Log in" / "Log out": dark and bold, like in Figma.
+/* "Log in" / "Log out": white.
    Log out is a <button> (it sends a form): remove the button look. */
 .mp-navbar .mp-nav-action {
     color: var(--mp-text);
-    font-weight: 600;
     background: none;
     border: 0;
 }
@@ -423,12 +533,13 @@ body {
     gap: .4rem;
 }
 .mp-nav-icon .bi {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
 }
 .mp-nav-badge {
-    background-color: var(--mp-green-700);
-    color: #fff;
-    font-size: .65rem;
+    background-color: var(--mp-pop);
+    color: var(--mp-on-pop);
+    font-family: var(--mp-mono);
+    font-size: .62rem;
 }
 @media (min-width: 992px) {
     /* Wide screens: the badge sits on the icon's top-right corner */
@@ -439,7 +550,7 @@ body {
     }
 }
 
-/* Theme and language switches: small round outlined buttons */
+/* Theme and language switches: small square outlined buttons */
 .nav-tool {
     display: inline-flex;
     align-items: center;
@@ -448,12 +559,13 @@ body {
     height: 2.1rem;
     min-width: 2.1rem;
     padding: 0 .55rem;
-    border: 1px solid var(--mp-border);
-    border-radius: var(--mp-radius-pill);
+    border: 1px solid #2a2a2a;
+    border-radius: .45rem;
     background: transparent;
     color: var(--mp-muted);
-    font-size: .85rem;
-    font-weight: 600;
+    font-family: var(--mp-mono);
+    font-size: .72rem;
+    font-weight: 500;
     transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .nav-tool:hover {
@@ -461,7 +573,23 @@ body {
     color: var(--mp-text);
 }
 .nav-tool .bi {
-    font-size: 1rem;
+    font-size: .95rem;
+}
+
+/* Orange outline button: "+ List an item" in the navbar (like Zellerfeld's "+ CREATE") */
+.btn-mp-outline {
+    --bs-btn-color: var(--mp-pop);
+    --bs-btn-border-color: var(--mp-pop);
+    --bs-btn-hover-color: var(--mp-on-pop);
+    --bs-btn-hover-bg: var(--mp-pop);
+    --bs-btn-hover-border-color: var(--mp-pop);
+    --bs-btn-active-color: var(--mp-on-pop);
+    --bs-btn-active-bg: var(--mp-pop-hover);
+    --bs-btn-active-border-color: var(--mp-pop-hover);
+    --bs-btn-focus-shadow-rgb: 200, 240, 49;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: .9rem;
+    --bs-btn-border-radius: .45rem;
 }
 
 /* "In your cart · View cart · Remove" row on the listing page */
@@ -469,9 +597,9 @@ body {
     display: flex;
     align-items: center;
     padding: .5rem .75rem;
-    border: 1px solid #badbcc;
+    border: 1px solid var(--mp-border);
     border-radius: .5rem;
-    background-color: #f0f9f4;
+    background-color: var(--mp-surface-2);
 }
 
 .listing-photo-link {
@@ -488,14 +616,14 @@ body {
     z-index: 2;
     padding: .25rem .6rem;
     border-radius: var(--mp-radius-pill);
-    background-color: rgba(23, 60, 43, .85);   /* see-through dark green */
+    background-color: rgba(10, 10, 10, .85);   /* see-through black */
     color: #fff;
     font-size: .75rem;
     font-weight: 600;
     backdrop-filter: blur(2px);
 }
 .reviewing-badge {
-    background-color: var(--mp-green-900);
+    background-color: var(--mp-ink-900);
     color: #fff;
 }
 
@@ -505,31 +633,36 @@ body {
     position: absolute;
     left: .6rem;
     bottom: .6rem;
-    padding: .25rem .7rem;
-    border-radius: var(--mp-radius-pill);
-    background-color: var(--mp-green-700);
-    color: #fff;
-    font-size: .75rem;
-    font-weight: 700;
+    padding: .25rem .5rem;
+    border-radius: .3rem;
+    background-color: var(--mp-pop);
+    color: var(--mp-on-pop);
+    font-family: var(--mp-mono);
+    font-size: .66rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
 }
 
 /* ---------- Listing card: text part (MarketPlace design) ---------- */
 .listing-card .card-body {
-    padding: .9rem 1.1rem 1.1rem;
+    padding: .8rem .9rem .9rem;
 }
 /* "ELECTRONICS · LIKE NEW" */
 .mp-card-meta {
-    font-size: .7rem;
-    font-weight: 600;
-    letter-spacing: .06em;
+    font-family: var(--mp-mono);
+    font-size: .64rem;
+    font-weight: 500;
+    letter-spacing: .05em;
     text-transform: uppercase;
     color: var(--mp-muted);
     margin-bottom: .3rem;
 }
 .mp-card-title {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: .95rem;
+    font-weight: 700;
     line-height: 1.3;
+    letter-spacing: -.01em;
     margin-bottom: .4rem;
 }
 .mp-card-title a {
@@ -538,13 +671,17 @@ body {
     transition: color .2s ease;
 }
 .mp-card-price {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--mp-accent);
+    font-family: var(--mp-mono);
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--mp-text);
     margin: 0;
 }
 .mp-card-seller {
-    font-size: .8rem;
+    font-family: var(--mp-mono);
+    font-size: .64rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
     color: var(--mp-muted);
     margin: auto 0 0;          /* auto top margin pushes it to the card's bottom */
     padding-top: .6rem;
@@ -552,14 +689,17 @@ body {
 
 /* Reserved / Sold badges: soft colours, easy to tell apart */
 .mp-status {
-    font-size: .7rem;
+    font-family: var(--mp-mono);
+    font-size: .64rem;
     font-weight: 600;
-    border-radius: var(--mp-radius-pill);
-    padding: .35em .75em;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    border-radius: .3rem;
+    padding: .4em .6em;
 }
 .mp-status-reserved {
-    background-color: #fdf0d5;
-    color: #8a5a00;
+    background-color: rgba(245, 158, 11, .16);   /* amber, so "Reserved" doesn't look like a lime "selected" */
+    color: #a16207;
 }
 .mp-status-sold {
     background-color: var(--mp-surface-3);
@@ -571,196 +711,265 @@ body {
 }
 
 /* ==========================================================
-   Homepage hero (big dark-green block). Dark green in both themes.
+   Homepage feature row (Zellerfeld-style): an lime promo panel
+   next to a big photo card of the newest listing.
    ========================================================== */
-.mp-hero {
-    background-color: var(--mp-green-900);
-    color: #fff;
-    border-radius: var(--mp-radius-lg);
-    /* clamp(min, preferred, max): padding grows with the screen
-       width (5vw = 5% of it) but never below 2rem or above 3.5rem */
-    padding: clamp(2rem, 5vw, 3.5rem);
-    margin-bottom: 1.5rem;
-}
-
-/* Small capital label above a heading ("THE CAMPUS. SHARED.") */
-.mp-eyebrow {
-    font-size: .75rem;
+/* Big bold row headings ("Shop by category", "New in") */
+.mp-row-title {
+    font-family: var(--mp-display);
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
     font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    opacity: .75;
-    margin-bottom: .75rem;
+    letter-spacing: -.035em;
+    color: var(--mp-heading);
+    margin: 0 0 1rem;
 }
 
-.mp-hero-title {
+.mp-feature {
+    margin-bottom: 2.75rem;
+}
+.mp-feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .9rem;
+}
+.mp-feature-promo,
+.mp-feature-item {
+    min-height: clamp(19rem, 36vw, 28rem);
+    border-radius: .9rem;
+}
+
+/* Left: lime panel, black text */
+.mp-feature-promo {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: var(--mp-pop);
+    color: var(--mp-on-pop);
+}
+.mp-feature-title {
+    font-family: var(--mp-display);
+    font-size: clamp(1.75rem, 3.3vw, 2.75rem);
     font-weight: 800;
-    font-size: clamp(2rem, 4.5vw, 3.25rem);
-    line-height: 1.1;
-    letter-spacing: -.02em;   /* big text looks better slightly tighter */
-    margin-bottom: 1rem;
+    line-height: 1.04;
+    letter-spacing: -.045em;
+    margin: 0 0 1rem;
 }
-.mp-hero-lead {
-    color: rgba(255, 255, 255, .75);
-    font-size: 1.05rem;
-    margin-bottom: 1.75rem;
+.mp-feature-lead {
+    max-width: 28rem;
+    margin: 0;
+    color: rgba(10, 10, 10, .75);
 }
-.mp-hero-link {
-    color: #fff;
+.mp-feature-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+}
+.mp-feature-link {
+    color: var(--mp-on-pop);
+    font-family: var(--mp-mono);
+    font-size: .75rem;
     font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
     text-decoration: none;
 }
-.mp-hero-link:hover {
-    color: var(--mp-green-100);
+.mp-feature-link:hover {
+    color: var(--mp-on-pop);
     text-decoration: underline;
 }
-
-/* The card on the right side of the hero */
-.mp-hero-card {
-    background-color: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .12);
-    border-radius: var(--mp-radius-md);
-    padding: 1.5rem;
-}
-.mp-hero-card-title {
-    font-size: 1.6rem;
-    font-weight: 700;
-    line-height: 1.2;
-    margin-bottom: .75rem;
-}
-.mp-hero-card-text {
-    color: rgba(255, 255, 255, .75);
-    font-size: .9rem;
+/* Black outline button on the lime panel ("EXPLORE LISTINGS →") */
+.btn-mp-ink {
+    --bs-btn-color: var(--mp-on-pop);
+    --bs-btn-border-color: var(--mp-on-pop);
+    --bs-btn-hover-color: var(--mp-pop);
+    --bs-btn-hover-bg: var(--mp-on-pop);
+    --bs-btn-hover-border-color: var(--mp-on-pop);
+    --bs-btn-active-color: var(--mp-pop);
+    --bs-btn-active-bg: var(--mp-on-pop);
+    --bs-btn-active-border-color: var(--mp-on-pop);
+    --bs-btn-focus-shadow-rgb: 10, 10, 10;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: .9rem;
+    --bs-btn-border-radius: .4rem;
 }
 
-/* ==========================================================
-   Search bar
-   ========================================================== */
-.mp-search {
-    max-width: 720px;
-    margin: 0 auto 2.5rem;   /* auto left/right = centred */
+/* Right: the newest listing, photo filling the panel, its details at the bottom */
+.mp-feature-item {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: radial-gradient(110% 80% at 50% 35%, #3a3a3a, #121212 70%);
+    color: #fff;
+    text-decoration: none;
 }
-.mp-search-box {
+.mp-feature-item:hover { color: #fff; }
+.mp-feature-item img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+}
+.mp-feature-item:hover img { transform: scale(1.04); }
+/* Dark fade at the bottom so the white text is readable on any photo */
+.mp-feature-item::after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0 0;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .75));
+    pointer-events: none;
+}
+.mp-feature-emoji {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: clamp(4rem, 9vw, 6.5rem);
+}
+.mp-feature-tag {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1;
+    padding: .3rem .55rem;
+    border-radius: .3rem;
+    background: #000;
+    font-family: var(--mp-mono);
+    font-size: .66rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+.mp-feature-info {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1;
     display: flex;
     align-items: center;
-    gap: .85rem;
-    background-color: var(--mp-surface);
-    border: 1px solid var(--mp-border);
-    border-radius: var(--mp-radius-md);
-    padding: .6rem .6rem .6rem 1.1rem;
-    box-shadow: var(--mp-shadow);
+    gap: .7rem;
 }
-/* :focus-within = "something inside me has focus". When you click
-   into the input, the whole box gets a green ring. */
-.mp-search-box:focus-within {
-    border-color: var(--mp-accent);
-    box-shadow: 0 0 0 .25rem rgba(47, 110, 82, .15);
+.mp-feature-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;   /* lets a long title shorten with "..." instead of pushing the price out */
 }
-.mp-search-icon {
-    color: var(--mp-muted);
-    font-size: 1.1rem;
+.mp-feature-name {
+    overflow: hidden;
+    font-family: var(--mp-display);
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.mp-search-label {
-    display: block;
+.mp-feature-seller {
+    color: rgba(255, 255, 255, .65);
+    font-family: var(--mp-mono);
+    font-size: .66rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+.mp-feature-price {
+    margin-left: auto;
+    font-family: var(--mp-mono);
     font-size: .85rem;
     font-weight: 600;
-    margin: 0;
+    white-space: nowrap;
 }
-/* The input itself has no border; the box around it looks like the field */
-.mp-search-input {
-    width: 100%;
-    border: 0;
-    outline: none;
-    padding: 0;
-    background: transparent;
-    color: var(--mp-text);
-    font-size: .9rem;
+/* The seller's first letter in a small square */
+.mp-avatar {
+    display: grid;
+    flex: 0 0 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: .4rem;
+    background: #000;
+    color: #fff;
+    font-family: var(--mp-display);
+    font-size: .85rem;
+    font-weight: 700;
 }
-.mp-search-input::placeholder {
-    color: var(--mp-muted);
-}
-
-/* Row of small filters under the search box */
-.mp-filters {
-    display: flex;
-    flex-wrap: wrap;           /* go to the next line on small screens */
-    align-items: center;
-    justify-content: center;
-    gap: .5rem 1rem;           /* .5rem between rows, 1rem between items */
-    margin-top: .85rem;
-    font-size: .875rem;
-}
-.mp-filters .form-select {
-    width: auto;
-}
-.mp-filters .form-check-input:checked {
-    background-color: var(--mp-green-700);
-    border-color: var(--mp-green-700);
+@media (max-width: 767.98px) {
+    .mp-feature-grid { grid-template-columns: 1fr; }
+    .mp-feature-item { min-height: 17rem; }
 }
 
 /* ==========================================================
-   Category tiles (Asiljon's): one row of pastel tiles,
-   each with its own colour (--tile-bg, set in the HTML).
+   Category tiles (Asiljon's): dark cards like Zellerfeld's
+   product cards; each category's own colour (--tile-bg, set in
+   the HTML) becomes a soft glow behind its emoji.
    ========================================================== */
 .mp-categories {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
 }
-/* Heading above homepage sections ("Browse by category") */
-.mp-section-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--mp-heading);
-    margin-bottom: .85rem;
-}
-
 .category-tiles {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: .9rem;
+    gap: .75rem;
 }
 .category-tile {
+    --tile-glow: 75%;   /* how strong the colour glow is; weaker in dark mode (dark.css) */
     position: relative;
-    display: block;
-    min-height: 150px;
-    padding: .85rem .9rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 10.5rem;
+    padding: .8rem .85rem;
     overflow: hidden;
-    border: 2px solid transparent;
-    border-radius: var(--mp-radius-md);
-    background-color: var(--tile-bg);
+    border: 1px solid var(--mp-border);
+    border-radius: .75rem;
+    background:
+        radial-gradient(90% 65% at 50% 32%, color-mix(in srgb, var(--tile-bg) var(--tile-glow), transparent), transparent 75%),
+        var(--mp-surface);
     color: var(--mp-text);
     text-decoration: none;
-    transition: transform .15s ease, box-shadow .15s ease;
+    transition: transform .2s ease, border-color .2s ease;
 }
 .category-tile:hover {
     color: var(--mp-text);
+    border-color: var(--mp-muted);
     transform: translateY(-3px);
-    box-shadow: var(--mp-shadow);
 }
+/* pop-ink: a darker lime on white tiles (light mode), bright lime on dark ones */
 .category-tile.is-active {
-    border-color: var(--mp-green-700);
-}
-.category-tile-label {
-    display: block;
-    font-weight: 600;
-    line-height: 1.25;
-}
-.category-tile-count {
-    display: block;
-    margin-top: .15rem;
-    color: var(--mp-muted);
-    font-size: .75rem;
+    border-color: var(--mp-pop-ink);
+    box-shadow: inset 0 0 0 1px var(--mp-pop-ink);
 }
 .category-tile-emoji {
     position: absolute;
-    right: .6rem;
-    bottom: .3rem;
-    font-size: 3.4rem;
+    top: 1.1rem;
+    left: 50%;
+    font-size: 3.2rem;
     line-height: 1;
-    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .15));
-    transition: transform .2s ease;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .3));
+    transform: translateX(-50%);
+    transition: transform .25s ease;
 }
 .category-tile:hover .category-tile-emoji {
-    transform: scale(1.12) rotate(-6deg);
+    transform: translateX(-50%) scale(1.12) rotate(-6deg);
+}
+.category-tile-label {
+    display: block;
+    font-family: var(--mp-display);
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+}
+.category-tile-count {
+    display: block;
+    margin-top: .2rem;
+    color: var(--mp-muted);
+    font-family: var(--mp-mono);
+    font-size: .64rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
 }
 /* Small "x" on the active tile: click it again to remove the filter */
 .category-tile-x {
@@ -772,9 +981,9 @@ body {
     justify-content: center;
     width: 22px;
     height: 22px;
-    border-radius: 50%;
-    background-color: var(--mp-green-700);
-    color: #fff;
+    border-radius: .3rem;
+    background-color: var(--mp-pop);
+    color: var(--mp-on-pop);
     font-size: 1rem;
 }
 
@@ -800,14 +1009,77 @@ body {
         display: none;                   /* hide the scrollbar (Chrome, Safari, Edge) */
     }
     .category-tile {
-        flex: 0 0 128px;
-        min-height: 140px;
-        font-size: .9rem;
+        flex: 0 0 120px;
+        min-height: 135px;
         scroll-snap-align: start;
     }
     .category-tile-emoji {
-        font-size: 2.4rem;
+        font-size: 2.5rem;
     }
+}
+
+/* ==========================================================
+   Filters: a row of small chips (campus, free only, show sold)
+   ========================================================== */
+.mp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 2.5rem;
+}
+.mp-filters .form-select,
+.mp-chip {
+    height: 2.25rem;
+    border: 1px solid var(--mp-border);
+    border-radius: .45rem;
+    background-color: var(--mp-surface);
+    color: var(--mp-text);
+    font-family: var(--mp-mono);
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.mp-filters .form-select {
+    width: auto;
+    padding-block: 0;
+}
+.mp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    padding: 0 .85rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.mp-chip:hover {
+    border-color: var(--mp-muted);
+}
+/* The hidden checkbox is checked: the chip turns lime */
+.btn-check:checked + .mp-chip {
+    background-color: var(--mp-pop);
+    border-color: var(--mp-pop);
+    color: var(--mp-on-pop);
+}
+.btn-check:focus-visible + .mp-chip,
+.mp-filters .form-select:focus {
+    border-color: var(--mp-pop);
+    box-shadow: 0 0 0 .2rem rgba(200, 240, 49, .3);
+}
+.mp-filters-clear {
+    margin-left: .35rem;
+    color: var(--mp-muted);
+    font-family: var(--mp-mono);
+    font-size: .72rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+.mp-filters-clear:hover {
+    color: var(--mp-pop-ink);
 }
 
 /* ==========================================================
@@ -816,24 +1088,20 @@ body {
 .mp-section-head {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: baseline;
     gap: 1rem;
     margin-bottom: 1rem;
-    scroll-margin-top: 1rem;   /* small gap when "Explore listings" jumps here */
+    scroll-margin-top: 6rem;   /* room for the sticky navbar when "Explore listings" jumps here */
 }
-.mp-section-sub {
-    font-size: .875rem;
-    color: var(--mp-muted);
-    margin: 0;
-}
-/* "2 items" stays on one line; the subtitle next to it wraps instead */
+/* "12 ITEMS" stays on one line */
 .mp-section-count {
+    color: var(--mp-muted);
     white-space: nowrap;
 }
-/* The search word next to the heading: Electronics · "lamp" */
+/* The search word next to the heading: Electronics "lamp" */
 .mp-section-query {
     color: var(--mp-muted);
-    font-weight: 400;
+    font-weight: 600;
 }
 
 .mp-empty {
@@ -871,36 +1139,41 @@ body {
     display: inline-flex;
     align-items: center;
     gap: .4rem;
-    padding: .45rem 1rem;
+    padding: .5rem 1rem;
     border: 1px solid var(--mp-border);
-    border-radius: var(--mp-radius-pill);
+    border-radius: .45rem;
     background-color: var(--mp-surface);
     color: var(--mp-heading);
-    font-size: .875rem;
+    font-family: var(--mp-mono);
+    font-size: .72rem;
     font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
     text-decoration: none;
 }
 .mp-page-btn:hover {
-    border-color: var(--mp-accent);
-    color: var(--mp-accent);
+    border-color: var(--mp-pop);
+    color: var(--mp-pop-ink);
 }
 .mp-page-btn.disabled {
     opacity: .45;
     pointer-events: none;      /* not clickable */
 }
 .mp-page-info {
-    font-size: .875rem;
+    font-family: var(--mp-mono);
+    font-size: .75rem;
     color: var(--mp-muted);
 }
 
 /* ==========================================================
-   Footer: dark green in both themes.
+   Footer: black in both themes, like the navbar.
    On a dark background we use white with transparency
    (rgba(255,255,255,.7) = 70% white) instead of greys,
-   so the text always blends with the green behind it.
+   so the text always blends with the black behind it.
    ========================================================== */
 .site-footer {
-    background: var(--mp-green-900);
+    background: #000;
+    border-top: 1px solid #1c1c1c;
     color: rgba(255, 255, 255, .7);
     font-size: .925rem;
 }
@@ -912,15 +1185,16 @@ body {
     display: inline-flex;
     align-items: center;
     gap: .55rem;
-    font-size: 1.4rem;
+    font-family: var(--mp-display);
+    font-size: 1.3rem;
     font-weight: 700;
     color: #fff !important;
     letter-spacing: -.02em;
 }
-/* The navbar logo is green on light; here it's pale on dark green */
+/* White square with a black "M", in both themes */
 .footer-brand .mp-logo {
-    background-color: var(--mp-green-100);
-    color: var(--mp-green-900);
+    background-color: #fff;
+    color: #000;
 }
 .footer-about { margin: .75rem 0 1.25rem; max-width: 22rem; line-height: 1.6; }
 
@@ -933,14 +1207,15 @@ body {
     font-size: 1.1rem;
     transition: background .15s ease, color .15s ease, transform .15s ease;
 }
-.footer-social a:hover { background: var(--mp-green-100); color: var(--mp-green-900); transform: translateY(-2px); }
+.footer-social a:hover { background: var(--mp-pop); color: var(--mp-on-pop); transform: translateY(-2px); }
 
 .footer-heading {
     color: #fff;
-    font-size: .8rem;
-    font-weight: 700;
+    font-family: var(--mp-mono);
+    font-size: .72rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: .08em;
+    letter-spacing: .06em;
     margin-bottom: 1rem;
 }
 .footer-links { list-style: none; padding: 0; margin: 0; }
@@ -963,7 +1238,7 @@ body {
     margin: 1.25rem 0 0;
     max-width: 20rem;
     padding: .75rem .9rem;
-    border-left: 3px solid var(--mp-green-100);
+    border-left: 3px solid var(--mp-pop);
     background: rgba(255, 255, 255, .06);
     border-radius: 0 var(--mp-radius-sm) var(--mp-radius-sm) 0;
     font-size: .825rem;
@@ -1008,13 +1283,19 @@ body {
     box-shadow: 0 .35rem 1rem rgba(17, 19, 23, .2);
     transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, background .2s ease, color .2s ease;
 }
-.listing-action:hover { background: var(--mp-green-700); color: #fff; transform: scale(1.08); }
+.listing-action:hover { background: var(--mp-pop); color: var(--mp-on-pop); transform: scale(1.08); }
 .listing-action:active { transform: scale(.94); }
 .save-toggle .bi-bookmark-fill { display: none; }
 .save-toggle.is-saved .bi-bookmark { display: none; }
-.save-toggle.is-saved .bi-bookmark-fill { display: inline-block; color: var(--mp-accent); }
-.save-toggle.is-saved:hover .bi-bookmark-fill { color: #fff; }
+.save-toggle.is-saved .bi-bookmark-fill { display: inline-block; color: var(--mp-pop-ink); }
+.save-toggle.is-saved:hover .bi-bookmark-fill { color: var(--mp-on-pop); }
 .save-toggle.pop { animation: save-pop .35s ease; }
+/* Phones (two narrow cards per row): smaller buttons, so they don't cover the "Free" tag */
+@media (max-width: 575.98px) {
+    .listing-actions { right: .5rem; bottom: .5rem; gap: .35rem; }
+    .listing-action { width: 2.1rem; height: 2.1rem; font-size: .95rem; }
+    .mp-card-flag { left: .5rem; bottom: .5rem; }
+}
 @keyframes save-pop { 50% { transform: scale(1.25); } }
 
 /* On computers the buttons slide in on hover; a saved item keeps its filled bookmark visible. */
@@ -1040,7 +1321,7 @@ body {
     max-width: calc(100% - 2rem);
     padding: .65rem 1.1rem;
     border-radius: 2rem;
-    background: var(--mp-green-900);
+    background: var(--mp-ink-900);
     color: #fff;
     font-size: .9rem;
     box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .25);
@@ -1049,8 +1330,8 @@ body {
     transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease;
 }
 .mp-toast.show { transform: translate(-50%, 0); opacity: 1; }
-.mp-toast .bi { color: #a6dcbf; }
-.mp-toast a { color: #a6dcbf; font-weight: 600; margin-left: .25rem; }
+.mp-toast .bi { color: var(--mp-pop); }
+.mp-toast a { color: var(--mp-pop); font-weight: 600; margin-left: .25rem; }
 
 /* Listing form: up to three photos side by side, the first one is the main photo */
 .photo-grid {
@@ -1093,7 +1374,7 @@ body {
     top: .4rem;
     padding: .1rem .5rem;
     border-radius: 999px;
-    background: var(--mp-green-700);
+    background: var(--mp-ink-700);
     color: #fff;
     font-size: .7rem;
     font-weight: 600;
