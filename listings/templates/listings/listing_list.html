@@ -31,9 +31,21 @@
         {% with newest=listings.0 %}
         {% if newest %}
             <a href="{{ newest.get_absolute_url }}" class="mp-feature-item">
+                {% comment %}
+                    The photo is shown whole (not stretched), over a blurred, darker
+                    copy of itself that fills the card. So small or oddly shaped
+                    photos still look sharp. The whole thing zooms in very slowly.
+                {% endcomment %}
                 {% with photo=newest.photos.0 %}
-                    {% if photo %}<img src="{{ photo.url }}" alt="">{% else %}<span class="mp-feature-emoji" aria-hidden="true">&#128230;</span>{% endif %}
+                    {% if photo %}
+                        <span class="mp-feature-media" aria-hidden="true">
+                            <img class="mp-feature-backdrop" src="{{ photo.url }}" alt="">
+                            <img class="mp-feature-photo" src="{{ photo.url }}" alt="">
+                        </span>
+                    {% else %}<span class="mp-feature-emoji" aria-hidden="true">&#128230;</span>{% endif %}
                 {% endwith %}
+                {# Slides in when hovered #}
+                <span class="mp-feature-cta" aria-hidden="true">{% translate "View details" %} <i class="bi bi-arrow-right"></i></span>
                 {# The real age of the newest listing ("Listed 2 hours ago"), not a fixed "Just listed": after a quiet month it would no longer be true #}
                 <span class="mp-feature-tag">{% blocktranslate with time=newest.created_at|timesince %}Listed {{ time }} ago{% endblocktranslate %}</span>
                 <span class="mp-feature-info">

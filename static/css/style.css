@@ -424,19 +424,6 @@ main h2 {
 /* ==========================================================
    Navbar
    ========================================================== */
-/* Thin strip above the navbar ("Buy and sell on campus...") */
-.mp-announce {
-    padding: .45rem 1rem;
-    background: #141414;
-    color: #fff;
-    font-family: var(--mp-mono);
-    font-size: .68rem;
-    font-weight: 500;
-    letter-spacing: .06em;
-    text-align: center;
-    text-transform: uppercase;
-}
-
 /* Black in both themes (base.html gives it data-bs-theme="dark") */
 .mp-navbar {
     background-color: #000;
@@ -484,7 +471,7 @@ main h2 {
 .mp-nav-search .bi {
     position: absolute;
     left: .85rem;
-    color: var(--mp-muted);
+    color: #a3a3a3;
     font-size: .85rem;
     pointer-events: none;
 }
@@ -492,9 +479,9 @@ main h2 {
     width: 100%;
     height: 2.5rem;
     padding: 0 .9rem 0 2.25rem;
-    border: 1px solid #2a2a2a;
+    border: 1px solid #3a3a3a;
     border-radius: .5rem;
-    background: #111;
+    background: #141414;
     color: #fff;
     font-family: var(--mp-mono);
     font-size: .78rem;
@@ -503,7 +490,7 @@ main h2 {
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 .mp-nav-search input::placeholder {
-    color: #8a8a8a;
+    color: #a3a3a3;
     text-transform: uppercase;
 }
 .mp-nav-search input:focus {
@@ -524,30 +511,75 @@ main h2 {
     .mp-navbar .navbar-collapse { flex-grow: 0; }
 }
 
-/* Page links: small grey capitals, white when hovered or on that page */
+/* Page links: light grey capitals (easy to read on black), white when
+   hovered, and the page you're on gets a lime bar underneath. */
 .mp-navbar .nav-link {
-    color: var(--mp-muted);
+    position: relative;
+    color: #d4d4d4;
     font-family: var(--mp-mono);
-    font-size: .75rem;
+    font-size: .78rem;
     font-weight: 500;
     letter-spacing: .05em;
     text-transform: uppercase;
+    border-radius: .45rem;
+    transition: color .15s ease, background-color .15s ease;
 }
 .mp-navbar .nav-link:hover,
 .mp-navbar .nav-link:focus-visible,
 .mp-navbar .nav-link.active {
-    color: var(--mp-text);
+    color: #fff;
+}
+.mp-navbar .nav-link:hover {
+    background-color: #1a1a1a;
+}
+.mp-navbar .nav-link:focus-visible,
+.mp-navbar .nav-tool:focus-visible,
+.mp-navbar .btn:focus-visible {
+    outline: 2px solid var(--mp-pop);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.mp-navbar .nav-link.active {
+    font-weight: 600;
+}
+@media (min-width: 992px) {
+    .mp-navbar .nav-link {
+        padding-inline: .7rem;
+    }
+    /* Lime bar under the page you're on (wide screens) */
+    .mp-navbar .nav-link.active::after {
+        content: "";
+        position: absolute;
+        left: .7rem;
+        right: .7rem;
+        bottom: -.15rem;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--mp-pop);
+    }
+}
+@media (max-width: 991.98px) {
+    /* Phone menu: roomy rows; the page you're on gets a lime bar on the left */
+    .mp-navbar .navbar-collapse .nav-link {
+        padding: .65rem .75rem;
+    }
+    .mp-navbar .navbar-collapse .nav-link.active {
+        background-color: #1a1a1a;
+        box-shadow: inset 3px 0 0 var(--mp-pop);
+    }
 }
 
 /* "Log in" / "Log out": white.
    Log out is a <button> (it sends a form): remove the button look. */
 .mp-navbar .mp-nav-action {
-    color: var(--mp-text);
+    color: #fff;
     background: none;
     border: 0;
 }
 
-/* Chat and Wishlist icons, with a small unread badge */
+/* Chat and Wishlist icons, with a small unread badge.
+   Wide screens: round icon buttons that light up when hovered; the page
+   you're on shows the icon in lime. */
 .mp-nav-icon {
     position: relative;
     display: flex;
@@ -556,6 +588,25 @@ main h2 {
 }
 .mp-nav-icon .bi {
     font-size: 1.15rem;
+}
+.mp-navbar .mp-nav-icon.active .bi {
+    color: var(--mp-pop);
+}
+@media (min-width: 992px) {
+    .mp-navbar .mp-nav-icon {
+        justify-content: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        padding: 0;
+        border-radius: 50%;
+    }
+    .mp-navbar .mp-nav-icon:hover {
+        background-color: #222;
+    }
+    /* Icons don't need the underline bar: the lime icon already says "you're here" */
+    .mp-navbar .mp-nav-icon.active::after {
+        content: none;
+    }
 }
 .mp-nav-badge {
     background-color: var(--mp-pop);
@@ -581,18 +632,19 @@ main h2 {
     height: 2.1rem;
     min-width: 2.1rem;
     padding: 0 .55rem;
-    border: 1px solid #2a2a2a;
+    border: 1px solid #3d3d3d;
     border-radius: .45rem;
-    background: transparent;
-    color: var(--mp-muted);
+    background: #111;
+    color: #e5e5e5;
     font-family: var(--mp-mono);
     font-size: .72rem;
-    font-weight: 500;
+    font-weight: 600;
     transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .nav-tool:hover {
-    background: var(--mp-surface-2);
-    color: var(--mp-text);
+    background: #222;
+    border-color: var(--mp-pop);
+    color: #fff;
 }
 .nav-tool .bi {
     font-size: .95rem;
@@ -847,15 +899,42 @@ main h2 {
     text-decoration: none;
 }
 .mp-feature-item:hover { color: #fff; }
-.mp-feature-item img {
+
+/* Photo layer. It drifts in very slowly and back (a "Ken Burns" effect),
+   and zooms a little more when hovered. */
+.mp-feature-media {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    animation: mp-drift 16s ease-in-out infinite alternate;
+}
+@keyframes mp-drift {
+    from { transform: scale(1); }
+    to   { transform: scale(1.07); }
+}
+/* Behind: the same photo, blurred and darkened, filling the whole card */
+.mp-feature-backdrop {
+    position: absolute;
+    inset: -2rem;                 /* bigger than the card, so the blur has no pale edges */
+    width: calc(100% + 4rem);
+    height: calc(100% + 4rem);
     object-fit: cover;
+    filter: blur(28px) brightness(.55) saturate(1.3);
+}
+/* In front: the whole photo, never stretched or cut, with a soft shadow.
+   The gaps at the top and bottom keep it clear of the tag and the details. */
+.mp-feature-photo {
+    position: absolute;
+    top: 3.75rem;
+    bottom: 5rem;
+    left: 2rem;
+    width: calc(100% - 4rem);
+    height: calc(100% - 8.75rem);
+    object-fit: contain;
+    filter: drop-shadow(0 1.25rem 2rem rgba(0, 0, 0, .55));
     transition: transform .8s cubic-bezier(.2, .8, .2, 1);
 }
-.mp-feature-item:hover img { transform: scale(1.04); }
+.mp-feature-item:hover .mp-feature-photo { transform: scale(1.05); }
+
 /* Dark fade at the bottom so the white text is readable on any photo */
 .mp-feature-item::after {
     content: "";
@@ -863,6 +942,56 @@ main h2 {
     inset: 45% 0 0 0;
     background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .75));
     pointer-events: none;
+}
+/* Thin lime frame that appears on hover (drawn over the photo) */
+.mp-feature-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--mp-pop);
+    opacity: 0;
+    transition: opacity .25s ease;
+    pointer-events: none;
+}
+.mp-feature-item:hover::before,
+.mp-feature-item:focus-visible::before { opacity: 1; }
+.mp-feature-item:focus-visible { outline: none; }
+
+/* "VIEW DETAILS →": lime pill that slides in at the top right on hover */
+.mp-feature-cta {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .6rem;
+    border-radius: .3rem;
+    background: var(--mp-pop);
+    color: var(--mp-on-pop);
+    font-family: var(--mp-mono);
+    font-size: .66rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateX(.75rem);
+    transition: opacity .25s ease, transform .25s ease;
+}
+.mp-feature-item:hover .mp-feature-cta,
+.mp-feature-item:focus-visible .mp-feature-cta {
+    opacity: 1;
+    transform: none;
+}
+
+/* People who ask their system for less motion get a still photo */
+@media (prefers-reduced-motion: reduce) {
+    .mp-feature-media { animation: none; }
+    .mp-feature-photo,
+    .mp-feature-cta { transition: none; }
 }
 .mp-feature-emoji {
     position: absolute;
