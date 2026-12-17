@@ -68,8 +68,6 @@
 [data-bs-theme="dark"] .chat-placeholder-icon { background-color: rgba(255, 193, 7, .15); color: #ffc107; }
 [data-bs-theme="dark"] .danger-icon { background-color: rgba(220, 53, 69, .18); }
 
-/* Browse: category tiles. The pastel colours would glow on a dark page,
-   so color-mix() blends 30% of the tile's colour into the dark surface. */
 /* Category tiles: a weaker colour glow, so the pastels don't look washed-out on black */
 [data-bs-theme="dark"] .category-tile { --tile-glow: 22%; }
 /* Reserved badge: lighter amber text, readable on dark grey */

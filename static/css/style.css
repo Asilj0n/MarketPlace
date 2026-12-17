@@ -166,6 +166,28 @@ main h2 {
     display: block;
     transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .5s ease;
 }
+/* Tall, square and very wide photos: show all of it, on top of a blurred copy that fills
+   the space around it (the needs_whole_view template filter picks them) */
+.listing-frame .listing-photo-whole {
+    position: relative;
+    object-fit: contain;
+}
+.listing-frame .listing-photo-whole:not(.listing-photo-extra) {
+    background-color: transparent;   /* lets the blurred copy show */
+}
+.listing-photo-blur {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(14px);
+    transform: scale(1.2);           /* hides the blur's faded edges */
+    opacity: .75;
+}
+.is-sold .listing-photo-blur {
+    filter: blur(14px) grayscale(1);
+}
 .listing-frame .listing-photo-placeholder {
     height: 100%;
     transition: transform .7s cubic-bezier(.2, .8, .2, 1);
@@ -576,7 +598,7 @@ main h2 {
     font-size: .95rem;
 }
 
-/* Orange outline button: "+ List an item" in the navbar (like Zellerfeld's "+ CREATE") */
+/* Lime outline button: "+ List an item" in the navbar (like Zellerfeld's "+ CREATE") */
 .btn-mp-outline {
     --bs-btn-color: var(--mp-pop);
     --bs-btn-border-color: var(--mp-pop);
@@ -708,6 +730,25 @@ main h2 {
 /* Sold: fade the text too (the photo turns grey, see .is-sold) */
 .listing-card.is-sold .card-body {
     opacity: .65;
+}
+/* Phones: two cards per row, so everything on them is a little smaller.
+   .mp-grid = the browse page and the wishlist's suggestions. */
+@media (max-width: 575.98px) {
+    .mp-grid .card-body { padding: .65rem .7rem .75rem; }
+    .mp-grid .mp-card-meta {
+        overflow: hidden;
+        font-size: .6rem;
+        letter-spacing: .03em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .mp-grid .mp-card-title { font-size: .9rem; overflow-wrap: anywhere; }
+    .mp-grid .mp-card-price { font-size: .9rem; }
+    .mp-grid .mp-card-seller { font-size: .6rem; }
+    .mp-grid .reviewing-tag { top: .4rem; right: .4rem; padding: .15rem .45rem; font-size: .65rem; }
+    .mp-grid .mp-card-flag { left: .4rem; bottom: .4rem; padding: .15rem .4rem; font-size: .6rem; }
+    .mp-grid .listing-photo-count { left: .4rem; bottom: .4rem; }
+    .mp-grid .listing-frame:has(.mp-card-flag) .listing-photo-count { bottom: 2rem; }
 }
 
 /* ==========================================================
@@ -1290,12 +1331,6 @@ main h2 {
 .save-toggle.is-saved .bi-bookmark-fill { display: inline-block; color: var(--mp-pop-ink); }
 .save-toggle.is-saved:hover .bi-bookmark-fill { color: var(--mp-on-pop); }
 .save-toggle.pop { animation: save-pop .35s ease; }
-/* Phones (two narrow cards per row): smaller buttons, so they don't cover the "Free" tag */
-@media (max-width: 575.98px) {
-    .listing-actions { right: .5rem; bottom: .5rem; gap: .35rem; }
-    .listing-action { width: 2.1rem; height: 2.1rem; font-size: .95rem; }
-    .mp-card-flag { left: .5rem; bottom: .5rem; }
-}
 @keyframes save-pop { 50% { transform: scale(1.25); } }
 
 /* On computers the buttons slide in on hover; a saved item keeps its filled bookmark visible. */
@@ -1307,6 +1342,11 @@ main h2 {
     .listing-action:focus-visible,
     .save-toggle.is-saved { opacity: 1; transform: none; }
     .listing-card:hover .listing-action:hover { transform: scale(1.08); }
+}
+
+@media (max-width: 575.98px) {
+    .mp-grid .listing-actions { right: .4rem; bottom: .4rem; gap: .3rem; }
+    .mp-grid .listing-action { width: 2.1rem; height: 2.1rem; font-size: .95rem; }
 }
 
 /* Small note at the bottom of the screen ("Saved to your wishlist") */

@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from users.models import Campus
 
 from .forms import ListingForm
-from .models import CATEGORY_LOOK, FREE_LOOK, Listing
+from .models import CATEGORY_LOOK, CATEGORY_TILE_LABEL, FREE_LOOK, Listing
 
 
 class ListingListView(ListView):
@@ -81,13 +81,13 @@ class ListingListView(ListView):
             emoji, colour = CATEGORY_LOOK[value]
             active = params.get('category') == value
             tiles.append({
-                'label': label, 'emoji': emoji, 'colour': colour, 'count': counts.get(value, 0),
+                'label': label, 'short_label': CATEGORY_TILE_LABEL.get(value, label), 'emoji': emoji, 'colour': colour, 'count': counts.get(value, 0),
                 'active': active, 'url': link() if active else link(category=value),
             })
         emoji, colour = FREE_LOOK
         active = bool(params.get('free'))
         tiles.append({
-            'label': _('Free stuff'), 'emoji': emoji, 'colour': colour,
+            'label': _('Free stuff'), 'short_label': _('Free stuff'), 'emoji': emoji, 'colour': colour,
             'count': on_sale.filter(price=0).count(),
             'active': active, 'url': link() if active else link(free='1'),
         })

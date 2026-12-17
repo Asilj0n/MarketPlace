@@ -12,6 +12,9 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -29,22 +32,43 @@ def load_env_file(path):
 
 
 # Private settings such as the Gmail app password live in .env, which git ignores.
+# The file is optional: on Azure there is none, and the same names are set as environment variables.
 load_env_file(BASE_DIR / '.env')
+
+# Azure App Service sets WEBSITE_HOSTNAME (e.g. my-site.azurewebsites.net) by itself.
+ON_AZURE = 'WEBSITE_HOSTNAME' in os.environ
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-3#dgq8^kjlu(=hnxw+&(+6*)9_yk4u*q+by%58r!8_)1#3%n$$'
+# SECURITY WARNING: don't run with debug turned on in production! It's on by default on your
+# own computer and off by default on Azure.
+DEBUG = (os.environ.get('DEBUG', '').strip() or ('false' if ON_AZURE else 'true')).lower() == 'true'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# SECURITY WARNING: keep the secret key used in production secret!
+# The fallback key is public (it's on GitHub), so it only works while DEBUG is on.
+SECRET_KEY = os.environ.get('SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            'SECRET_KEY is empty. It is required when DEBUG is off: set it in .env, '
+            'or in the environment variables on Azure (see .env.example).'
+        )
+    SECRET_KEY = 'django-insecure-3#dgq8^kjlu(=hnxw+&(+6*)9_yk4u*q+by%58r!8_)1#3%n$$'
 
 # Add your computer's IP address in .env to let teammates on the same Wi-Fi open the site.
 ALLOWED_HOSTS = ['localhost', '127.0.0.1'] + [
     host.strip() for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host.strip()
 ]
+
+if ON_AZURE:
+    ALLOWED_HOSTS.append(os.environ['WEBSITE_HOSTNAME'])
+    CSRF_TRUSTED_ORIGINS = ['https://' + os.environ['WEBSITE_HOSTNAME']]
+    # Azure handles HTTPS and passes requests on over HTTP; this header says the visitor used HTTPS.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -64,6 +88,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves CSS and JS when DEBUG is off
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',  # picks English or Russian for each visitor
     'django.middleware.common.CommonMiddleware',
@@ -100,12 +125,28 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# DATABASE_URL (e.g. postgres://user:password@host:5432/name) picks the database.
+# Without it, the site uses the local db.sqlite3 file.
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=DATABASE_URL.startswith(('postgres://', 'postgresql://')),
+        )
     }
-}
+elif ON_AZURE:
+    # The app's folder on Azure is replaced on every deployment, so a db.sqlite3 there would be lost.
+    raise ImproperlyConfigured('DATABASE_URL is missing. Set it in the environment variables on Azure.')
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -151,14 +192,20 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # filled by "manage.py collectstatic"; WhiteNoise serves it
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-    # Adds ?v=... to CSS/JS links so browsers never keep using an old copy (see mysite/storage.py).
-    'staticfiles': {'BACKEND': 'mysite.storage.VersionedStaticFilesStorage'},
+    # Both make sure browsers never keep using an old CSS/JS file. With DEBUG on: ?v=... in the
+    # link (see mysite/storage.py). With DEBUG off: compressed files with a code in their name.
+    'staticfiles': {
+        'BACKEND': 'mysite.storage.VersionedStaticFilesStorage' if DEBUG
+        else 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
 }
 
-# Uploaded files (profile photos, listing photos)
-MEDIA_ROOT = BASE_DIR / 'pictures'
+# Uploaded files (profile photos, listing photos). On Azure, set MEDIA_ROOT to a folder under
+# /home, because only files there survive a new deployment.
+MEDIA_ROOT = os.environ.get('MEDIA_ROOT', '').strip() or BASE_DIR / 'pictures'
 MEDIA_URL = '/pictures/'
 
 # Default primary key field type
@@ -206,6 +253,27 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (
     f'MarketPlace <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'MarketPlace <noreply@localhost>'
 )
+
+
+# Django hides errors from the console when DEBUG is off, so write them there with full tracebacks
+# (on Azure: Log stream). SafeFormatter hides passwords, secret keys and form data.
+# With DEBUG on, Django's own logging is used.
+if not DEBUG:
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'formatters': {
+            'safe': {
+                '()': 'mysite.logs.SafeFormatter',
+                'format': '{asctime} {levelname} {name}: {message}',
+                'style': '{',
+            },
+        },
+        'handlers': {
+            'console': {'class': 'logging.StreamHandler', 'level': 'ERROR', 'formatter': 'safe'},
+        },
+        'root': {'handlers': ['console'], 'level': 'WARNING'},
+    }
 
 
 # Contact icons shown in the footer of every page. Leave a value empty ('') to hide its icon.

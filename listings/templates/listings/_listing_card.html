@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n listing_photos %}
 {% comment %}
     One listing card. Used on the browse page, the wishlist page ("You might
     also like") and the profile page. The profile page's CSS relies on the
@@ -18,9 +18,11 @@
             {% with photos=listing.photos %}
             <span class="listing-frame{% if photos|length > 1 %} has-photos{% endif %}"{% if photos|length > 1 %} data-photo-cycle{% endif %}>
                 {% if photos %}
+                    {# A main photo that is shown whole gets a blurred copy of itself behind it, instead of empty bars #}
+                    {% if photos.0|needs_whole_view %}<img src="{{ photos.0.url }}" class="listing-photo-blur" alt="" loading="lazy">{% endif %}
                     {# Extra photos sit on top of the main one and fade in, one after another, on hover. #}
                     {% for photo in photos %}
-                        <img src="{{ photo.url }}" class="listing-photo{% if forloop.first %} is-active{% else %} listing-photo-extra{% endif %}"
+                        <img src="{{ photo.url }}" class="listing-photo{% if forloop.first %} is-active{% else %} listing-photo-extra{% endif %}{% if photo|needs_whole_view %} listing-photo-whole{% endif %}"
                              alt="" loading="lazy">
                     {% endfor %}
                     {% if photos|length > 1 %}

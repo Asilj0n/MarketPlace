@@ -30,6 +30,9 @@ msgstr "Продать вещь"
 msgid "Dark / light theme"
 msgstr "Тёмная / светлая тема"
 
+msgid "Account menu"
+msgstr "Меню профиля"
+
 msgid "Log out"
 msgstr "Выйти"
 
@@ -765,6 +768,9 @@ msgstr "фото 2"
 msgid "photo 3"
 msgstr "фото 3"
 
+msgid "Textbooks"
+msgstr "Учебники"
+
 msgid "Textbooks & study materials"
 msgstr "Учебники и материалы"
 
@@ -913,21 +919,6 @@ msgstr "Покупайте, продавайте и отдавайте вещи 
 
 msgid "Explore listings"
 msgstr "Смотреть объявления"
-
-msgid "Made for students"
-msgstr "Сделано для студентов"
-
-msgid "Good things"
-msgstr "Хорошие вещи"
-
-msgid "get shared."
-msgstr "находят новых хозяев."
-
-msgid "A more affordable, sustainable way to get what you need."
-msgstr "Доступный и экологичный способ получить нужное."
-
-msgid "Your campus community"
-msgstr "Сообщество вашего кампуса"
 
 msgid "What are you looking for?"
 msgstr "Что вы ищете?"
