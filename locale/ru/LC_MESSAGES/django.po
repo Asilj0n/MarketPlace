@@ -973,8 +973,9 @@ msgid "Buy and sell on campus. Meet in person, no online payment."
 msgstr "Покупайте и продавайте в кампусе. Встреча лично, без онлайн-оплаты."
 
 #: Zellerfeld-style browse page
-msgid "Just listed"
-msgstr "Только что добавлено"
+#, python-format
+msgid "Listed %(time)s ago"
+msgstr "Добавлено %(time)s назад"
 
 #: Zellerfeld-style browse page
 msgid "Shop by category"

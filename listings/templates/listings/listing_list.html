@@ -34,7 +34,8 @@
                 {% with photo=newest.photos.0 %}
                     {% if photo %}<img src="{{ photo.url }}" alt="">{% else %}<span class="mp-feature-emoji" aria-hidden="true">&#128230;</span>{% endif %}
                 {% endwith %}
-                <span class="mp-feature-tag">{% translate "Just listed" %}</span>
+                {# The real age of the newest listing ("Listed 2 hours ago"), not a fixed "Just listed": after a quiet month it would no longer be true #}
+                <span class="mp-feature-tag">{% blocktranslate with time=newest.created_at|timesince %}Listed {{ time }} ago{% endblocktranslate %}</span>
                 <span class="mp-feature-info">
                     {# A small square with the seller's first letter, like the brand logos on Zellerfeld's cards #}
                     <span class="mp-avatar" aria-hidden="true">{{ newest.seller.first_name|default:newest.seller.username|first|upper }}</span>
