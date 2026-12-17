@@ -2,24 +2,24 @@
    Bootstrap 5.3 recolours its own components when <html data-bs-theme="dark">.
    These rules recolour our own components, which use fixed light colours. */
 [data-bs-theme="dark"] {
-    /* Same token names as style.css, dark values.
-       The darks have a little green in them, so dark mode
-       still feels like the MarketPlace design. */
-    --mp-bg: #0f1512;
-    --mp-surface: #171f1b;
-    --mp-surface-2: #1e2823;
-    --mp-surface-3: #27332d;
-    --mp-border: #2d3a33;
-    --mp-text: #e6ece8;
-    --mp-muted: #9aa8a0;
-    --mp-accent: #7cc9a1;        /* lighter green: readable on dark */
-    --mp-accent-hover: #a6dcbf;
+    /* Same token names as style.css, dark values: a pure black page,
+       dark grey boxes and white text, like Zellerfeld. The lime stays. */
+    --mp-bg: #000000;
+    --mp-surface: #141414;
+    --mp-surface-2: #1c1c1c;
+    --mp-surface-3: #262626;
+    --mp-border: #242424;
+    --mp-text: #ffffff;
+    --mp-muted: #9b9b9b;
+    --mp-accent: #ffffff;
+    --mp-accent-hover: var(--mp-pop);
     --mp-heading: var(--mp-text);
-    --mp-soft: #1d3328;
+    --mp-soft: #1c1c1c;
     --bs-body-bg: var(--mp-surface);
     --bs-border-color: var(--mp-border);
-    --bs-link-color-rgb: 124, 201, 161;        /* = #7cc9a1 */
-    --bs-link-hover-color-rgb: 166, 220, 191;  /* = #a6dcbf */
+    --bs-link-color-rgb: 255, 255, 255;
+    --bs-link-hover-color-rgb: 200, 240, 49;   /* = lime */
+    --mp-pop-ink: var(--mp-pop);              /* bright lime is readable on black */
     color-scheme: dark;
 }
 
@@ -48,7 +48,13 @@
 [data-bs-theme="dark"] .delete-thumb-placeholder,
 [data-bs-theme="dark"] .photo-preview { background-color: var(--mp-surface-2); }
 [data-bs-theme="dark"] .listing-frame .listing-photo-placeholder { background: transparent; }
-[data-bs-theme="dark"] .listing-hover-pill { background: rgba(23, 31, 27, .92); color: var(--mp-text); }
+[data-bs-theme="dark"] .listing-hover-pill { background: rgba(28, 28, 28, .92); color: var(--mp-text); }
+/* The light grey button turns dark grey */
+[data-bs-theme="dark"] .btn-mp-light {
+    --bs-btn-color: var(--mp-text); --bs-btn-bg: var(--mp-surface-3); --bs-btn-border-color: var(--mp-surface-3);
+    --bs-btn-hover-color: var(--mp-text); --bs-btn-hover-bg: #333; --bs-btn-hover-border-color: #333;
+    --bs-btn-active-color: var(--mp-text); --bs-btn-active-bg: #333; --bs-btn-active-border-color: #333;
+}
 @media (hover: hover) and (pointer: fine) {
     [data-bs-theme="dark"] .listing-card:hover { border-color: var(--mp-surface-3); box-shadow: 0 1.25rem 2.5rem -1rem rgba(0, 0, 0, .7); }
 }
@@ -62,16 +68,10 @@
 [data-bs-theme="dark"] .chat-placeholder-icon { background-color: rgba(255, 193, 7, .15); color: #ffc107; }
 [data-bs-theme="dark"] .danger-icon { background-color: rgba(220, 53, 69, .18); }
 
-/* Browse: category tiles. The pastel colours would glow on a dark page,
-   so each tile keeps its own hue but gets a deep, calm version of it.
-   Older browsers don't know "hsl(from ...)" and use the color-mix() line. */
-[data-bs-theme="dark"] .category-tile { background-color: color-mix(in srgb, var(--tile-bg, #eef1f5) 30%, var(--mp-surface)); }
-@supports (color: hsl(from red h s l)) {
-    [data-bs-theme="dark"] .category-tile { background-color: hsl(from var(--tile-bg, #eef1f5) h calc(s * .45) 21%); }
-}
-[data-bs-theme="dark"] .category-tile-count { color: #b4c0b9; }
-[data-bs-theme="dark"] .category-tile:hover { color: #fff; }
-[data-bs-theme="dark"] .category-tile.is-active { border-color: var(--mp-accent); }
+/* Category tiles: a weaker colour glow, so the pastels don't look washed-out on black */
+[data-bs-theme="dark"] .category-tile { --tile-glow: 22%; }
+/* Reserved badge: lighter amber text, readable on dark grey */
+[data-bs-theme="dark"] .mp-status-reserved { color: #fbbf24; }
 
 /* Chat */
 [data-bs-theme="dark"] .chat-sidebar,
@@ -123,11 +123,13 @@
 [data-bs-theme="dark"] .listing-action { background: var(--mp-surface-2); color: var(--mp-text); box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .5); }
 /* On a dark page the "Saved" toast flips to light, so it stands out */
 [data-bs-theme="dark"] .mp-toast { background: var(--mp-text); color: var(--mp-bg); }
-[data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: var(--mp-green-700); }
+[data-bs-theme="dark"] .mp-toast .bi, [data-bs-theme="dark"] .mp-toast a { color: var(--mp-bg); }
 
 /* Theme switch: moon in light mode, sun in dark mode (button styles are in style.css) */
 .theme-toggle .bi-sun-fill { display: none; }
-[data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #f5c451; }
-[data-bs-theme="dark"] .theme-toggle .bi-moon-stars { display: none; }
+/* :root = the <html> tag. The navbar is always dark, so the icon follows
+   the PAGE's theme (on <html>), not the navbar's own data-bs-theme. */
+:root[data-bs-theme="dark"] .theme-toggle .bi-sun-fill { display: inline-block; color: #f5c451; }
+:root[data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill { display: none; }
 [data-bs-theme="dark"] .photo-slot .photo-preview:hover { background-color: rgba(255, 193, 7, .08); }
 [data-bs-theme="dark"] .gallery-thumb { background: var(--mp-surface-2); }

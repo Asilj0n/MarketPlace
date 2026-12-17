@@ -10,15 +10,16 @@
         // Apply the saved theme before the page is drawn, so it never flashes white.
         (function () {
             var theme = localStorage.getItem('theme');
-            if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            // No choice saved yet: start in dark mode (black is the heart of this design)
+            if (!theme) theme = 'dark';
             document.documentElement.setAttribute('data-bs-theme', theme);
         })();
     </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    {# Inter font (Figma design). preconnect opens the connection to Google early, so the font loads faster #}
+    {# Fonts: Inter (text), Unbounded (headings), IBM Plex Mono (buttons, labels). preconnect opens the connection to Google early, so they load faster #}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     {% block extra_head %}{% endblock %}
@@ -31,14 +32,36 @@
     navbar-expand-lg: full menu from 992px; below that it folds into the
     hamburger button (there are too many items for a tablet-width row).
 {% endcomment %}
+{# Thin strip above the navbar with the site's one rule of thumb (it scrolls away; the navbar stays) #}
+<div class="mp-announce">{% translate "Buy and sell on campus. Meet in person, no online payment." %}</div>
+
+{% comment %}
+    data-bs-theme="dark": the navbar is black in BOTH themes, so everything
+    inside it uses the dark colours. sticky-top keeps it on screen while scrolling.
+{% endcomment %}
 {% with current=request.resolver_match.view_name section=request.resolver_match.app_name %}
-<nav class="navbar navbar-expand-lg mp-navbar">
+<nav class="navbar navbar-expand-lg mp-navbar sticky-top" data-bs-theme="dark">
     <div class="container">
-        {# Logo: green square with "M", then the site name (a name, so not translated) #}
+        {# Logo: white square with "M", then the site name (a name, so not translated) #}
         <a href="{% url 'listings:index' %}" class="navbar-brand mp-brand">
             <span class="mp-logo" aria-hidden="true">M</span>
             MarketPlace
         </a>
+
+        {% comment %}
+            Search, always visible (on phones it gets its own row under the logo).
+            It searches the browse page (name="q"). On the browse page, the
+            hidden fields keep the chosen category, campus and filters, so
+            searching inside "Electronics" stays inside "Electronics".
+        {% endcomment %}
+        <form method="get" action="{% url 'listings:index' %}" class="mp-nav-search" role="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="{% translate 'What are you looking for?' %}" aria-label="{% translate 'Search' %}">
+            {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+            {% if filters.campus %}<input type="hidden" name="campus" value="{{ filters.campus }}">{% endif %}
+            {% if filters.free %}<input type="hidden" name="free" value="1">{% endif %}
+            {% if filters.show_sold %}<input type="hidden" name="show_sold" value="1">{% endif %}
+        </form>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
             <span class="navbar-toggler-icon"></span>
@@ -48,6 +71,9 @@
             {# Page links, next to the logo. Browsing is public, so everyone sees Browse #}
             <div class="navbar-nav ms-lg-4">
                 <a href="{% url 'listings:index' %}" class="nav-link {% if current == 'listings:index' %}active{% endif %}">{% translate "Browse" %}</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="nav-link {% if current == 'profile' %}active{% endif %}">{% translate "My profile" %}</a>
+                {% endif %}
             </div>
 
             {# Actions, pushed to the right by ms-auto #}
@@ -61,35 +87,32 @@
                     <a href="{% url 'cart:detail' %}" class="nav-link mp-nav-icon {% if section == 'cart' %}active{% endif %}" title="{% translate 'Wishlist' %}" aria-label="{% translate 'Wishlist' %}">
                         <i class="bi bi-bookmark-heart"></i><span class="d-lg-none">{% translate "Wishlist" %}</span>
                     </a>
+                {% endif %}
 
-                    <a href="{% url 'listings:create' %}" class="btn btn-mp-primary my-2 my-lg-0 mx-lg-2">
+                {# Theme and language switches #}
+                <div class="d-flex align-items-center gap-2 my-2 my-lg-0">
+                    <button type="button" class="nav-tool theme-toggle" id="theme-toggle" title="{% translate 'Dark / light theme' %}" aria-label="{% translate 'Dark / light theme' %}">
+                        <i class="bi bi-moon-stars-fill"></i><i class="bi bi-sun-fill"></i>
+                    </button>
+                    <form action="{% url 'set_language' %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <input type="hidden" name="language" value="{% if LANGUAGE_CODE == 'ru' %}en{% else %}ru{% endif %}">
+                        <button type="submit" class="nav-tool" title="{% if LANGUAGE_CODE == 'ru' %}Switch to English{% else %}Переключить на русский{% endif %}">
+                            <i class="bi bi-translate"></i>{% if LANGUAGE_CODE == 'ru' %}RU{% else %}EN{% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link mp-nav-action">{% translate "Log out" %}</button>
+                    </form>
+                    <a href="{% url 'listings:create' %}" class="btn btn-mp-outline my-2 my-lg-0">
                         <i class="bi bi-plus-lg"></i> {% translate "List an item" %}
                     </a>
-
-                    {# Profile menu: opens from the photo on wide screens. In the phone menu the photo button is hidden and the same items are always listed (see .mp-user-menu in style.css) #}
-                    <div class="dropdown mp-user">
-                        <button type="button" class="mp-user-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Account menu' %}">
-                            {% if user.profile.image %}
-                                <img src="{{ user.profile.image.url }}" class="mp-user-photo" alt="">
-                            {% else %}
-                                <span class="mp-user-photo avatar-initial">{{ user.username|first|upper }}</span>
-                            {% endif %}
-                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
-                        </button>
-                        <div class="dropdown-menu dropdown-menu-end mp-user-menu">
-                            <div class="mp-user-name">{{ user.username }}</div>
-                            <a href="{% url 'profile' %}" class="dropdown-item {% if current == 'profile' %}active{% endif %}" {% if current == 'profile' %}aria-current="page"{% endif %}><i class="bi bi-person"></i> {% translate "My profile" %}</a>
-                            <hr class="dropdown-divider">
-                            {% include 'includes/theme_language.html' with in_menu=True %}
-                            <hr class="dropdown-divider">
-                            <form method="post" action="{% url 'logout' %}">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> {% translate "Log out" %}</button>
-                            </form>
-                        </div>
-                    </div>
                 {% else %}
-                    {% include 'includes/theme_language.html' %}
                     <a href="{% url 'login' %}" class="nav-link mp-nav-action {% if current == 'login' %}active{% endif %}">{% translate "Log in" %}</a>
                     <a href="{% url 'register' %}" class="btn btn-mp-primary my-2 my-lg-0">{% translate "Sign up" %}</a>
                 {% endif %}
