@@ -104,6 +104,12 @@ main h2 {
     text-transform: uppercase;
 }
 
+/* Good news in lime text: "Free", "Price dropped", money earned.
+   Uses --mp-pop-ink, so it stays readable on white too. */
+.text-mp-pop {
+    color: var(--mp-pop-ink) !important;
+}
+
 /* Main button: lime with black text ("List an item", "Sign up", "Search") */
 .btn-mp-primary {
     --bs-btn-color: var(--mp-on-pop);

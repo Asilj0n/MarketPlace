@@ -21,7 +21,7 @@
                 <h1 class="h3 mb-0">{{ user.username }}</h1>
                 <div class="text-muted small text-break">{{ user.email }}</div>
             </div>
-            <button type="button" class="btn btn-outline-dark pf-edit-btn ms-sm-auto {% if editing %}d-none{% endif %}" data-pf-edit>
+            <button type="button" class="btn btn-mp-light pf-edit-btn ms-sm-auto {% if editing %}d-none{% endif %}" data-pf-edit>
                 <i class="bi bi-pencil-square me-1"></i>{% translate "Edit profile" %}
             </button>
         </div>
@@ -45,7 +45,7 @@
                         <img src="{% if profile.image %}{{ profile.image.url }}{% endif %}" alt="" {% if not profile.image %}hidden{% endif %}>
                         <span class="avatar-initial" {% if profile.image %}hidden{% endif %}>{{ user.username|first|upper }}</span>
                     </div>
-                    <label class="btn btn-sm btn-dark mt-2 mb-0">
+                    <label class="btn btn-sm btn-mp-light mt-2 mb-0">
                         <i class="bi bi-camera me-1"></i>{% translate "Change photo" %}
                         <input type="file" name="image" accept="image/*" class="d-none" id="{{ form.image.id_for_label }}">
                     </label>
@@ -67,8 +67,8 @@
                         </div>
                     {% endif %}{% endfor %}
                     <div class="d-flex gap-2 justify-content-end">
-                        <a href="{% url 'profile' %}" class="btn btn-light" data-pf-cancel>{% translate "Cancel" %}</a>
-                        <button type="submit" class="btn btn-warning px-4"><i class="bi bi-check-lg me-1"></i>{% translate "Save changes" %}</button>
+                        <a href="{% url 'profile' %}" class="btn btn-mp-light" data-pf-cancel>{% translate "Cancel" %}</a>
+                        <button type="submit" class="btn btn-mp-primary px-4"><i class="bi bi-check-lg me-1"></i>{% translate "Save changes" %}</button>
                     </div>
                 </div>
             </div>
@@ -207,7 +207,7 @@
                 </button>
             </li>
         </ul>
-        <a href="{% url 'listings:create' %}" class="btn btn-warning btn-sm"><i class="bi bi-plus-lg"></i> {% translate "Sell an item" %}</a>
+        <a href="{% url 'listings:create' %}" class="btn btn-mp-primary btn-sm"><i class="bi bi-plus-lg"></i> {% translate "Sell an item" %}</a>
     </div>
 
     <div class="tab-content">
@@ -217,7 +217,7 @@
                     {% for listing in my_listings %}
                         <div class="col">
                             <div class="my-listing status-{{ listing.status }}">
-                                <span class="my-listing-status badge text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
+                                <span class="my-listing-status badge mp-status">{{ listing.get_status_display }}</span>
                                 {% include 'listings/_listing_card.html' %}
                                 <div class="my-listing-actions">
                                     <a href="{% url 'listings:update' listing.pk %}"><i class="bi bi-pencil"></i> {% translate "Edit" %}</a>
@@ -232,7 +232,7 @@
                     <div class="pf-empty-icon"><i class="bi bi-box-seam"></i></div>
                     <h3 class="h5">{% translate "You haven’t posted anything yet" %}</h3>
                     <p class="text-muted mb-4">{% translate "Old textbooks, a lamp, a jacket you never wear? Someone on campus probably needs it." %}</p>
-                    <a href="{% url 'listings:create' %}" class="btn btn-warning"><i class="bi bi-plus-lg"></i> {% translate "Sell your first item" %}</a>
+                    <a href="{% url 'listings:create' %}" class="btn btn-mp-primary"><i class="bi bi-plus-lg"></i> {% translate "Sell your first item" %}</a>
                 </div>
             {% endif %}
         </div>
@@ -254,7 +254,7 @@
                                 </span>
                                 <span class="card-body">
                                     <span class="pf-bought-title">{{ listing.title }}</span>
-                                    <span class="pf-bought-price {% if not listing.sold_price %}text-success{% endif %}">
+                                    <span class="pf-bought-price {% if not listing.sold_price %}text-mp-pop{% endif %}">
                                         {% if listing.sold_price %}{{ listing.sold_price }} {{ listing.currency }}{% else %}{% translate "Free" %}{% endif %}
                                     </span>
                                     <span class="small text-muted d-block">{{ listing.get_category_display }} · {% if listing.sold_at %}{{ listing.sold_at|date:"M j, Y" }}{% endif %}</span>
@@ -268,7 +268,7 @@
                     <div class="pf-empty-icon"><i class="bi bi-bag"></i></div>
                     <h3 class="h5">{% translate "Nothing bought yet" %}</h3>
                     <p class="text-muted mb-4">{% translate "When a seller marks an item as sold to you, it shows up here." %}</p>
-                    <a href="{% url 'listings:index' %}" class="btn btn-dark">{% translate "Browse listings" %}</a>
+                    <a href="{% url 'listings:index' %}" class="btn btn-mp-primary">{% translate "Browse listings" %}</a>
                 </div>
             {% endif %}
         </div>

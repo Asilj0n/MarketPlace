@@ -41,8 +41,7 @@
 [data-bs-theme="dark"] .text-bg-dark { background-color: #e9ecef !important; color: #16181c !important; }
 
 /* Listing cards */
-[data-bs-theme="dark"] .listing-card,
-[data-bs-theme="dark"] .pf-bought { border-color: var(--mp-border); }
+[data-bs-theme="dark"] .listing-card { border-color: var(--mp-border); }
 /* (Card photos and their frame use --mp-soft, which is already dark here.) */
 [data-bs-theme="dark"] .detail-photo-wrap,
 [data-bs-theme="dark"] .delete-thumb-placeholder,
@@ -60,65 +59,16 @@
 }
 /* The pale amber "Reserved" badge would glow on a dark card */
 [data-bs-theme="dark"] .mp-status-reserved { background-color: rgba(245, 196, 81, .15); color: #f5c451; }
-[data-bs-theme="dark"] .avatar-initial { background-color: var(--mp-surface-3); color: #ffc107; }
+[data-bs-theme="dark"] .avatar-initial { background-color: var(--mp-surface-3); color: var(--mp-pop); }
 [data-bs-theme="dark"] .reviewing-badge { background-color: var(--mp-surface-3); }
 [data-bs-theme="dark"] .cart-action { background-color: rgba(25, 135, 84, .15); }
-[data-bs-theme="dark"] .form-card-icon,
-[data-bs-theme="dark"] .pf-empty-icon,
-[data-bs-theme="dark"] .chat-placeholder-icon { background-color: rgba(255, 193, 7, .15); color: #ffc107; }
+[data-bs-theme="dark"] .form-card-icon { background-color: rgba(255, 193, 7, .15); color: #ffc107; }
 [data-bs-theme="dark"] .danger-icon { background-color: rgba(220, 53, 69, .18); }
 
 /* Category tiles: a weaker colour glow, so the pastels don't look washed-out on black */
 [data-bs-theme="dark"] .category-tile { --tile-glow: 22%; }
 /* Reserved badge: lighter amber text, readable on dark grey */
 [data-bs-theme="dark"] .mp-status-reserved { color: #fbbf24; }
-
-/* Chat */
-[data-bs-theme="dark"] .chat-sidebar,
-[data-bs-theme="dark"] .chat-header,
-[data-bs-theme="dark"] .chat-composer,
-[data-bs-theme="dark"] .chat-safety { background-color: var(--mp-surface); }
-[data-bs-theme="dark"] .chat-main { background-color: var(--mp-bg); }
-[data-bs-theme="dark"] .chat-list-item:hover { background-color: var(--mp-surface-2); }
-[data-bs-theme="dark"] .chat-list-item.is-active { background-color: rgba(255, 193, 7, .1); }
-[data-bs-theme="dark"] .chat-list-item.is-unread .chat-list-preview { color: var(--mp-text); }
-[data-bs-theme="dark"] .is-mine .msg-bubble { background-color: #ffc107; color: #16181c; }
-[data-bs-theme="dark"] .is-theirs .msg-bubble { background-color: var(--mp-surface-2); color: var(--mp-text); }
-[data-bs-theme="dark"] .msg-request { background-color: var(--mp-surface); border-color: rgba(255, 193, 7, .35); }
-[data-bs-theme="dark"] .msg-request-item { border-color: var(--mp-border); }
-[data-bs-theme="dark"] a.msg-request-item:hover { background-color: rgba(255, 193, 7, .08); }
-[data-bs-theme="dark"] .msg-request-thumb { background-color: var(--mp-surface-2); }
-
-/* Profile */
-[data-bs-theme="dark"] .pf-card,
-[data-bs-theme="dark"] .pf-stat { background: var(--mp-surface); border-color: var(--mp-border); }
-[data-bs-theme="dark"] .pf-avatar { border-color: var(--mp-surface); }
-[data-bs-theme="dark"] img.pf-avatar { background: var(--mp-surface); }
-[data-bs-theme="dark"] .pf-chip { background: var(--mp-surface-2); }
-[data-bs-theme="dark"] .pf-chip i { color: var(--mp-muted); }
-[data-bs-theme="dark"] .pf-chip.is-missing { background: rgba(220, 53, 69, .18); color: #f1aeb5; }
-[data-bs-theme="dark"] .pf-edit { border-color: var(--mp-border); }
-[data-bs-theme="dark"] .pf-photo-preview { box-shadow: 0 0 0 4px var(--mp-surface), 0 0 0 6px rgba(255, 193, 7, .5); }
-[data-bs-theme="dark"] .pf-stat-icon { background: color-mix(in srgb, var(--c) 20%, var(--mp-surface)); }
-[data-bs-theme="dark"] .pf-stat-label,
-[data-bs-theme="dark"] .pf-stat-value small,
-[data-bs-theme="dark"] .pf-stat-note,
-[data-bs-theme="dark"] .pf-net small { color: var(--mp-muted); }
-[data-bs-theme="dark"] .pf-chart {
-    background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--mp-border) calc(25% - 1px), var(--mp-border) 25%);
-}
-[data-bs-theme="dark"] .pf-bars { border-color: var(--mp-border); }
-[data-bs-theme="dark"] .pf-bar-tip { background: #e9ecef; color: #16181c; }
-[data-bs-theme="dark"] .pf-net i { background: var(--mp-surface-2); }
-[data-bs-theme="dark"] .pf-net.is-up i { background: color-mix(in srgb, var(--pf-earned) 20%, var(--mp-surface)); }
-[data-bs-theme="dark"] .pf-net.is-down i { background: color-mix(in srgb, var(--pf-spent) 20%, var(--mp-surface)); }
-[data-bs-theme="dark"] .pf-facts,
-[data-bs-theme="dark"] .pf-facts li { border-color: var(--mp-border); }
-[data-bs-theme="dark"] .pf-tabs { background: var(--mp-surface-2); }
-[data-bs-theme="dark"] .pf-tabs .nav-link { color: var(--mp-muted); }
-[data-bs-theme="dark"] .pf-tabs .nav-link.active { background: var(--mp-surface-3); color: var(--mp-text); }
-[data-bs-theme="dark"] .pf-tab-count { background: #ffc107; color: #16181c; }
-[data-bs-theme="dark"] .pf-tabs .nav-link:not(.active) .pf-tab-count { background: #5c636a; color: #fff; }
 
 [data-bs-theme="dark"] .listing-action { background: var(--mp-surface-2); color: var(--mp-text); box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .5); }
 /* On a dark page the "Saved" toast flips to light, so it stands out */
