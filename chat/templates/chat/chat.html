@@ -32,12 +32,12 @@
                                         <em>{% translate "No messages yet" %}</em>
                                     {% else %}
                                         {% if conversation.last_sender_id == user.pk %}{% translate "You:" %} {% endif %}
-                                        {% if conversation.last_kind == 'purchase_request' %}<i class="bi bi-bag-heart-fill text-warning"></i> {% translate "Purchase request" %}{% else %}{{ conversation.last_body|truncatechars:60 }}{% endif %}
+                                        {% if conversation.last_kind == 'purchase_request' %}<i class="bi bi-bag-heart-fill text-mp-pop"></i> {% translate "Purchase request" %}{% else %}{{ conversation.last_body|truncatechars:60 }}{% endif %}
                                     {% endif %}
                                 </span>
                             </span>
                             {% if conversation.unread_count %}
-                                <span class="badge rounded-pill text-bg-warning chat-unread">{{ conversation.unread_count }}</span>
+                                <span class="badge chat-unread">{{ conversation.unread_count }}</span>
                             {% endif %}
                         </a>
                     </li>
@@ -87,7 +87,7 @@
             <form method="post" action="{{ active.get_absolute_url }}" class="chat-composer" id="chat-form">
                 {% csrf_token %}
                 {{ form.body }}
-                <button type="submit" class="btn btn-warning chat-send" aria-label="{% translate "Send" %}"><i class="bi bi-send-fill"></i></button>
+                <button type="submit" class="btn btn-mp-primary chat-send" aria-label="{% translate "Send" %}"><i class="bi bi-send-fill"></i></button>
             </form>
             <div class="chat-safety small text-muted">
                 <i class="bi bi-shield-check"></i> {% translate "Meet in a public place on campus and check the item before you pay." %}

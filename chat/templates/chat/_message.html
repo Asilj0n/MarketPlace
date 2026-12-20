@@ -15,11 +15,11 @@
                     {% endif %}
                     <span class="msg-request-info">
                         <span class="msg-request-title">{{ listing.title }}</span>
-                        <span class="msg-request-price {% if listing.is_free %}text-success{% endif %}">
+                        <span class="msg-request-price {% if listing.is_free %}text-mp-pop{% endif %}">
                             {% if listing.is_free %}{% translate "Free" %}{% else %}{{ listing.price }} {{ listing.currency }}{% endif %}
                         </span>
                         {% if listing.status != 'available' %}
-                            <span class="badge text-bg-{{ listing.status_badge }}">{{ listing.get_status_display }}</span>
+                            <span class="badge mp-status mp-status-{{ listing.status }}">{{ listing.get_status_display }}</span>
                         {% endif %}
                     </span>
                     <i class="bi bi-chevron-right ms-auto text-muted"></i>

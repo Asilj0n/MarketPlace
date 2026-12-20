@@ -1,8 +1,8 @@
 {% load i18n %}
 {% if listing.is_free %}
-    <span class="wish-price-now text-success">{% translate "Free" %}</span>
+    <span class="wish-price-now text-mp-pop">{% translate "Free" %}</span>
 {% else %}
-    <span class="wish-price-now {% if item.price_drop %}text-success{% endif %}">{{ listing.price }} <small>{{ listing.currency }}</small></span>
+    <span class="wish-price-now {% if item.price_drop %}text-mp-pop{% endif %}">{{ listing.price }} <small>{{ listing.currency }}</small></span>
 {% endif %}
 {% if item.price_drop %}
     <span class="wish-price-was">{{ item.price_when_added }} {{ listing.currency }}</span>

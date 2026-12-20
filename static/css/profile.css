@@ -1,24 +1,25 @@
-/* ---------- Profile page ---------- */
+/* ---------- Profile page ----------
+   Same look as the browse page. Every colour is a token, so dark mode
+   only needs the few rules at the bottom.
+   Chart colours: coral for money spent, lime for money earned. */
 :root {
     --pf-spent: #f0705a;
-    --pf-earned: #1fa463;
-    --pf-bought: #3b82f6;
-    --pf-sold: #e0a800;
+    --pf-earned: var(--mp-pop-ink);
 }
 
 .pf-card {
-    border: 1px solid #e6e8eb;
-    border-radius: 1rem;
-    box-shadow: 0 .125rem .5rem rgba(17, 19, 23, .04);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    background: var(--mp-surface);
 }
 
-/* Profile card */
+/* Profile card: black cover with a lime glow, like the navbar */
 .pf-hero { overflow: hidden; }
 .pf-cover {
     height: 110px;
     background:
-        radial-gradient(circle at 85% -20%, rgba(255, 193, 7, .55), transparent 55%),
-        linear-gradient(135deg, #1b1e23 0%, #343a40 70%, #4a4f55 100%);
+        radial-gradient(circle at 85% -20%, rgba(200, 240, 49, .45), transparent 55%),
+        var(--mp-ink-900);
 }
 .pf-hero-body { padding: 0 1.75rem 1.5rem; }
 .pf-identity {
@@ -33,35 +34,43 @@
     height: 112px;
     flex: 0 0 auto;
     border-radius: 50%;
-    border: 4px solid #fff;
+    border: 4px solid var(--mp-surface);
     object-fit: cover;
-    box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .15);
 }
-img.pf-avatar { background: #fff; }
-.pf-avatar.avatar-initial { font-size: 2.75rem; background: linear-gradient(135deg, #343a40, #212529); color: #ffc107; }
+img.pf-avatar { background: var(--mp-surface); }
+/* No photo: lime letter on black (dark.css keeps it the same in dark mode) */
+.pf-avatar.avatar-initial,
+.pf-photo-preview .avatar-initial {
+    background: var(--mp-ink-900);
+    color: var(--mp-pop);
+    font-family: var(--mp-display);
+    font-weight: 700;
+}
+.pf-avatar.avatar-initial { font-size: 2.75rem; }
 .pf-name { padding-bottom: .35rem; min-width: 0; }
-.pf-edit-btn { border-radius: 2rem; padding-inline: 1.1rem; margin-bottom: .35rem; }
+.pf-edit-btn { margin-bottom: .35rem; }
 
+/* Campus, WhatsApp, member since */
 .pf-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
 .pf-chip {
     display: inline-flex;
     align-items: center;
     gap: .4rem;
-    padding: .35rem .8rem;
-    border-radius: 2rem;
-    background: #f3f4f6;
+    padding: .35rem .7rem;
+    border-radius: .45rem;
+    background: var(--mp-surface-2);
     font-size: .875rem;
     font-weight: 500;
 }
-.pf-chip i { color: #6c757d; }
-.pf-chip.is-missing { background: #fdecea; color: #b42318; }
+.pf-chip i { color: var(--mp-muted); }
+.pf-chip.is-missing { background: rgba(220, 53, 69, .12); color: #b42318; }
 .pf-chip.is-missing i { color: inherit; }
 
 /* Edit form, shown in place of the chips */
 .pf-edit {
     margin-top: 1.25rem;
     padding-top: 1.25rem;
-    border-top: 1px dashed #dee2e6;
+    border-top: 1px dashed var(--mp-border);
     animation: pf-fade .25s ease;
 }
 @keyframes pf-fade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
@@ -73,21 +82,21 @@ img.pf-avatar { background: #fff; }
     height: 132px;
     border-radius: 50%;
     overflow: hidden;
-    box-shadow: 0 0 0 4px #fff, 0 0 0 6px #ffe08a;
+    box-shadow: 0 0 0 4px var(--mp-surface), 0 0 0 6px var(--mp-pop);
 }
 .pf-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
-.pf-photo-preview .avatar-initial { width: 100%; height: 100%; font-size: 3rem; border-radius: 0; color: #ffc107; }
+.pf-photo-preview .avatar-initial { width: 100%; height: 100%; font-size: 3rem; border-radius: 0; }
 .pf-photo-preview [hidden] { display: none !important; }
-.pf-remove { margin-top: .5rem; color: #6c757d; cursor: pointer; }
+.pf-remove { margin-top: .5rem; color: var(--mp-muted); cursor: pointer; }
 
 /* Statistic cards */
 .pf-stat {
     position: relative;
     height: 100%;
     padding: 1.1rem 1.25rem;
-    border-radius: 1rem;
-    background: #fff;
-    border: 1px solid #e6e8eb;
+    border-radius: var(--mp-radius-md);
+    background: var(--mp-surface);
+    border: 1px solid var(--mp-border);
     overflow: hidden;
 }
 .pf-stat::after {  /* soft coloured glow in the corner */
@@ -102,28 +111,36 @@ img.pf-avatar { background: #fff; }
     opacity: .08;
 }
 .pf-stat.is-spent { --c: var(--pf-spent); }
-.pf-stat.is-bought { --c: var(--pf-bought); }
 .pf-stat.is-earned { --c: var(--pf-earned); }
-.pf-stat.is-sold { --c: var(--pf-sold); }
+.pf-stat.is-bought,
+.pf-stat.is-sold { --c: var(--mp-text); }
 .pf-stat-icon {
     display: inline-grid;
     place-items: center;
     width: 2.4rem;
     height: 2.4rem;
     margin-bottom: .6rem;
-    border-radius: .7rem;
-    background: color-mix(in srgb, var(--c) 14%, #fff);
+    border-radius: .45rem;
+    background: color-mix(in srgb, var(--c) 14%, var(--mp-surface));
     color: var(--c);
     font-size: 1.15rem;
 }
-.pf-stat-label { color: #6c757d; font-size: .85rem; font-weight: 500; }
-.pf-stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
-.pf-stat-value small { font-size: .85rem; font-weight: 600; color: #6c757d; }
+/* "MONEY SPENT" */
+.pf-stat-label {
+    color: var(--mp-muted);
+    font-family: var(--mp-mono);
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+.pf-stat-value { font-family: var(--mp-mono); font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+.pf-stat-value small { font-size: .8rem; font-weight: 500; color: var(--mp-muted); }
 .pf-stat-value + .pf-stat-value { font-size: 1.05rem; }
-.pf-stat-note { font-size: .78rem; color: #6c757d; margin-top: .15rem; }
+.pf-stat-note { font-size: .78rem; color: var(--mp-muted); margin-top: .15rem; }
 
 /* Bar chart */
-.pf-legend { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: #6c757d; }
+.pf-legend { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--mp-muted); }
 .pf-dot { width: .7rem; height: .7rem; border-radius: .2rem; }
 .pf-dot.is-spent, .pf-bar.is-spent { background: var(--pf-spent); }
 .pf-dot.is-earned, .pf-bar.is-earned { background: var(--pf-earned); }
@@ -135,7 +152,7 @@ img.pf-avatar { background: #fff; }
     gap: .5rem;
     height: 230px;
     padding-top: 1.5rem;
-    background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), #eef0f2 calc(25% - 1px), #eef0f2 25%);
+    background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--mp-border) calc(25% - 1px), var(--mp-border) 25%);
     background-size: 100% calc(100% - 1.75rem);
     background-repeat: no-repeat;
 }
@@ -146,13 +163,13 @@ img.pf-avatar { background: #fff; }
     align-items: flex-end;
     justify-content: center;
     gap: 5px;
-    border-bottom: 2px solid #dee2e6;
+    border-bottom: 2px solid var(--mp-border);
 }
 .pf-bar {
     position: relative;
     width: min(26px, 38%);
     height: var(--h);
-    border-radius: 6px 6px 2px 2px;
+    border-radius: 4px 4px 1px 1px;
     transform-origin: bottom;
     animation: pf-grow .8s cubic-bezier(.2, .8, .2, 1) both;
     transition: filter .2s ease;
@@ -167,16 +184,24 @@ img.pf-avatar { background: #fff; }
     transform: translateX(-50%);
     padding: .1rem .4rem;
     border-radius: .3rem;
-    background: #212529;
-    color: #fff;
-    font-size: .7rem;
+    background: var(--mp-text);
+    color: var(--mp-bg);
+    font-family: var(--mp-mono);
+    font-size: .68rem;
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
     transition: opacity .15s ease;
 }
 .pf-bar:hover .pf-bar-tip { opacity: 1; }
-.pf-chart-label { padding-top: .45rem; text-align: center; font-size: .8rem; color: #6c757d; }
+.pf-chart-label {
+    padding-top: .45rem;
+    text-align: center;
+    color: var(--mp-muted);
+    font-family: var(--mp-mono);
+    font-size: .68rem;
+    text-transform: uppercase;
+}
 .pf-chart-empty {
     position: absolute;
     inset: 0 0 1.75rem;
@@ -185,83 +210,90 @@ img.pf-avatar { background: #fff; }
     align-items: center;
     justify-content: center;
     text-align: center;
-    color: #868e96;
+    color: var(--mp-muted);
     font-size: .9rem;
 }
 .pf-chart:not(.is-empty) .pf-chart-empty { pointer-events: none; }
 
 /* Balance box */
-.pf-net { display: flex; align-items: center; gap: .5rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
-.pf-net small { font-size: .85rem; color: #6c757d; font-weight: 600; }
+.pf-net { display: flex; align-items: center; gap: .5rem; font-family: var(--mp-mono); font-size: 1.5rem; font-weight: 600; }
+.pf-net small { font-size: .8rem; color: var(--mp-muted); font-weight: 500; }
 .pf-net i {
     display: inline-grid;
     place-items: center;
     width: 2rem;
     height: 2rem;
-    border-radius: 50%;
+    border-radius: .45rem;
     font-size: 1rem;
-    background: #f1f3f5;
+    background: var(--mp-surface-2);
 }
 .pf-net.is-up { color: var(--pf-earned); }
-.pf-net.is-up i { background: color-mix(in srgb, var(--pf-earned) 14%, #fff); }
+.pf-net.is-up i { background: color-mix(in srgb, var(--pf-earned) 14%, var(--mp-surface)); }
 .pf-net.is-down { color: var(--pf-spent); }
-.pf-net.is-down i { background: color-mix(in srgb, var(--pf-spent) 14%, #fff); }
-.pf-facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid #eef0f2; }
-.pf-facts li { display: flex; align-items: center; gap: .6rem; padding: .7rem 0; border-bottom: 1px solid #eef0f2; font-size: .9rem; }
+.pf-net.is-down i { background: color-mix(in srgb, var(--pf-spent) 14%, var(--mp-surface)); }
+.pf-facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--mp-border); }
+.pf-facts li { display: flex; align-items: center; gap: .6rem; padding: .7rem 0; border-bottom: 1px solid var(--mp-border); font-size: .9rem; }
 .pf-facts li:last-child { border-bottom: 0; }
-.pf-facts i { color: #6c757d; }
-.pf-facts strong { margin-left: auto; }
+.pf-facts i { color: var(--mp-muted); }
+.pf-facts strong { margin-left: auto; font-family: var(--mp-mono); }
 
-/* Tabs */
-.pf-tabs { gap: .35rem; padding: .3rem; border-radius: 2rem; background: #e9ecef; }
+/* Tabs: "MY LISTINGS 3" / "BOUGHT 1", mono like the buttons */
+.pf-tabs { gap: .3rem; padding: .3rem; border-radius: var(--mp-radius-sm); background: var(--mp-surface-2); }
 .pf-tabs .nav-link {
     border: 0;
-    border-radius: 2rem;
-    padding: .45rem 1.1rem;
-    color: #495057;
+    border-radius: .4rem;
+    padding: .45rem 1rem;
+    color: var(--mp-muted);
+    font-family: var(--mp-mono);
+    font-size: .78rem;
     font-weight: 600;
-    font-size: .925rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
 }
-.pf-tabs .nav-link.active { background: #fff; color: #212529; box-shadow: 0 .125rem .4rem rgba(0, 0, 0, .08); }
+.pf-tabs .nav-link:hover { color: var(--mp-text); }
+.pf-tabs .nav-link.active { background: var(--mp-surface); color: var(--mp-text); }
 .pf-tab-count {
     display: inline-block;
     min-width: 1.4rem;
     margin-left: .25rem;
-    padding: 0 .4rem;
-    border-radius: 1rem;
-    background: #212529;
-    color: #fff;
-    font-size: .75rem;
+    padding: 0 .35rem;
+    border-radius: .3rem;
+    background: var(--mp-pop);
+    color: var(--mp-on-pop);
+    font-size: .72rem;
     text-align: center;
 }
-.pf-tabs .nav-link:not(.active) .pf-tab-count { background: #adb5bd; }
+.pf-tabs .nav-link:not(.active) .pf-tab-count { background: var(--mp-surface-3); color: var(--mp-muted); }
 
 /* Bought item cards */
 .pf-bought {
-    border: 1px solid #e6e8eb;
-    border-radius: 1rem;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
     overflow: hidden;
     color: inherit;
     text-decoration: none;
-    transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), border-color .35s ease;
 }
 .pf-bought .card-body { display: block; }
 .pf-bought-title { display: block; font-weight: 600; margin-bottom: .15rem; }
-.pf-bought-price { display: block; font-weight: 700; font-size: 1.1rem; }
+.pf-bought-price { display: block; font-family: var(--mp-mono); font-weight: 600; }
+/* Lime "BOUGHT" tag on the photo, like the "FREE" flag on cards */
 .pf-bought-tag {
     position: absolute;
     top: .5rem;
     left: .5rem;
-    padding: .25rem .6rem;
-    border-radius: 2rem;
-    background: var(--pf-bought);
-    color: #fff;
-    font-size: .75rem;
+    padding: .25rem .5rem;
+    border-radius: .3rem;
+    background: var(--mp-pop);
+    color: var(--mp-on-pop);
+    font-family: var(--mp-mono);
+    font-size: .64rem;
     font-weight: 600;
-    box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .2);
+    letter-spacing: .04em;
+    text-transform: uppercase;
 }
 @media (hover: hover) and (pointer: fine) {
-    .pf-bought:hover { transform: translateY(-6px); box-shadow: 0 1.25rem 2.5rem -1rem rgba(17, 19, 23, .25); }
+    .pf-bought:hover { transform: translateY(-4px); border-color: var(--mp-muted); }
     .pf-bought:hover .listing-photo { transform: scale(1.07); }
 }
 
@@ -273,13 +305,14 @@ img.pf-avatar { background: #fff; }
     width: 4.5rem;
     height: 4.5rem;
     margin-bottom: 1rem;
-    border-radius: 50%;
-    background: #fff3cd;
-    color: #997404;
+    border-radius: var(--mp-radius-md);
+    background: var(--mp-pop);
+    color: var(--mp-on-pop);
     font-size: 2rem;
 }
 
-/* My listings: every card shows its status clearly */
+/* My listings: every card shows its status clearly.
+   Lime = on sale, amber = reserved, grey = sold. */
 .my-listing {
     position: relative;
     height: 100%;
@@ -288,19 +321,20 @@ img.pf-avatar { background: #fff; }
 }
 .my-listing .card {
     flex-grow: 1;
-    border-top: 4px solid var(--status-color);
+    border-top: 3px solid var(--status-color);
 }
-.my-listing.status-available { --status-color: var(--bs-success); }
-.my-listing.status-reserved  { --status-color: var(--bs-warning); }
-.my-listing.status-sold      { --status-color: var(--bs-secondary); }
+.my-listing.status-available { --status-color: var(--mp-pop); --status-text: var(--mp-on-pop); }
+.my-listing.status-reserved  { --status-color: #f59e0b;        --status-text: var(--mp-ink-900); }
+.my-listing.status-sold      { --status-color: var(--mp-muted); --status-text: #fff; }
 
+/* The status badge on the photo */
 .my-listing-status {
     position: absolute;
-    top: 1.25rem;
-    left: 1.1rem;
+    top: 1rem;
+    left: .75rem;
     z-index: 2;
-    padding: .4em .75em;
-    box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .2);
+    background: var(--status-color);
+    color: var(--status-text);
 }
 /* The card already has a status badge next to the title; the one on the photo replaces it here */
 .my-listing .card-body .badge { display: none; }
@@ -318,3 +352,8 @@ img.pf-avatar { background: #fff; }
 @media (prefers-reduced-motion: reduce) {
     .pf-bar, .pf-edit { animation: none; }
 }
+
+/* Dark theme: only what tokens can't do */
+[data-bs-theme="dark"] .pf-chip.is-missing { background: rgba(220, 53, 69, .18); color: #f1aeb5; }
+[data-bs-theme="dark"] .pf-avatar.avatar-initial,
+[data-bs-theme="dark"] .pf-photo-preview .avatar-initial { background: var(--mp-ink-900); }
