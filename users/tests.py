@@ -237,15 +237,15 @@ class TradeStatsTests(TestCase):
         page = self.client.get(reverse('profile'))
         stats = page.context['stats']
         self.assertEqual(stats['bought_count'], 1)
-        self.assertEqual(stats['spent'], [('KGS', '800')])
+        self.assertEqual(stats['spent'], [('som', '800')])
         self.assertContains(page, 'Lamp')
         self.assertNotContains(page, 'seller@gmail.com')
 
         self.client.force_login(self.seller)
         stats = self.client.get(reverse('profile')).context['stats']
         self.assertEqual(stats['sold_count'], 1)
-        self.assertEqual(stats['earned'], [('KGS', '800')])
-        self.assertEqual(stats['net'], [('KGS', '800', True)])
+        self.assertEqual(stats['earned'], [('som', '800')])
+        self.assertEqual(stats['net'], [('som', '800', True)])
         self.assertEqual(stats['charts'][0]['months'][-1]['earned_pct'], 100)
 
     def test_remove_photo(self):

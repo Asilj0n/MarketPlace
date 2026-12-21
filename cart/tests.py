@@ -207,7 +207,7 @@ class CartPageTests(TestCase):
         self.listing.price = 350
         self.listing.save()
         response = self.page()
-        self.assertContains(response, 'Price dropped by 150 KGS since you saved it')
+        self.assertContains(response, 'Price dropped by 150 som since you saved it')
         self.assertContains(response, 'wish-price-was')
         self.assertEqual(response.context['price_drop_count'], 1)
 
@@ -249,9 +249,16 @@ class CartPageTests(TestCase):
         self.assertFalse(CartItem.objects.exists())
 
     def test_totals_per_currency(self):
+        # Saved before the student moved campus: still in the wishlist, added up in its own currency.
         tekeli = make_listing(self.seller, title='Mug', price=900, campus='tekeli')
-        self.client.post(reverse('cart:add', args=[tekeli.pk]))
-        self.assertEqual(self.page().context['totals'], [('KGS', 500), ('KZT', 900)])
+        CartItem.objects.create(user=self.buyer, listing=tekeli, price_when_added=900)
+        self.assertEqual(self.page().context['totals'], [('som', 500), ('tenge', 900)])
+
+    def test_cannot_save_or_be_suggested_another_campus(self):
+        khorog = make_listing(make_user('davlat', campus='khorog'), title='Khorog lamp', category='textbooks',
+                             campus='khorog')
+        self.assertEqual(self.client.post(reverse('cart:add', args=[khorog.pk])).status_code, 404)
+        self.assertNotIn(khorog, self.page().context['suggestions'])
 
     def test_similar_items_and_share_links(self):
         response = self.page()

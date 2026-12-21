@@ -39,18 +39,15 @@ def redirect_back(request, fallback):
 
 
 def suggestions_for(user, items):
-    """"You might also like": available items in the categories the student saved, their campus first."""
+    """"You might also like": available items on the student's campus, in the categories they saved."""
     saved_ids = [item.listing_id for item in items]
     candidates = (
-        Listing.objects.filter(status=Listing.Status.AVAILABLE)
+        Listing.objects.visible_to(user).filter(status=Listing.Status.AVAILABLE)
         .exclude(seller=user).exclude(pk__in=saved_ids)
         .select_related('seller').with_reviewing_count()
     )
     categories = {item.listing.category for item in items}
-    picked = list(candidates.filter(category__in=categories)) if categories else []
-    campus = user.profile.campus
-    picked.sort(key=lambda listing: listing.campus != campus)  # stable: newest first within each group
-    picked = picked[:SUGGESTION_COUNT]
+    picked = list(candidates.filter(category__in=categories)[:SUGGESTION_COUNT]) if categories else []
     if len(picked) < SUGGESTION_COUNT:  # Not enough similar ones: top up with the newest listings.
         picked += list(candidates.exclude(pk__in=[listing.pk for listing in picked])[:SUGGESTION_COUNT - len(picked)])
     return picked
@@ -104,7 +101,7 @@ def cart_detail(request):
 @require_POST
 def add_to_cart(request, pk):
     """Save a listing to the wishlist. The seller isn't contacted until "I want to buy"."""
-    listing = get_object_or_404(Listing, pk=pk)
+    listing = get_object_or_404(Listing.objects.visible_to(request.user), pk=pk)
     if listing.seller == request.user:
         reply = saved_reply(request, pk, False, _('That’s your own listing, so it can’t go in your wishlist.'), ok=False)
     elif listing.status == Listing.Status.SOLD:

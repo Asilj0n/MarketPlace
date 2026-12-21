@@ -107,12 +107,17 @@
     {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
     {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
 
-    <select name="campus" class="form-select" aria-label="{% translate 'Campus' %}" onchange="this.form.submit()">
-        <option value="">{% translate "All campuses" %}</option>
-        {% for value, label in campuses %}
-            <option value="{{ value }}" {% if filters.campus == value %}selected{% endif %}>{% blocktranslate %}{{ label }} campus{% endblocktranslate %}</option>
-        {% endfor %}
-    </select>
+    {% if my_campus %}
+        {# Students only see their own campus, so there's nothing to choose. #}
+        <span class="mp-chip mp-chip-static"><i class="bi bi-geo-alt"></i> {% blocktranslate with label=my_campus %}{{ label }} campus{% endblocktranslate %}</span>
+    {% else %}
+        <select name="campus" class="form-select" aria-label="{% translate 'Campus' %}" onchange="this.form.submit()">
+            <option value="">{% translate "All campuses" %}</option>
+            {% for value, label in campuses %}
+                <option value="{{ value }}" {% if filters.campus == value %}selected{% endif %}>{% blocktranslate %}{{ label }} campus{% endblocktranslate %}</option>
+            {% endfor %}
+        </select>
+    {% endif %}
 
     <input class="btn-check" type="checkbox" id="free" name="free" value="1" {% if filters.free %}checked{% endif %} onchange="this.form.submit()">
     <label class="mp-chip" for="free"><i class="bi bi-gift"></i> {% translate "Free only" %}</label>

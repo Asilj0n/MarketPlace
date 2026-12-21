@@ -18,7 +18,7 @@ class PurchaseRequestTests(TestCase):
         message = send_purchase_request(self.buyer, [self.listing])
         self.assertEqual(message.kind, Message.Kind.PURCHASE_REQUEST)
         self.assertEqual(list(message.listings.all()), [self.listing])
-        self.assertIn('"Calculus textbook" (500 KGS)', message.body)
+        self.assertIn('"Calculus textbook" (500 som)', message.body)
         # The seller has one unread message; the buyer has none.
         self.assertEqual(unread_messages(self.seller).count(), 1)
         self.assertEqual(unread_messages(self.buyer).count(), 0)
@@ -105,7 +105,7 @@ class ChatPageTests(TestCase):
         self.assertRedirects(response, f'{self.conversation.get_absolute_url()}?listing={self.listing.pk}')
         page = self.client.get(response.url)
         # A ready-made message the buyer can edit: nothing is sent yet.
-        self.assertContains(page, 'Hi! I’m interested in “Calculus textbook” (500 KGS).')
+        self.assertContains(page, 'Hi! I’m interested in “Calculus textbook” (500 som).')
         self.assertEqual(self.conversation.messages.count(), 0)
 
     def test_empty_chats_hidden_from_the_other_person(self):

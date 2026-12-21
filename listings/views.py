@@ -9,7 +9,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from django.utils.translation import gettext as _
 
 
-from users.models import Campus
+from users.models import Campus, user_campus
 
 from .forms import ListingForm
 from .models import CATEGORY_LOOK, CATEGORY_TILE_LABEL, FREE_LOOK, Listing
@@ -30,7 +30,8 @@ class ListingListView(ListView):
             listings = listings.filter(Q(title__icontains=query) | Q(description__icontains=query))
         if params.get('category') in Listing.Category.values:
             listings = listings.filter(category=params['category'])
-        if params.get('campus') in Campus.values:
+        # Students are already limited to their own campus; only visitors pick one.
+        if not user_campus(self.request.user) and params.get('campus') in Campus.values:
             listings = listings.filter(campus=params['campus'])
         if params.get('free'):
             listings = listings.filter(price=0)
@@ -39,7 +40,9 @@ class ListingListView(ListView):
         return listings
 
     def for_sale_to_user(self, listings):
-        """Students only browse what they can buy: their own listings are left out (they're on the profile page)."""
+        """Students only browse what they can buy: items on their own campus, minus their own
+        listings (those are on the profile page)."""
+        listings = listings.visible_to(self.request.user)
         if self.request.user.is_authenticated:
             listings = listings.exclude(seller=self.request.user)
         return listings
@@ -54,6 +57,8 @@ class ListingListView(ListView):
             if self.request.GET.get('category') in Listing.Category.values else '',
             'categories': Listing.Category.choices,
             'campuses': Campus.choices,
+            # A student's own campus: shown instead of the campus filter, which only visitors get.
+            'my_campus': Campus(campus).label if (campus := user_campus(self.request.user)) else '',
             'filters': self.request.GET,
             # Keeps the current filters when moving between pages.
             'querystring': querystring.urlencode(),
@@ -101,7 +106,9 @@ class ListingDetailView(DetailView):
     context_object_name = 'listing'
 
     def get_queryset(self):
-        return Listing.objects.select_related('seller__profile').with_reviewing_count()
+        # Another campus's listing is "not found" for a student, even from a shared link.
+        return (Listing.objects.visible_to(self.request.user)
+                .select_related('seller__profile').with_reviewing_count())
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -129,6 +136,9 @@ class ListingCreateView(LoginRequiredMixin, CreateView):
             return redirect('profile')
         return super().dispatch(request, *args, **kwargs)
 
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'user': self.request.user}
+
     def get_initial(self):
         return {'campus': self.request.user.profile.campus}
 
@@ -148,6 +158,9 @@ class SellerListingMixin(LoginRequiredMixin):
 class ListingUpdateView(SellerListingMixin, UpdateView):
     form_class = ListingForm
     template_name = 'listings/listing_form.html'
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'user': self.request.user}
 
     def form_valid(self, form):
         messages.success(self.request, _('Listing updated.'))

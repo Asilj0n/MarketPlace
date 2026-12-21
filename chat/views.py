@@ -99,7 +99,7 @@ def prefill_text(request, conversation):
     listing_id = request.GET.get('listing', '')
     if not listing_id.isdigit():
         return ''
-    listing = Listing.objects.filter(pk=listing_id).first()
+    listing = Listing.objects.visible_to(request.user).filter(pk=listing_id).first()
     if listing and conversation.has_member(listing.seller) and listing.seller != request.user:
         price = _('free') if listing.is_free else f'{listing.price} {listing.currency}'
         return _('Hi! I’m interested in “%(title)s” (%(price)s).') % {'title': listing.title, 'price': price}
@@ -124,7 +124,7 @@ def new_messages(request, pk):
 @require_POST
 def start_conversation(request, listing_pk):
     """The "Message seller" button on a listing: open (or create) the chat with its seller."""
-    listing = get_object_or_404(Listing.objects.select_related('seller'), pk=listing_pk)
+    listing = get_object_or_404(Listing.objects.visible_to(request.user).select_related('seller'), pk=listing_pk)
     if listing.seller == request.user:
         messages.error(request, _('That’s your own listing.'))
         return redirect(listing)

@@ -1228,6 +1228,11 @@ main h2 {
 .mp-chip:hover {
     border-color: var(--mp-muted);
 }
+/* Not a button: the student's own campus, shown where visitors get the campus filter */
+.mp-chip.mp-chip-static {
+    cursor: default;
+    border-color: var(--mp-text);
+}
 /* The hidden checkbox is checked: the chip turns lime */
 .btn-check:checked + .mp-chip {
     background-color: var(--mp-pop);

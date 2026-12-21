@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from .models import Listing
 
@@ -85,6 +86,7 @@ class BrowseTests(TestCase):
         self.assertContains(response, 'Old chair')
 
     def test_filters(self):
+        self.client.logout()  # visitors see every campus, so they can filter by one
         make_listing(self.seller, title='Free jacket', category='clothing', price=0, campus='khorog')
         make_listing(self.seller, title='Laptop', category='electronics', price=30000)
 
@@ -321,3 +323,78 @@ class LanguageTests(TestCase):
         page = self.client.get('/')
         self.assertContains(page, 'id="theme-toggle"')
         self.assertContains(page, 'name="language" value="ru"')
+
+
+class CampusTests(TestCase):
+    """A signed-in student only sees listings from their own campus, priced in its currency."""
+
+    def setUp(self):
+        self.naryn = make_listing(make_user('aibek', campus='naryn'), title='Naryn kettle', price=1200)
+        self.khorog = make_listing(make_user('davlat', campus='khorog'), title='Khorog jacket', price=50,
+                                   campus='khorog', category='clothing')
+        self.tekeli = make_listing(make_user('dana', campus='tekeli'), title='Tekeli lamp', price=3000,
+                                   campus='tekeli', category='furniture')
+
+    def browse(self, **params):
+        return self.client.get(reverse('listings:index'), params)
+
+    def test_visitors_see_every_campus(self):
+        response = self.browse()
+        self.assertEqual(len(response.context['listings']), 3)
+        self.assertContains(response, 'All campuses')
+
+    def test_student_sees_only_their_campus(self):
+        self.client.force_login(make_user('student', campus='khorog'))
+        response = self.browse()
+        self.assertEqual(list(response.context['listings']), [self.khorog])
+        self.assertContains(response, '50 somoni')
+        self.assertNotContains(response, 'All campuses')  # no campus filter, just their campus
+        self.assertContains(response, 'Khorog campus')
+        # The campus in the address is ignored: no peeking at another campus.
+        self.assertEqual(list(self.browse(campus='naryn').context['listings']), [self.khorog])
+        # Category tiles count only their campus.
+        counts = {tile['label']: tile['count'] for tile in response.context['category_tiles']}
+        self.assertEqual(counts['Clothing & accessories'], 1)
+        self.assertEqual(counts['Electronics'], 0)
+        self.assertEqual(counts['Textbooks & study materials'], 0)
+        # The footer only links to their campus.
+        self.assertEqual(response.context['footer_campuses'], [('khorog', 'Khorog')])
+
+    def test_other_campus_listing_is_not_found(self):
+        self.client.force_login(make_user('student', campus='tekeli'))
+        self.assertEqual(self.client.get(self.naryn.get_absolute_url()).status_code, 404)
+        self.assertContains(self.client.get(self.tekeli.get_absolute_url()), '3000 tenge')
+        response = self.client.post(reverse('chat:start', args=[self.naryn.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_seller_still_sees_own_listing_after_moving_campus(self):
+        seller = self.naryn.seller
+        seller.profile.campus = 'khorog'
+        seller.profile.save()
+        self.client.force_login(seller)
+        self.assertEqual(self.client.get(self.naryn.get_absolute_url()).status_code, 200)
+
+    def test_currency_names(self):
+        self.assertEqual(self.naryn.currency, 'som')
+        self.assertEqual(self.khorog.currency, 'somoni')
+        self.assertEqual(self.tekeli.currency, 'tenge')
+        with translation.override('ru'):
+            self.assertEqual(self.naryn.currency, 'сом')
+            self.assertEqual(self.khorog.currency, 'сомони')
+            self.assertEqual(self.tekeli.currency, 'тенге')
+
+    def test_new_listing_goes_on_the_sellers_campus(self):
+        self.client.force_login(make_user('student', campus='tekeli'))
+        form = self.client.get(reverse('listings:create')).context['form']
+        self.assertNotIn('campus', form.fields)
+        self.client.post(reverse('listings:create'), {
+            'title': 'Rice cooker', 'description': 'Works fine', 'category': 'electronics',
+            'condition': 'good', 'price': 5000, 'campus': 'naryn',  # a forged campus is ignored
+        })
+        self.assertEqual(Listing.objects.get(title='Rice cooker').campus, 'tekeli')
+
+    def test_account_without_campus_still_picks_one(self):
+        admin = make_user('admin', campus='')
+        self.client.force_login(admin)
+        self.assertIn('campus', self.client.get(reverse('listings:create')).context['form'].fields)
+        self.assertEqual(len(self.browse().context['listings']), 3)
