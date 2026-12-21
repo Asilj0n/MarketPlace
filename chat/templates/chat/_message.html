@@ -7,7 +7,8 @@
                 {% if message.sender_id == user.pk %}{% translate "You sent a purchase request" %}{% else %}{% translate "Purchase request" %}{% endif %}
             </div>
             {% for listing in message.listings.all %}
-                <a href="{{ listing.get_absolute_url }}" class="msg-request-item">
+                {# The seller opens it from the offer: marking it sold there makes the sender the buyer. #}
+                <a href="{{ listing.get_absolute_url }}{% if listing.seller_id == user.pk and message.sender_id != user.pk %}?offer={{ message.pk }}{% endif %}" class="msg-request-item">
                     {% if listing.image %}
                         <img src="{{ listing.image.url }}" class="msg-request-thumb" alt="">
                     {% else %}

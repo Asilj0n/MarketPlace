@@ -116,6 +116,23 @@ def send_message(conversation, sender, body, kind=Message.Kind.TEXT, listings=()
     return message
 
 
+def has_sent_offer(buyer, listing):
+    """Whether this student already sent the seller a purchase offer for this listing."""
+    return Message.objects.filter(kind=Message.Kind.PURCHASE_REQUEST, sender=buyer, listings=listing).exists()
+
+
+def offer_sender(offer_id, listing):
+    """Who sent purchase offer offer_id for this listing (None if it isn't one).
+
+    The seller opens their listing from an offer in the chat; marking it sold there records this
+    student as the buyer."""
+    if not str(offer_id).isdigit():
+        return None
+    offer = (Message.objects.filter(pk=offer_id, kind=Message.Kind.PURCHASE_REQUEST, listings=listing)
+             .exclude(sender=listing.seller_id).select_related('sender').first())
+    return offer.sender if offer else None
+
+
 def price_text(listing):
     return 'free' if listing.is_free else f'{listing.price} {listing.currency}'
 

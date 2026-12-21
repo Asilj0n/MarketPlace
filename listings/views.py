@@ -9,6 +9,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from django.utils.translation import gettext as _
 
 
+from chat.models import has_sent_offer, offer_sender
 from users.models import Campus, user_campus
 
 from .forms import ListingForm
@@ -114,12 +115,15 @@ class ListingDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         listing = self.object
         logged_in = self.request.user.is_authenticated
+        is_owner = listing.seller == self.request.user
         context.update({
-            'is_owner': listing.seller == self.request.user,
+            'is_owner': is_owner,
             # The seller's phone number is never sent to visitors who aren't logged in.
             'whatsapp_url': listing.whatsapp_url(self.request) if logged_in else None,
             'statuses': Listing.Status.choices,
-            'possible_buyers': listing.possible_buyers() if listing.seller == self.request.user else [],
+            # Opened by the seller from a purchase offer in the chat: marking it sold records its sender.
+            'offer_buyer': offer_sender(self.request.GET.get('offer', ''), listing) if is_owner else None,
+            'offer_sent': logged_in and not is_owner and has_sent_offer(self.request.user, listing),
         })
         return context
 
@@ -185,9 +189,12 @@ def update_status(request, pk):
     if status in Listing.Status.values:
         buyer = None
         if status == Listing.Status.SOLD:
+            # Sent by the listing page when the seller came from a purchase offer: the offer's sender.
             buyer_id = request.POST.get('buyer', '')
             if buyer_id.isdigit():
                 buyer = listing.possible_buyers().filter(pk=buyer_id).first()
+            if buyer is None and listing.status == Listing.Status.SOLD:
+                buyer = listing.buyer  # already sold: saving the status again keeps the buyer
         listing.set_status(status, buyer=buyer)
         messages.success(request, _('Marked as %(status)s.') % {'status': listing.get_status_display().lower()})
     return redirect(listing)
