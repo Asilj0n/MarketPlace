@@ -3,6 +3,8 @@ from django.utils.translation import gettext_lazy as _
 
 from mysite.forms import BootstrapFormMixin, validate_image_size
 
+from users.models import user_campus
+
 from .models import Listing
 
 
@@ -24,6 +26,19 @@ class ListingForm(BootstrapFormMixin, forms.ModelForm):
         }
 
     PHOTO_FIELDS = ('image', 'image_2', 'image_3')
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # A student's listings always go on their own campus, the only one their buyers can see.
+        # Accounts without a campus (e.g. admins) still pick one.
+        self.campus = user_campus(user) if user is not None else ''
+        if self.campus:
+            del self.fields['campus']
+
+    def save(self, commit=True):
+        if self.campus:
+            self.instance.campus = self.campus
+        return super().save(commit)
 
     def clean_image(self):
         return validate_image_size(self.cleaned_data.get('image'))

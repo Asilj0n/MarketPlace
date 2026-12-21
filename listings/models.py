@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from users.models import CAMPUS_CURRENCY, Campus
+from users.models import Campus, currency_for, user_campus
 
 
 # How each category looks on the Browse page's tiles: (emoji, pastel background).
@@ -25,6 +25,14 @@ FREE_LOOK = ('🎁', '#fde7f3')         # gift
 
 
 class ListingQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """Listings this user may see: a student only sees their own campus (and their own listings,
+        wherever they are). Logged-out visitors and accounts without a campus see every campus."""
+        campus = user_campus(user)
+        if not campus:
+            return self
+        return self.filter(models.Q(campus=campus) | models.Q(seller=user))
+
     def with_reviewing_count(self):
         """Adds reviewing_count: how many students have the listing in their cart right now."""
         # Querysets with Count() ignore Meta.ordering, so order them again.
@@ -117,7 +125,7 @@ class Listing(models.Model):
 
     @property
     def currency(self):
-        return CAMPUS_CURRENCY.get(self.campus, '')
+        return currency_for(self.campus)
 
     @property
     def status_badge(self):

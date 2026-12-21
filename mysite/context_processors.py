@@ -4,7 +4,7 @@ from datetime import date
 from django.conf import settings
 
 from listings.models import CATEGORY_LOOK, Listing
-from users.models import Campus
+from users.models import Campus, user_campus
 
 
 def site_footer(request):
@@ -17,6 +17,7 @@ def site_footer(request):
             {'value': value, 'label': label, 'emoji': CATEGORY_LOOK.get(value, ('', ''))[0]}
             for value, label in Listing.Category.choices
         ],
-        'footer_campuses': Campus.choices,
+        # A student only sees their own campus, so the footer only links to that one.
+        'footer_campuses': [(c, Campus(c).label)] if (c := user_campus(request.user)) else Campus.choices,
         'footer_year': date.today().year,
     }

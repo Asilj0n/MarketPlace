@@ -16,12 +16,27 @@ class Campus(models.TextChoices):
     TEKELI = 'tekeli', _('Tekeli')
 
 
-# Local currency for prices listed on each campus.
+# Local currency for prices listed on each campus, as it is written after a price ("1 200 som").
 CAMPUS_CURRENCY = {
-    Campus.NARYN: 'KGS',
-    Campus.KHOROG: 'TJS',
-    Campus.TEKELI: 'KZT',
+    Campus.NARYN: _('som'),
+    Campus.KHOROG: _('somoni'),
+    Campus.TEKELI: _('tenge'),
 }
+
+
+def currency_for(campus):
+    """The currency name for a campus, in the page's language ('' for an unknown campus)."""
+    return str(CAMPUS_CURRENCY.get(campus, ''))
+
+
+def user_campus(user):
+    """The campus a signed-in student belongs to, or '' (logged-out visitors, accounts without one).
+
+    Students only see listings from their own campus; '' means no campus limit."""
+    if not user.is_authenticated:
+        return ''
+    profile = getattr(user, 'profile', None)
+    return profile.campus if profile else ''
 
 
 def normalize_phone_number(value):

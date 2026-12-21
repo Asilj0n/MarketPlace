@@ -979,3 +979,15 @@ msgstr "Фильтры"
 #: Zellerfeld-style browse page
 msgid "New in"
 msgstr "Новинки"
+
+#: users/models.py (currency after a price)
+msgid "som"
+msgstr "сом"
+
+#: users/models.py (currency after a price)
+msgid "somoni"
+msgstr "сомони"
+
+#: users/models.py (currency after a price)
+msgid "tenge"
+msgstr "тенге"

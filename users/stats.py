@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 
 from listings.models import Listing
-from users.models import CAMPUS_CURRENCY
+from users.models import currency_for
 
 MONTHS = 6
 
@@ -56,7 +56,7 @@ def trade_stats(user):
             earned_by_month[listing.currency][month_key(listing.sold_at)] += price
 
     # One chart per currency the user has traded in; their own campus currency first.
-    home = CAMPUS_CURRENCY.get(user.profile.campus, '')
+    home = currency_for(user.profile.campus)
     currencies = sorted(set(spent) | set(earned), key=lambda c: (c != home, -(spent[c] + earned[c]), c))
     months = last_months()
     charts = []
