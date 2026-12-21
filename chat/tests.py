@@ -99,14 +99,47 @@ class ChatPageTests(TestCase):
         self.assertNotIn('first', data['html'])
         self.assertEqual(unread_messages(self.buyer).count(), 0)
 
-    def test_message_seller_button_opens_chat_with_prefill(self):
+    def test_message_seller_sends_a_purchase_offer_once(self):
+        CartItem.objects.create(user=self.buyer, listing=self.listing)
         self.client.force_login(self.buyer)
         response = self.client.post(reverse('chat:start', args=[self.listing.pk]))
-        self.assertRedirects(response, f'{self.conversation.get_absolute_url()}?listing={self.listing.pk}')
-        page = self.client.get(response.url)
-        # A ready-made message the buyer can edit: nothing is sent yet.
-        self.assertContains(page, 'Hi! I’m interested in “Calculus textbook” (500 som).')
+        self.assertRedirects(response, self.conversation.get_absolute_url())
+        offer = self.conversation.messages.get()
+        self.assertTrue(offer.is_purchase_request)
+        self.assertEqual(list(offer.listings.all()), [self.listing])
+        self.assertIn('"Calculus textbook" (500 som)', offer.body)
+        self.assertIsNotNone(CartItem.objects.get().requested_at)  # the wishlist knows it was asked
+        # Pressing it again only opens the chat.
+        self.client.post(reverse('chat:start', args=[self.listing.pk]))
+        self.assertEqual(self.conversation.messages.count(), 1)
+        self.assertContains(self.client.get(self.listing.get_absolute_url()),
+                            'You already sent the seller a purchase offer')
+
+    def test_no_offer_for_a_sold_item(self):
+        self.listing.set_status('sold')
+        self.client.force_login(self.buyer)
+        self.client.post(reverse('chat:start', args=[self.listing.pk]))
         self.assertEqual(self.conversation.messages.count(), 0)
+
+    def test_offer_links_the_seller_to_selling_it(self):
+        offer = send_purchase_request(self.buyer, [self.listing])
+        self.client.force_login(self.seller)
+        page = self.client.get(self.conversation.get_absolute_url())
+        self.assertContains(page, f'{self.listing.get_absolute_url()}?offer={offer.pk}')
+        self.client.force_login(self.buyer)  # the buyer's own copy is a plain link
+        self.assertNotContains(self.client.get(self.conversation.get_absolute_url()), '?offer=')
+
+    def test_most_recent_chat_first(self):
+        other_seller = make_user('timur')
+        older = Conversation.get_or_create_between(self.buyer, other_seller)
+        send_message(older, other_seller, 'old news')
+        send_message(self.conversation, self.seller, 'hello')
+        self.client.force_login(self.buyer)
+        chats = list(self.client.get(reverse('chat:inbox')).context['conversations'])
+        self.assertEqual(chats, [self.conversation, older])
+        send_message(older, other_seller, 'new message')
+        chats = list(self.client.get(reverse('chat:inbox')).context['conversations'])
+        self.assertEqual(chats, [older, self.conversation])
 
     def test_empty_chats_hidden_from_the_other_person(self):
         self.client.force_login(self.seller)

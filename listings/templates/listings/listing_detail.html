@@ -115,6 +115,11 @@
                         </button>
                     </form>
                     <p class="small text-muted mt-2 mb-3">
+                        {% if offer_sent %}
+                            {% translate "You already sent the seller a purchase offer for this item." %}
+                        {% else %}
+                            {% translate "This sends the seller a purchase offer for this item and opens your chat." %}
+                        {% endif %}
                         {% translate "Agree on the price, a time and a place in the chat, then meet on campus and pay in person." %}
                         {% if whatsapp_url %}<br>{% translate "Prefer WhatsApp?" %} <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="link-success"><i class="bi bi-whatsapp"></i> {{ listing.seller.profile.whatsapp_number }}</a>{% endif %}
                     </p>
@@ -181,22 +186,12 @@
                             </select>
                             <button type="submit" class="btn btn-dark">{% translate "Update status" %}</button>
                         </div>
-                        {% if possible_buyers %}
-                            <div class="sold-buyer mt-2" id="sold-buyer" {% if listing.status != 'sold' %}hidden{% endif %}>
-                                <label for="buyer" class="form-label small text-muted mb-1">{% translate "Who bought it?" %} <span class="fw-normal">({% translate 'optional, adds it to their “Bought” list' %})</span></label>
-                                <select id="buyer" name="buyer" class="form-select form-select-sm">
-                                    <option value="">{% translate "Someone else / not sure" %}</option>
-                                    {% for person in possible_buyers %}
-                                        <option value="{{ person.pk }}" {% if listing.buyer_id == person.pk %}selected{% endif %}>{{ person.username }}</option>
-                                    {% endfor %}
-                                </select>
-                                <div class="form-text">{% translate "Only you see this. Names never appear on profiles." %}</div>
-                            </div>
-                            <script>
-                                document.getElementById('status').addEventListener('change', function () {
-                                    document.getElementById('sold-buyer').hidden = this.value !== 'sold';
-                                });
-                            </script>
+                        {% if offer_buyer %}
+                            {# Opened from this student's purchase offer in the chat. #}
+                            <input type="hidden" name="buyer" value="{{ offer_buyer.pk }}">
+                            <div class="form-text mt-2"><i class="bi bi-bag-heart-fill me-1"></i>{% blocktranslate with name=offer_buyer.username %}Offer from {{ name }}: marking it Sold adds it to their “Bought” list.{% endblocktranslate %}</div>
+                        {% elif listing.status == 'sold' and listing.buyer %}
+                            <div class="form-text mt-2"><i class="bi bi-person-check me-1"></i>{% blocktranslate with name=listing.buyer.username %}Sold to {{ name }}. Only you see this.{% endblocktranslate %}</div>
                         {% endif %}
                     </form>
                     <div class="d-flex gap-2">

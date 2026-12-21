@@ -3,18 +3,20 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_GET, require_POST
 from django.utils.translation import gettext as _
 
+from cart.models import CartItem
 from listings.models import Listing
 
 from .forms import MessageForm
-from .models import Conversation, Message, send_message
+from .models import Conversation, Message, has_sent_offer, send_message, send_purchase_request
 
 
 def conversations_for(user, keep_pk=None):
-    """The user's chats, newest first, each with its last message and its number of unread messages.
+    """The user's chats, most recent message first, each with its last message and its number of unread messages.
 
     Chats with no messages yet are hidden, except keep_pk: the one the user has just opened.
     """
@@ -33,6 +35,8 @@ def conversations_for(user, keep_pk=None):
             unread_count=Count('messages', filter=unread),
         )
         .filter(Q(last_body__isnull=False) | Q(pk=keep_pk))
+        # Count() makes Django ignore Meta.ordering, so sort again: latest message on top.
+        .order_by('-updated_at', '-pk')
     )
     for conversation in conversations:
         conversation.other = conversation.other_user(user)
@@ -77,7 +81,7 @@ def conversation_detail(request, pk):
         if wants_json(request):
             return JsonResponse({'errors': form.errors}, status=400)
     else:
-        form = MessageForm(initial={'body': prefill_text(request, conversation)})
+        form = MessageForm()
 
     conversation.mark_read(request.user)
     chat_messages = list(conversation.messages.select_related('sender').prefetch_related('listings'))
@@ -89,21 +93,6 @@ def conversation_detail(request, pk):
         'last_id': chat_messages[-1].pk if chat_messages else 0,
         'form': form,
     })
-
-
-def prefill_text(request, conversation):
-    """Opened from a listing's chat button: a short ready-made message the user can edit or delete.
-
-    Nothing is sent until the user presses Send.
-    """
-    listing_id = request.GET.get('listing', '')
-    if not listing_id.isdigit():
-        return ''
-    listing = Listing.objects.visible_to(request.user).filter(pk=listing_id).first()
-    if listing and conversation.has_member(listing.seller) and listing.seller != request.user:
-        price = _('free') if listing.is_free else f'{listing.price} {listing.currency}'
-        return _('Hi! I’m interested in “%(title)s” (%(price)s).') % {'title': listing.title, 'price': price}
-    return ''
 
 
 @login_required
@@ -123,10 +112,18 @@ def new_messages(request, pk):
 @login_required
 @require_POST
 def start_conversation(request, listing_pk):
-    """The "Message seller" button on a listing: open (or create) the chat with its seller."""
+    """The "Message seller" button on a listing: send the seller a purchase offer for it and open the chat.
+
+    Only one offer per student and listing: pressing it again just opens the chat.
+    No offer for a sold item, only the chat."""
     listing = get_object_or_404(Listing.objects.visible_to(request.user).select_related('seller'), pk=listing_pk)
     if listing.seller == request.user:
         messages.error(request, _('That’s your own listing.'))
         return redirect(listing)
     conversation = Conversation.get_or_create_between(request.user, listing.seller)
-    return redirect(f'{conversation.get_absolute_url()}?listing={listing.pk}')
+    if listing.status != Listing.Status.SOLD and not has_sent_offer(request.user, listing):
+        send_purchase_request(request.user, [listing])
+        # Saved in the wishlist too: its "I want to buy" button is done.
+        CartItem.objects.filter(user=request.user, listing=listing, requested_at__isnull=True).update(
+            requested_at=timezone.now())
+    return redirect(conversation)

@@ -202,21 +202,45 @@ class TradeStatsTests(TestCase):
             user.profile.save()
         self.lamp = Listing.objects.create(seller=self.seller, title='Lamp', description='x',
                                            category='furniture', price=800, campus='naryn')
-        send_purchase_request(self.buyer, [self.lamp])
+        self.offer = send_purchase_request(self.buyer, [self.lamp])
 
     def mark(self, status, **extra):
         self.client.force_login(self.seller)
         self.client.post(reverse('listings:update_status', args=[self.lamp.pk]), {'status': status, **extra})
         self.lamp.refresh_from_db()
 
-    def test_seller_can_pick_a_buyer_from_purchase_requests(self):
+    def test_selling_through_the_offer_records_its_sender(self):
         self.client.force_login(self.seller)
-        page = self.client.get(self.lamp.get_absolute_url())
-        self.assertContains(page, 'Who bought it?')
+        page = self.client.get(f'{self.lamp.get_absolute_url()}?offer={self.offer.pk}')
+        self.assertEqual(page.context['offer_buyer'], self.buyer)
+        self.assertContains(page, f'name="buyer" value="{self.buyer.pk}"')
         self.mark('sold', buyer=self.buyer.pk)
         self.assertEqual(self.lamp.buyer, self.buyer)
         self.assertEqual(self.lamp.sold_price, 800)
         self.assertIsNotNone(self.lamp.sold_at)
+        self.assertContains(self.client.get(self.lamp.get_absolute_url()), 'Sold to buyer')
+        self.mark('sold')  # saving the status again keeps the buyer
+        self.assertEqual(self.lamp.buyer, self.buyer)
+
+    def test_selling_directly_records_no_buyer(self):
+        self.client.force_login(self.seller)
+        page = self.client.get(self.lamp.get_absolute_url())
+        self.assertIsNone(page.context['offer_buyer'])
+        self.assertNotContains(page, 'name="buyer"')
+        self.mark('sold')
+        self.assertIsNone(self.lamp.buyer)
+
+    def test_only_a_real_offer_for_this_listing_counts(self):
+        from chat.models import send_message
+        chat = self.offer.conversation
+        text = send_message(chat, self.buyer, 'just a message')
+        other = self.Listing.objects.create(seller=self.seller, title='Desk', description='x',
+                                            category='furniture', price=100, campus='naryn')
+        self.client.force_login(self.seller)
+        for offer_id in [text.pk, 'abc', 99999]:
+            page = self.client.get(f'{self.lamp.get_absolute_url()}?offer={offer_id}')
+            self.assertIsNone(page.context['offer_buyer'])
+        self.assertIsNone(self.client.get(f'{other.get_absolute_url()}?offer={self.offer.pk}').context['offer_buyer'])
 
     def test_buyer_must_be_someone_who_asked(self):
         stranger = User.objects.create_user('stranger', 'stranger@gmail.com', 'pw')

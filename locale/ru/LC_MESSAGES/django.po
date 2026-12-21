@@ -991,3 +991,21 @@ msgstr "сомони"
 #: users/models.py (currency after a price)
 msgid "tenge"
 msgstr "тенге"
+
+#: listings/templates/listings/listing_detail.html (purchase offers)
+msgid "You already sent the seller a purchase offer for this item."
+msgstr "Вы уже отправили продавцу запрос на покупку этого товара."
+
+#: listings/templates/listings/listing_detail.html (purchase offers)
+msgid "This sends the seller a purchase offer for this item and opens your chat."
+msgstr "Продавец получит ваш запрос на покупку этого товара, и откроется ваш чат."
+
+#: listings/templates/listings/listing_detail.html (purchase offers)
+#, python-format
+msgid "Offer from %(name)s: marking it Sold adds it to their “Bought” list."
+msgstr "Запрос от %(name)s: если отметить «Продано», товар появится у этого пользователя в разделе «Куплено»."
+
+#: listings/templates/listings/listing_detail.html (purchase offers)
+#, python-format
+msgid "Sold to %(name)s. Only you see this."
+msgstr "Продано пользователю %(name)s. Это видите только вы."
